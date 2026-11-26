@@ -1291,7 +1291,7 @@ class Scene_observation:
         return (observation, audit)
 
     def _explore_contact(self, command, observation, audit, angle_degrees=16.0, branches=4, release=0.35):
-        """接触后绕支点做有界旋转 + 再接触 + 安全返回（接触）。"""
+        """接触后绕支点做有界旋转 + 再接触 + 安全返回（探索操作：先接触后偏转）。"""
         anchor = observation['executed_pose'].copy()
         (physical, initial_points, penetration, residual) = contacts_at_pose(
             self.scene, self.environment, command, anchor
@@ -1376,7 +1376,7 @@ class Scene_observation:
         return (observation, audit)
 
     def assembly_observations(self, command, count, rotate=False):
-        """沿装配螺旋执行安全接近/撤回，采集实测几何（等价 v5 assembly_observations）。"""
+        """沿装配螺旋执行安全接近/撤回，采集实测几何（装配操作）。"""
         path = command['spiral_path']
         indices = np.unique(np.linspace(0, len(path) - 1, min(count, len(path))).astype(int))  # 沿已执行前缀均匀取观测点
         (observations, audits) = ([], [])
@@ -1448,7 +1448,7 @@ class Belief:
         return VOXEL_CENTERS[self.free_mask]
 
     def groups(self, points):
-        """结合已装配位置处理接触点聚类（扫掠模式下用自由连通域合并同孔簇）。"""
+        """结合空间自由占据进一步处理接触点聚类。"""
         groups = contact_groups(points)
         if not self.sweep_enabled or not len(points):
             return groups
