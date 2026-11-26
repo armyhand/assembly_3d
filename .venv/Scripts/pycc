@@ -1,0 +1,3 @@
+#!D:\撰写与发表的学术论文\第二篇论文\assembly_3d\.venv\Scripts\python.exe
+from numba.pycc import main
+main()
