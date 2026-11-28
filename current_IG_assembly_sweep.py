@@ -39,9 +39,13 @@ CONTACT_EPS = 2e-07              # 连续接触的浮点容差，不放宽装配
 
 # 八类已知库存模板的编号顺序（几何、拟合、工具切换共用）。
 NAMES = [
-    'cylinder', 'cone', 'sphere', 'cylinder_sphere', 'cylinder_cone',
-    'sphere_cone', 'two_cylinders', 'triple_union',
+    'cylinder', 'cone', 'pentagonal_prism', 'hexagonal_prism',
+    'L_prism', 'T_prism', 'rectangular_prism', 'cross_prism',
 ]
+PRISM_SYMMETRIES = {
+    2: (5, 0.0), 3: (6, 0.0), 4: (1, np.pi / 4.0),
+    5: (1, np.pi / 2.0), 6: (2, 0.0), 7: (4, 0.0),
+}
 
 CENTER_TOL = 1.0          # 三维中心容差 mm
 ANGLE_TOL = 5.0           # 对称等价姿态容差 度
@@ -60,7 +64,7 @@ SWEEP_MARGIN = 0.03       # 体素扫掠判定时对凸片半空间的膨胀余�
 ASSEMBLY_METHODS = {'information_gain_assembly', 'information_gain_assembly_sweep'}  # 两种装配 IG
 SWEEP_METHODS = {'frontier_sweep', 'information_gain_sweep', 'information_gain_assembly_sweep'}  # 三种扫掠变体
 
-# 冻结的 v5 配置：information_gain_assembly_sweep 使用 tool_independent_depth。
+# 扫掠装配配置；截面识别与装配轴向深度确认分别处理。
 GEOMETRY_CONFIG = dict(
     sensors=1,             # 每次装配后沿螺旋做 1 次安全接近观测
     focus=False,           # 关闭“聚焦当前工具”调度
@@ -69,7 +73,7 @@ GEOMETRY_CONFIG = dict(
     tool_order=True,       # 用工具几何覆盖评分确定整轮换件顺序
     coverage_grid=2.0,     # 独立覆盖栅格间距 2mm
     independent_coverage=True,  # 每 3 个总动作做一次独立全域覆盖
-    cylinder_depth=True,   # 允许圆柱轴向深度候选
+    cylinder_depth=True,   # 兼容原配置键：对所有等截面柱体生成轴向深度候选
 )
 
 # refit 层配置（v5 中装配 IG 固定使用 'refit'）。
@@ -99,6 +103,14 @@ def rotation(vector):
     return np.eye(3) + np.sin(angle) * skew + (1.0 - np.cos(angle)) * skew.dot(skew)
 
 
+PRISM_ROTATIONS = {
+    kind: np.array([rotation([0., 0., 2. * np.pi * index / order]).dot(flip)
+                    for index in range(order)
+                    for flip in [np.eye(3), rotation(np.pi * np.array([np.cos(axis), np.sin(axis), 0.]))]])
+    for kind, (order, axis) in PRISM_SYMMETRIES.items()
+}
+
+
 def transform(points, pose):
     """把局部点集按六维位姿（[xyz, rotvec]）刚性变换到世界坐标系。"""
     # 点采用行向量：先右乘旋转矩阵转置，再加平移。
@@ -113,24 +125,38 @@ def primitive(kind, radius, halfheight=0.0, center=(0.0, 0.0, 0.0), rv=(0.0, 0.0
     )
 
 
+def prism(footprint, halfheight=7.5):
+    """将凸多边形沿 z 轴等截面拉伸；非凸轮廓由多个柱体求并集。"""
+    footprint = np.asarray(footprint, float)
+    hull = ConvexHull(footprint)
+    return dict(primitive('prism', 0.0, halfheight),
+                footprint=footprint[hull.vertices], equations=hull.equations)
+
+
 def templates():
-    """返回八类已知库存形状；组合体是实体并集，内部相交面不算接触面。"""
+    """凹孔与凸体共用八类同形同尺寸模板，截面跨度沿装配轴恒定或单调变化。"""
+    pentagon = 7.0 * np.c_[np.cos(np.arange(5) * 2.0 * np.pi / 5.0),
+                           np.sin(np.arange(5) * 2.0 * np.pi / 5.0)]
+    hexagon = 7.0 * np.c_[np.cos(np.arange(6) * 2.0 * np.pi / 6.0),
+                          np.sin(np.arange(6) * 2.0 * np.pi / 6.0)]
     return [
-        [primitive('cylinder', 6.0, 7.5)],
-        [primitive('cone', 8.0, 8.5)],
-        [primitive('sphere', 7.0)],
-        [primitive('cylinder', 4.8, 7.0), primitive('sphere', 4.0, center=(5.0, 0.0, 3.0))],
-        [primitive('cylinder', 4.7, 7.0), primitive('cone', 4.5, 6.0, (0.0, 4.0, 3.0))],
-        [primitive('sphere', 5.3), primitive('cone', 4.8, 7.0, (4.0, 0.0, 2.0))],
+        [primitive('cylinder', 6.0, 7.5)], ##圆柱
+        [primitive('cone', 8.0, 8.5)], ##圆锥
+        [prism(pentagon)], ##五边形柱
+        [prism(hexagon)], ##六边形柱
         [
-            primitive('cylinder', 4.0, 7.0, (-3.0, 0.0, 0.0)),
-            primitive('cylinder', 3.0, 5.0, (3.0, 3.0, 3.0), (0.6, 0.0, 0.0)),
-        ],
+            prism([[-6., -6.], [6., -6.], [6., -2.], [-6., -2.]]),
+            prism([[-6., -6.], [-2., -6.], [-2., 6.], [-6., 6.]]),
+        ], ##L型柱
         [
-            primitive('cylinder', 4.2, 7.0),
-            primitive('cone', 4.8, 5.0, (4.0, 0.0, 3.0)),
-            primitive('sphere', 3.6, center=(-2.0, 4.0, 4.0)),
-        ],
+            prism([[-7., 2.], [7., 2.], [7., 6.], [-7., 6.]]),
+            prism([[-2., -6.], [2., -6.], [2., 6.], [-2., 6.]]),
+        ], ##T型柱
+        [prism([[-6., -4.], [6., -4.], [6., 4.], [-6., 4.]])], ##矩形柱
+        [
+            prism([[-7., -2.], [7., -2.], [7., 2.], [-7., 2.]]),
+            prism([[-2., -7.], [2., -7.], [2., 7.], [-2., 7.]]),
+        ], ##十字柱
     ]
 
 
@@ -138,10 +164,14 @@ TEMPLATES = templates()  # 八类模板的解析参数（模块级缓存）
 
 
 def primitive_field(points, part):
-    """计算点集到单个基元（球/封闭圆柱/封闭圆锥）的有符号距离，负值为实体内部，单位 mm。"""
+    """计算球/封闭圆柱/封闭圆锥的有符号距离或多边形柱半空间场，负值为内部，单位 mm。"""
     # 把查询点逆变换到基元局部坐标系。
     points = (np.asarray(points) - part['center']).dot(part['matrix'])
     (radius, halfheight) = (part['radius'], part['halfheight'])
+    if part['kind'] == 'prism':
+        planar = np.max(points[..., :2].dot(part['equations'][:, :2].T)
+                        + part['equations'][:, 2], axis=-1)
+        return np.maximum(planar, np.abs(points[..., 2]) - halfheight)
     if part['kind'] == 'sphere':
         return np.linalg.norm(points, axis=-1) - radius  # 球：到球心距离减半径
     q = np.stack([np.linalg.norm(points[..., :2], axis=-1), points[..., 2]], axis=-1)  # (径向距离, 高度)
@@ -237,9 +267,13 @@ def convex(vertices):
 
 
 def primitive_poly(part):
-    """把单个几何基元转为实际碰撞使用的有限凸多面体（球用多面体、圆柱/圆锥用 16 边形）。"""
+    """构造碰撞凸片：多边形柱按轮廓拉伸，圆柱/圆锥用 16 边形，球用多面体。"""
     (radius, halfheight) = (part['radius'], part['halfheight'])
-    if part['kind'] == 'sphere':
+    if part['kind'] == 'prism':
+        footprint = part['footprint']
+        points = np.vstack([np.c_[footprint, np.full(len(footprint), -halfheight)],
+                            np.c_[footprint, np.full(len(footprint), halfheight)]])
+    elif part['kind'] == 'sphere':
         points = sphere_vertices() * radius  # 球体用 42 顶点有限多面体
     else:
         angles = np.arange(16) * 2.0 * np.pi / 16.0  # 周向离散为 16 边形
@@ -524,7 +558,7 @@ def common_boundary(a, b):
 
 
 def make_scene(seed, solid_count):
-    """按共享种子生成八对象布局及凹凸角色；布局种子与角色在 8 种子块内平衡。"""
+    """随机生成凹孔/凸体姿态；沿装配轴的截面投影跨度恒定或向板面上方增大。"""
     rng = np.random.RandomState(seed + 301)
     kinds = rng.permutation(8)  # 八类模板随机排列到 8 个槽位
     roles = set((np.arange(solid_count) + seed) % 8)  # 前 solid_count 个编号为凸体角色
@@ -537,6 +571,9 @@ def make_scene(seed, solid_count):
             xy, (2.0 if male else -2.0) + rng.uniform(-0.7, 0.7),
             rng.uniform(-0.25, 0.25, 2), rng.uniform(-np.pi, np.pi),
         ]
+        if kind == 1:  # 两种角色均尖端朝下：孔向孔口扩张，凸体向板面收缩。
+            matrix = rotation(pose[3:]).dot(rotation([np.pi, 0.0, 0.0]))
+            pose[3:] = Rotation.from_matrix(matrix).as_rotvec()
         # 校验对象完整落入探索域。
         for p in POLY_TEMPLATES[kind]:
             cloud = transform(p['vertices'], pose)
@@ -625,24 +662,74 @@ def free_samples(command, pose):
     return voxel_unique(transform(cloud, pose), 0.6, 240)
 
 
+def assembly_pose(parameters, kind):
+    """装配轴小倾角、偏航与深度参数转为位姿；圆锥采用尖端朝下的公共几何约定。"""
+    matrix = rotation([0.0, 0.0, parameters[5]]).dot(rotation([parameters[3], parameters[4], 0.0]))
+    if kind == 1:
+        matrix = matrix.dot(rotation([np.pi, 0.0, 0.0]))
+    return np.r_[parameters[:3], Rotation.from_matrix(matrix).as_rotvec()]
+
+
+def assembly_parameters(pose, kind):
+    """把等价上下端和翻转圆锥统一为向上的装配轴参数，不读场景真值。"""
+    matrix = rotation(pose[3:])
+    if kind == 1:
+        matrix = matrix.dot(rotation([np.pi, 0.0, 0.0]))
+    elif matrix[2, 2] < 0.0:
+        axis = PRISM_SYMMETRIES.get(kind, (1, 0.0))[1]
+        matrix = matrix.dot(rotation(np.pi * np.array([np.cos(axis), np.sin(axis), 0.0])))
+    quaternion = Rotation.from_matrix(matrix).as_quat()
+    yaw = 2.0 * np.arctan2(quaternion[2], quaternion[3])
+    yaw = (yaw + np.pi) % (2.0 * np.pi) - np.pi
+    tilt = Rotation.from_matrix(rotation([0.0, 0.0, -yaw]).dot(matrix)).as_rotvec()
+    return np.r_[pose[:3], tilt[:2], yaw]
+
+
+def contact_field(points, kind, pose=None, smooth=False):
+    """板面特征点是孔口/根部轮廓，不能被模板端盖平面冒充。"""
+    points = np.asarray(points, float)
+    values = np.array((analytic_field if smooth else field)(points, kind, pose), copy=True)
+    rim = np.abs(points[:, 2]) <= CONTACT_EPS * 5.0
+    if np.any(rim):
+        local = points[rim]
+        if pose is not None:
+            local = (local - pose[:3]).dot(rotation(pose[3:]))
+        lateral = []
+        for part in POLY_TEMPLATES[kind]:
+            sides = np.abs(part['normals'][:, 2]) < 0.9999
+            lateral.append(np.max(local.dot(part['normals'][sides].T) - part['offsets'][sides], axis=-1))
+        values[rim] = np.minimum.reduce(lateral)
+    return values
+
+
 def fit_candidate(points, kind, initial=None, nfev=60, empty=None, male=None):
-    """结合表面等式与探针无穿透不等式，拟合一个模板的六维位姿。"""
+    """截面配准与自由证据联合拟合；沿装配轴未观测到的深度保留为不确定量。"""
     points = np.asarray(points)
-    if len(points) > 120:  # 最多用 120 个接触点控制计算量
-        points = points[np.linspace(0, len(points) - 1, 120).astype(int)]
+    if len(points) > 120:
+        # 保留空间分散的轮廓与端面支撑，避免按到达顺序均匀抽样漏掉稀少凹角。
+        selected = [int(np.argmax(np.linalg.norm(points-points.mean(axis=0), axis=1)))]
+        distances = np.sum((points-points[selected[0]])**2, axis=1)
+        for unused in range(119):
+            index = int(np.argmax(distances))
+            selected.append(index)
+            distances = np.minimum(distances, np.sum((points-points[index])**2, axis=1))
+        points = points[selected]
     center = np.mean(points, axis=0)
     if male is None:
         male = bool(np.max(points[:, 2]) > 1e-05)  # 从接触高度推断凸/凹
     empty = np.empty((0, 3)) if empty is None else np.asarray(empty)
     if len(empty) > 120:  # 空闲证据同样最多抽 120 点
         empty = empty[np.linspace(0, len(empty) - 1, 120).astype(int)]
-    lower = np.array([0.0, 0.0, -18.0, -6.3, -6.3, -6.3])  # 位姿下界
-    upper = np.array([120.0, 80.0, 18.0, 6.3, 6.3, 6.3])  # 位姿上界
+    # 可接近的工具轴族；避免把竖直侧壁误配成横置柱体的端盖。
+    # 倾角界远宽于当前场景的随机倾斜，不使用对象的隐藏实际姿态。
+    lower = np.array([0.0, 0.0, -18.0, -0.7, -0.7, -4.0 * np.pi])
+    upper = np.array([120.0, 80.0, 18.0, 0.7, 0.7, 4.0 * np.pi])
 
-    def residual(pose, smooth=False):
+    def residual(parameters, smooth=False):
         """构造表面残差和按点数归一化的材料违约残差。"""
         evaluate_field = analytic_field if smooth else field  # 初始盆地用平滑场，精化用多面体场
-        contact = evaluate_field(points, kind, pose)
+        pose = assembly_pose(parameters, kind)
+        contact = contact_field(points, kind, pose, smooth)
         if len(empty):
             signed = evaluate_field(empty, kind, pose)
             # 凸体要求探针材料在模板外，凹孔要求板下材料在空腔内。
@@ -651,7 +738,7 @@ def fit_candidate(points, kind, initial=None, nfev=60, empty=None, male=None):
         return contact
 
     if initial is not None:
-        starts = [np.asarray(initial)]  # 有历史候选时热启动
+        starts = [assembly_parameters(np.asarray(initial), kind)]
     else:
         vertices = np.vstack([p['vertices'] for p in POLY_TEMPLATES[kind]])
         zlevels = [  # 由观测极值构造中心高度初值
@@ -661,7 +748,7 @@ def fit_candidate(points, kind, initial=None, nfev=60, empty=None, male=None):
         ]
         if len(points) < 8:
             zlevels = zlevels[:2]  # 点很少时只保留两个高度初值
-        yaws = np.linspace(-np.pi, np.pi, 12 if kind >= 3 else 4, endpoint=False)  # 组合体 12 档、简单体 4 档偏航
+        yaws = np.linspace(-np.pi, np.pi, 12 if kind >= 2 else 4, endpoint=False)
         starts = []
         for yaw in yaws:
             for z in zlevels:
@@ -669,7 +756,7 @@ def fit_candidate(points, kind, initial=None, nfev=60, empty=None, male=None):
                 shift = visible.mean(axis=0)[:2] if len(visible) else vertices.mean(axis=0)[:2]
                 shift = rotation([0.0, 0.0, yaw])[:2, :2].dot(shift)
                 starts.append(np.r_[center[:2] - shift, z, 0.0, 0.0, yaw])
-        if kind == 1:  # 圆锥补充正负倾斜初值
+        if kind == 1:  # 参数化本身已覆盖翻转圆锥，补充倾斜初值
             for tilt in [[0.25, 0.0], [-0.25, 0.0], [0.0, 0.25], [0.0, -0.25]]:
                 starts.append(np.r_[center[:2], center[2] - 2.0, tilt, 0.0])
         ranked = []
@@ -687,7 +774,7 @@ def fit_candidate(points, kind, initial=None, nfev=60, empty=None, male=None):
                 or min((np.linalg.norm((pose - other) / [6.0, 6.0, 6.0, 1.0, 1.0, 1.0]) for other in starts)) > 0.1
             ):
                 starts.append(pose)
-            if len(starts) >= 6:  # 最多保留 6 个不同初始盆地
+            if len(starts) >= 4:
                 break
     best = None
     for start in starts:  # 精化优化并保留联合残差最低者
@@ -700,11 +787,69 @@ def fit_candidate(points, kind, initial=None, nfev=60, empty=None, male=None):
             jacobian = result.jac
             # 用工程残差尺度加正则先验构造局部信息矩阵，再求协方差。
             precision = jacobian.T.dot(jacobian) / 0.08**2 + np.diag([0.002] * 3 + [0.008] * 3)
+            parameter_covariance = np.linalg.inv(precision)
+            pose = assembly_pose(result.x, kind)
+            derivative = np.empty((6, 6))
+            for axis in range(6):
+                delta = np.eye(6)[axis] * 1e-5
+                first, last = assembly_pose(result.x + delta, kind), assembly_pose(result.x - delta, kind)
+                # rotvec 在 pi 处会翻号；用当前旋转的相对增量避免跨分支差分。
+                relative = Rotation.from_rotvec(first[3:]) * Rotation.from_rotvec(last[3:]).inv()
+                derivative[:3, axis] = (first[:3] - last[:3]) / 2e-5
+                derivative[3:, axis] = relative.as_rotvec() / 2e-5
+            covariance = derivative.dot(parameter_covariance).dot(derivative.T)
+            # 以当前 rotvec 的局部差分雅可比传播旋转协方差。
+            rv_jacobian = np.stack([(Rotation.from_rotvec(pose[3:] + np.eye(3)[j]*1e-5)
+                                     * Rotation.from_rotvec(pose[3:] - np.eye(3)[j]*1e-5).inv()).as_rotvec()/2e-5
+                                    for j in range(3)], axis=1)
+            inverse_rv = np.linalg.pinv(rv_jacobian)
+            propagation = np.eye(6)
+            propagation[3:, 3:] = inverse_rv
+            covariance = propagation.dot(covariance).dot(propagation.T)
+            axis = rotation(pose[3:])[:, 2]
+            axis_step = np.r_[axis, np.zeros(3)] * 0.05
+            axial_sensitivity = float(np.mean(((contact_field(points, kind, pose+axis_step)
+                                                -contact_field(points, kind, pose-axis_step))/0.1)**2))
+            depths = np.arange(-10.0, 10.01, 0.5) if kind != 1 else np.array([0.0])
+            depth_costs = [float(np.mean(contact_field(points, kind, pose+np.r_[axis*depth, np.zeros(3)])**2))
+                           for depth in depths]
+            feasible = depths[np.asarray(depth_costs) <= min(depth_costs) + 0.0025]
+            depth_interval = (float(feasible.min()), float(feasible.max()))
+            depth_unresolved = depth_interval[1] - depth_interval[0] >= 1.0
+            if depth_unresolved:
+                covariance[:3, :3] += np.outer(axis, axis) * 9.0
             best = dict(
-                kind=kind, pose=result.x, cost=cost, covariance=np.linalg.inv(precision),
+                kind=kind, pose=pose, cost=cost, covariance=covariance,
                 score=cost / 0.01, rank=int(np.sum(np.linalg.eigvalsh(jacobian.T.dot(jacobian)) > 0.03)),
-                surface_cost=float(np.mean(field(points, kind, result.x) ** 2)),
+                surface_cost=float(np.mean(contact_field(points, kind, pose) ** 2)),
+                depth_unresolved=depth_unresolved, axial_sensitivity=axial_sensitivity,
+                depth_interval=depth_interval,
+                section_rank=min(5, int(np.sum(np.linalg.eigvalsh(jacobian.T.dot(jacobian)) > 0.03))),
             )
+    # 只有板面轮廓时，轴倾斜的镜像可能给出同一截面；用装配二值反馈区分。
+    # 这些模式由已测点和自由证据筛选，不用场景的隐藏实际朝向。
+    if kind != 1 and np.max(np.abs(points[:, 2])) <= CONTACT_EPS * 5.0:
+        axis = rotation(best['pose'][3:])[:, 2]
+        neutral = best['pose'].copy()
+        neutral[:3] -= axis * neutral[2] / axis[2]
+        neutral_cost = float(np.mean(residual(assembly_parameters(neutral, kind))**2))
+        if neutral_cost <= best['cost'] + 0.0025:
+            best['pose'] = neutral
+            best['depth_unresolved'] = True
+            best['depth_interval'] = (-10.0, 10.0)
+    best['pose_modes'] = [best['pose'].copy()]
+    if kind != 1:
+        mirror = np.diag([1.0, 1.0, -1.0])
+        reflected = best['pose'].copy()
+        matrix = mirror.dot(rotation(reflected[3:])).dot(mirror)
+        reflected[:3] *= [1.0, 1.0, -1.0]
+        axis = matrix[:, 2]
+        reflected[:3] += axis * (best['pose'][2]-reflected[2]) / axis[2]
+        reflected[3:] = Rotation.from_matrix(matrix).as_rotvec()
+        parameters = assembly_parameters(reflected, kind)
+        mirror_cost = float(np.mean(residual(parameters)**2))
+        if mirror_cost <= best['cost'] + 0.0025 and pose_error(reflected, best['pose'], kind)[1] > 0.5:
+            best['pose_modes'].append(reflected)
     return best
 
 
@@ -722,11 +867,9 @@ def entropy(probability):
 
 
 def orientation_variance(estimate):
-    """只在可观测旋转方向汇总姿态风险（球体旋转、回转体绕轴转动不制造虚假风险）。"""
-    if estimate['kind'] == 2:
-        return 0.0  # 球体全部旋转不可观测
+    """多边形柱须评价完整旋转风险；只有回转体绕轴转动不制造虚假风险。"""
     cov = estimate['covariance'][3:, 3:]
-    if estimate['kind'] >= 3:
+    if estimate['kind'] >= 2:
         return float(np.trace(cov))  # 非对称组合体用完整旋转协方差迹
     rv = estimate['pose'][3:]
     # 圆柱/圆锥把旋转向量协方差投影到轴方向变化，只评价可观测轴倾斜。
@@ -750,14 +893,15 @@ def public_grid():
 def pose_error(estimated, true, kind):
     """评价中心误差和考虑形状对称性的角度误差（度）。"""
     center = float(np.linalg.norm(estimated[:3] - true[:3]))
-    if kind == 2:
-        return (center, 0.0)  # 球体旋转全部等价
     (a, b) = (rotation(estimated[3:]), rotation(true[3:]))
     if kind in [0, 1]:
         dot = np.dot(a[:, 2], b[:, 2])  # 圆柱/圆锥只比较轴方向
         if kind == 0:
             dot = abs(dot)  # 等端圆柱轴向正负也等价
         angle = np.arccos(np.clip(dot, -1.0, 1.0))
+    elif TEMPLATES[kind][0]['kind'] == 'prism':
+        traces = np.einsum('ij,nji->n', a.T.dot(b), PRISM_ROTATIONS[kind])
+        angle = np.arccos(np.clip((traces.max() - 1.) * .5, -1., 1.))
     else:
         angle = np.arccos(np.clip((np.trace(a.T.dot(b)) - 1.0) * 0.5, -1.0, 1.0))
     return (center, float(np.rad2deg(angle)))
@@ -923,6 +1067,32 @@ def translation_prefix(command, start, target, environment):
     return (end, fraction)
 
 
+def _static_separating_axis(moving, fixed, velocity, tolerance):
+    """True only with an SAT axis separating the entire fixed-orientation path."""
+    # A face normal is sufficient for board-plane sliding.  Check the edge
+    # cross-product axes only if no face normal supplies a certificate.
+    for axes in (
+        np.vstack([moving['normals'], fixed['normals']]),
+        np.cross(moving['directions'][:, None, :],
+                 fixed['directions'][None, :, :]).reshape(-1, 3),
+    ):
+        lengths = np.linalg.norm(axes, axis=1)
+        axes = axes[lengths >= 1e-10] / lengths[lengths >= 1e-10, None]
+        if not len(axes):
+            continue
+        static = np.abs(axes.dot(velocity)) <= 1e-12
+        if not np.any(static):
+            continue
+        axes = axes[static]
+        first = moving['vertices'].dot(axes.T)
+        second = fixed['vertices'].dot(axes.T)
+        overlaps = np.minimum(first.max(axis=0) - second.min(axis=0),
+                              second.max(axis=0) - first.min(axis=0))
+        if np.any(overlaps <= tolerance):
+            return True
+    return False
+
+
 def certified_translation_prefix(command, start, target, environment, diagnostics=None):
     """保留连续碰撞停止规则并认证初始接触后的平移（对有初始接触的情形做额外 SAT 校验）。"""
     if not np.allclose(start[3:], target[3:], atol=1e-10):
@@ -938,9 +1108,11 @@ def certified_translation_prefix(command, start, target, environment, diagnostic
                 continue
             (enter, leave, unused_axis, depth) = pair_sweep(moving, fixed, velocity)
             if enter <= leave and leave > 1e-10 and (enter <= 1.0):
+                if enter < -1e-08 and depth > CONTACT_EPS:
+                    raise AssertionError(('Motion starts inside material', depth))
+                if command.get('surface_slide') and _static_separating_axis(moving, fixed, velocity, CONTACT_EPS):
+                    continue  # 静态分离轴认证整段切向接触，允许跨过板的凸分解接缝。
                 if enter < -1e-08:
-                    if depth > CONTACT_EPS:
-                        raise AssertionError(('Motion starts inside material', depth))
                     touching.append((moving, fixed))  # 记录初始接触对，待额外认证
                     continue
                 fraction = min(fraction, max(0.0, enter))
@@ -1021,13 +1193,16 @@ def contacts_at_pose(scene, environment, command, pose):
                 points[:, 2] > CONTACT_EPS
                 if site['male']
                 else (points[:, 2] < -CONTACT_EPS)
-                | entered & (np.abs(points[:, 2]) <= 4.0 * CONTACT_EPS)
+                | (entered or command.get('surface_slide', False)) & (np.abs(points[:, 2]) <= 4.0 * CONTACT_EPS)
             )
             selected = (signed <= 4.0 * CONTACT_EPS) & halfspace
             if np.any(selected):
                 features.extend(points[selected])
                 residual = max(residual, float(signed[selected].max()))
-    return (spread_points(physical), spread_points(features), penetration, residual)
+    features = spread_points(features)
+    if command.get('surface_slide') and len(features):
+        features[np.abs(features[:, 2]) <= 4.0 * CONTACT_EPS, 2] = 0.0
+    return (spread_points(physical), features, penetration, residual)
 
 
 def contact_axes(points, pose):
@@ -1177,6 +1352,8 @@ class Scene_observation:
         self.scene = make_scene(seed, solid_count)
         self.environment = collision_environment(self.scene)
         self.material_checks = audit_material(self.scene, self.environment, seed)
+        self.contact_search_history = []  # 仅记录实际探测目标，不读取隐藏场景布局。
+        self.contact_search_serial = 0
 
     def query(self, command):
         """接触查询 + 扫掠自由空间 + 接触旋转微动作（等价 v5 _sweep_query_scene_v3）。"""
@@ -1191,7 +1368,239 @@ class Scene_observation:
                 # 发生接触且允许旋转时，执行接触旋转微动作。
                 profile = SWEEP_PROFILES[command.get('sweep_profile', 'balanced')]
                 (observation, audit) = self._explore_contact(command, observation, audit, **profile)
+        if 'retained_points' in command:
+            observation, audit = self._search_contacts(command, observation, audit)
         return (observation, audit)
+
+    def _search_contacts(self, command, observation, audit):
+        """保持板面切向接触搜索；途中检测凸体阻挡、孔口轮廓和支撑丢失。"""
+        retained = np.asarray(command['retained_points'], float).reshape(-1, 3)
+        retained_ids = set(map(tuple, np.floor(retained / 0.25).astype(np.int64)))
+        desired = max(2, int(command.get('target_samples', 10)))
+        pieces = [observation['points']]
+        identifiers = [observation.get('sweep_ids', np.empty(0, int))]
+        micros = list(observation.get('micro_observations', []))
+        initial_command = dict(command)
+        initial_command.pop('retained_points', None)
+        initial_command['pose'] = command['pose'].copy()
+        for micro in micros:
+            micro.setdefault('command', initial_command)
+        micros.append(dict(points=observation['points'], executed_pose=observation['executed_pose'].copy(),
+                           command=initial_command))
+        previous_pose = observation['executed_pose'].copy()
+        path = [previous_pose.copy()]
+        target = np.asarray(command.get('target_xy', command['pose'][:2]), float)
+        trial_targets = [target.copy()]
+        self.contact_search_history.append(target.copy())
+        self.contact_search_serial += 1
+        moving_vertices = np.vstack([part['vertices'] for part in probe_cells(command['kind'], command['female'])])
+        moved = moving_vertices.dot(rotation(previous_pose[3:]).T)
+        support = moved[moved[:, 2] <= moved[:, 2].min() + 1e-6].mean(axis=0)
+        board_level = -moved[:, 2].min()
+        sensor = dict(initial_command, surface_slide=True)
+        sensor['pose'] = previous_pose.copy()
+        trials = backgrounds = checks = 0
+        travel = horizontal = vertical = 0.0
+        events = []
+        last_feature = (np.mean(observation['points'][:, :2], axis=0)
+                        if len(observation['points']) else target.copy())
+        pivot_rotations = 0
+        support_lost = False
+
+        def new_count():
+            ids = set(map(tuple, np.floor(np.vstack(pieces) / 0.25).astype(np.int64)))
+            return len(ids - retained_ids)
+
+        def move_to(destination):
+            """只执行连续认证的平移；不改变工具姿态或抬到高空。"""
+            nonlocal previous_pose, checks, travel, horizontal, vertical
+            start = previous_pose.copy()
+            endpoint, fraction = certified_translation_prefix(sensor, start, destination, self.environment)
+            checks += 1
+            delta = endpoint[:3] - start[:3]
+            travel += np.linalg.norm(delta)
+            horizontal += np.linalg.norm(delta[:2])
+            vertical += abs(delta[2])
+            if np.linalg.norm(delta) > 1e-10:
+                path.append(endpoint.copy())
+                if command.get('collect_sweep'):
+                    identifiers.append(swept_voxels(sensor, start, endpoint))
+            previous_pose = endpoint.copy()
+            return fraction
+
+        def read_contact(event=None):
+            """读取当前实际接触；孔口轮廓对应现有理想接触点传感器。"""
+            nonlocal trials, backgrounds, last_feature
+            physical, points, penetration, residual = contacts_at_pose(
+                self.scene, self.environment, sensor, previous_pose)
+            sensor_command = dict(sensor, pose=previous_pose.copy(), executed_pose=previous_pose.copy())
+            micros.append(dict(points=points, executed_pose=previous_pose.copy(), command=sensor_command))
+            pieces.append(points)
+            trials += 1
+            backgrounds += int(len(physical) > 0 and not len(points))
+            audit['max_penetration'] = max(audit['max_penetration'], penetration)
+            audit['max_boundary_residual'] = max(audit['max_boundary_residual'], residual)
+            audit['raw_vertices'] += len(points)
+            point = previous_pose[:2] + support[:2]
+            trial_targets.append(point.copy())
+            self.contact_search_history.append(point.copy())
+            if len(points):
+                last_feature = np.mean(points[:, :2], axis=0)
+                event = event or ('rim' if np.max(np.abs(points[:, 2])) <= CONTACT_EPS * 5. else 'geometry')
+            if event:
+                events.append(dict(kind=event, pose=previous_pose.copy(), points=len(points)))
+            return physical, points
+
+        def pivot_tool():
+            """绕实测支点倾转，缩小宽底支撑；支点不移动，整个旋转连续认证。"""
+            nonlocal previous_pose, support, board_level, pivot_rotations
+            physical, unused = read_contact()
+            if not len(physical):
+                return False
+            origin = previous_pose.copy()
+            vertices = transform(moving_vertices, origin)
+            lowest = vertices[vertices[:, 2] <= vertices[:, 2].min() + 1e-6]
+            for index in range(24):
+                angle = (index + self.contact_search_serial) * 2.0 * np.pi / 24.0 + .031
+                axis = np.array([np.cos(angle), np.sin(angle), 0.])
+                slope = np.array([-axis[1], axis[0], 0.])
+                pivot = lowest[np.argmin(lowest.dot(slope))]
+                if np.min(np.linalg.norm(physical - pivot, axis=1)) > 1e-5:
+                    continue
+                end, accepted, tested = rotation_prefix(sensor, origin, pivot, axis, .3, self.environment)
+                observation['rotation_checks'] = observation.get('rotation_checks', 0) + tested
+                if accepted < .1:
+                    continue
+                actual = .3 * accepted
+                count = max(1, int(np.ceil(np.rad2deg(actual))))
+                for sample in range(1, count + 1):
+                    pose = pivot_pose(origin, pivot, axis, actual * sample / count)
+                    path.append(pose.copy())
+                    if command.get('collect_sweep'):
+                        identifiers.append(swept_voxels(sensor, pose, pose))
+                previous_pose = end.copy()
+                sensor['pose'][3:] = end[3:]
+                moved_now = moving_vertices.dot(rotation(end[3:]).T)
+                support = moved_now[moved_now[:, 2] <= moved_now[:, 2].min() + 1e-6].mean(axis=0)
+                board_level = -moved_now[:, 2].min()
+                observation['rotation_radians'] = observation.get('rotation_radians', 0.) + actual
+                pivot_rotations += 1
+                read_contact('contact_pivot')
+                return True
+            return False
+
+        def approach_at(point, stop_on_feature=False):
+            """固定当前姿态，以至多0.75mm切向步长平移，逐步检查接触变化。"""
+            nonlocal previous_pose, support_lost
+            initial_novel = new_count()
+            # 已探入孔内时只退回孔口高度，以免侧移撞壁；不做背景板上的反复抬起。
+            if previous_pose[2] < board_level - CONTACT_EPS:
+                destination = previous_pose.copy()
+                destination[2] = board_level
+                move_to(destination)
+            origin = previous_pose.copy()
+            destination = origin.copy()
+            destination[:2] = np.asarray(point) - support[:2]
+            count = max(1, int(np.ceil(np.linalg.norm(destination[:2] - origin[:2]) / 0.75)))
+            found = False
+            for index in range(1, count + 1):
+                next_pose = previous_pose.copy()
+                next_pose[:2] = origin[:2] + (destination[:2] - origin[:2]) * index / count
+                fraction = move_to(next_pose)
+                physical, points = read_contact('obstacle' if fraction < 1. - 1e-8 else None)
+                found |= bool(len(points))
+                if not len(physical):
+                    # 支撑丢失：以原固定姿态向下跟随至实际孔壁/孔底，检测凹孔。
+                    if not support_lost:
+                        follow = previous_pose.copy()
+                        follow[2] = min(command['pose'][2], board_level - 1.0)
+                        before = previous_pose[2]
+                        move_to(follow)
+                        unused, points = read_contact('support_loss')
+                        found |= bool(len(points))
+                        if previous_pose[2] < before - CONTACT_EPS:
+                            events[-1]['drop'] = float(before - previous_pose[2])
+                    support_lost = True
+                elif previous_pose[2] > board_level + CONTACT_EPS and fraction >= 1. - 1e-8:
+                    # 从凸体顶面离开时向下顺应，直到重新接触背景板或下一表面。
+                    follow = previous_pose.copy()
+                    follow[2] = board_level
+                    move_to(follow)
+                    unused, points = read_contact()
+                    found |= bool(len(points))
+                    support_lost = False
+                else:
+                    support_lost = False
+                if new_count() >= desired or (stop_on_feature and new_count() > initial_novel):
+                    break
+                if fraction < 1. - 1e-8:
+                    break  # 遇凸体立即停止；后续目标改变切向方向，不能穿过去。
+                if previous_pose[2] < board_level - CONTACT_EPS:
+                    destination_up = previous_pose.copy()
+                    destination_up[2] = board_level
+                    move_to(destination_up)
+            return new_count() > initial_novel
+
+        # 宽底工具可在实际支点处倾转为点/边支撑，改善孔口和狭臂的可达性。
+        if new_count() < desired and np.sum(moved[:, 2] <= moved[:, 2].min() + 1e-6) > 2:
+            pivot_tool()
+        # 原命中特征附近换方向滑动，收集多个侧面；目标只由实测点构造。
+        center = last_feature.copy()
+        for index in range(48 if len(observation['points']) else 0):
+            if new_count() >= desired:
+                break
+            radius = [0.7, 1.4, 2.4, 3.8, 5.5, 7.5][index // 8 % 6]
+            angle = (index + self.contact_search_serial * 3) * 2.399963229728653
+            point = np.clip(center + radius * np.array([np.cos(angle), np.sin(angle)]), [1., 1.], [119., 79.])
+            approach_at(point)
+        # 保留原公开网格与历史新颖度顺序，仅将移动执行改为贴板连续探测。
+        gx, gy = np.meshgrid(np.arange(2., WIDTH, 2.), np.arange(2., HEIGHT, 2.), indexing='ij')
+        grid = np.c_[gx.ravel(), gy.ravel()]
+        history = np.asarray(self.contact_search_history).reshape(-1, 2)
+        distance = cKDTree(history).query(grid)[0] if len(history) else np.full(len(grid), 50.)
+        priority = np.linalg.norm(grid - target, axis=1) + 30.0 * np.exp(-distance / 1.5)
+        for candidate_index, point in enumerate(grid[np.argsort(priority, kind='stable')]):
+            if new_count() >= 2:
+                break
+            if np.min(np.linalg.norm(np.asarray(trial_targets) - point, axis=1)) < 0.3:
+                continue
+            if candidate_index and candidate_index % 24 == 0 and new_count() < 2:
+                pivot_tool()
+            if approach_at(point, stop_on_feature=True):
+                center = last_feature.copy()
+                for index in range(32):
+                    radius = [0.7, 1.4, 2.4, 3.8][index // 8]
+                    angle = (index + self.contact_search_serial * 3) * 2.399963229728653
+                    nearby = np.clip(center + radius * np.array([np.cos(angle), np.sin(angle)]), [1., 1.], [119., 79.])
+                    approach_at(nearby)
+                    if new_count() >= desired:
+                        break
+        count = new_count()
+        if count < 2:
+            raise RuntimeError('Surface contact search exhausted the public plane without two novel feature points')
+        observation['points'] = voxel_unique(np.vstack(pieces), 0.25, 10000)
+        observation['executed_pose'] = previous_pose
+        command['pose'][3:] = previous_pose[3:]
+        observation['sweep_ids'] = np.unique(np.concatenate(identifiers))
+        observation['micro_observations'] = micros
+        observation['search_path'] = np.asarray(path)
+        observation['slide_path'] = observation['search_path']
+        observation['slide_events'] = events
+        observation['slide_distance'] = float(horizontal)
+        observation['slide_vertical_distance'] = float(vertical)
+        observation['slide_checks'] = checks
+        observation['slide_pivots'] = pivot_rotations
+        observation['contact_search_targets'] = np.asarray(trial_targets)
+        observation['contact_search_final_target'] = trial_targets[-1].copy()
+        observation['contact_search_queries'] = trials
+        observation['contact_search_backgrounds'] = backgrounds
+        observation['contact_search_translation'] = float(travel)
+        observation['new_contact_voxels'] = count
+        observation['physical_readouts'] = 1 + int(observation.get('rotation_queries', 0)) + trials
+        audit['contact_search_queries'] = trials
+        audit['new_contact_voxels'] = count
+        return observation, audit
+
 
     def _query_scene(self, command):
         """首次接触查询（等价 v5 _geometry_query_scene）。"""
@@ -1206,7 +1615,7 @@ class Scene_observation:
         approach = np.asarray(command.get('approach', [0.0, 0.0, 1.0]), float)
         approach /= np.linalg.norm(approach)
         start = endpoint.copy()
-        start[:3] += approach * 70.0  # 从终目标点上方 70mm 的安全位姿开始下降
+        start[:3] += approach * command.get('approach_distance', 70.0)  # 默认安全高度，平面搜索使用公开安全净空。
         velocity = endpoint[:3] - start[:3]
         moving = [move_poly(p, start) for p in probe_cells(command['kind'], command['female'])] ##将夹持物体移动到start
         candidates = []
@@ -1531,7 +1940,37 @@ class Belief:
             penalty = float(np.mean(violation**2))
             candidate['free_cost'] = penalty  # 自由空间违约代价
             candidate['score'] += penalty / 0.01  # 加入模板匹配代价
+            modes = []
+            for pose in candidate.get('pose_modes', [candidate['pose']]):
+                signed = field(cloud, kind, pose)
+                violation = np.maximum(-signed if measured_male else signed, 0.0)
+                if float(np.mean(violation**2)) <= penalty + 0.0025:
+                    modes.append(pose)
+            candidate['pose_modes'] = modes or [candidate['pose']]
+        candidate['cross_section_score'] = candidate['score']
         return candidate
+
+    def rejection_costs(self):
+        """一致且有多方向支撑的密集簇保留为待解释对象，拒绝代价随证据而增加。"""
+        values = []
+        for track in self.tracks:
+            cloud = self.points[track['indices']]
+            singular = np.linalg.svd(cloud - cloud.mean(axis=0), compute_uv=False)
+            diversity = len(singular) > 1 and singular[1] > 0.6
+            values.append(5.0 + (min(20.0, len(cloud) * 0.35) if diversity else 0.0))
+        return np.asarray(values)
+
+    def confirm_cross_section(self, estimate, gap):
+        """截面模板确认与完整装配位姿确认分开，轴向深度交给装配操作确认。"""
+        estimate['assignment_gap'] = gap
+        estimate['section_confirmed'] = bool(
+            estimate['points'] >= 10 and gap > 0.35 and estimate['surface_cost'] < 0.015
+            and estimate.get('free_cost', 0.0) < 0.015
+            and estimate.get('section_rank', estimate['rank']) >= 3)
+        axis = rotation(estimate['pose'][3:])[:, 2]
+        projector = np.eye(3) - np.outer(axis, axis)
+        estimate['section_translation_variance'] = float(np.trace(
+            projector.dot(estimate['covariance'][:3, :3]).dot(projector)))
 
     # ---- 装配反馈 ---- #
     def accept_feedback(self, command, success):
@@ -1561,7 +2000,7 @@ class Belief:
             return
         if self.tracks:
             scores = np.array([[c['score'] for c in t['candidates']] for t in self.tracks])
-            scores = np.c_[scores, np.full((len(self.tracks), len(self.tracks)), 5.0)]  # 拒绝列
+            scores = np.c_[scores, np.repeat(self.rejection_costs()[:, None], len(self.tracks), axis=1)]
             used_tracks = set()
             for kind, known in self.completed.items():  # 已确认对象关联到最近轨迹并锁定
                 distances = [np.mean(abs(field(self.points[t['indices']], kind, known['pose']))) for t in self.tracks]
@@ -1594,7 +2033,11 @@ class Belief:
                     if prediction != success:
                         cost += 4.0
                 items.extend((dict(e) for e in self.completed.values()))  # 合并已完成对象
-                maps.append(dict(items=items, score=cost))
+                assigned_tracks = {item.get('track') for item in items}
+                unexplained = [dict(track=index, center=track['center'].copy(), points=track['count'])
+                               for index, track in enumerate(self.tracks)
+                               if index not in assigned_tracks and index not in used_tracks]
+                maps.append(dict(items=items, score=cost, unexplained=unexplained))
             weights = softmax(-np.array([m['score'] for m in maps]))
             for item, weight in zip(maps, weights):
                 item['weight'] = float(weight)
@@ -1608,9 +2051,10 @@ class Belief:
                 (ar, ac) = linear_sum_assignment(alternative)
                 (primary_rows, primary_cols) = linear_sum_assignment(scores)
                 gap = float(alternative[ar, ac].sum() - scores[primary_rows, primary_cols].sum())
-                needed = 3 if estimate['kind'] == 2 else 5 if estimate['kind'] in [0, 1] else 6
+                needed = 5 if estimate['kind'] in [0, 1] else 6
                 translation = 3.0 * np.sqrt(max(0.0, np.linalg.eigvalsh(estimate['covariance'][:3, :3])[-1]))
                 angular = 3.0 * np.sqrt(max(0.0, orientation_variance(estimate)))
+                self.confirm_cross_section(estimate, gap)
                 estimate['confirmed'] = bool(
                     estimate['points'] >= 12 and estimate['rank'] >= needed and (gap > 1.0)
                     and (estimate['surface_cost'] < 0.015) and (translation < 1.0)
@@ -1693,7 +2137,7 @@ class Belief:
             for entry in pending:
                 endpoint_samples.append(free_samples(entry['command'], entry['executed_pose']))
                 endpoint_samples.extend(
-                    (free_samples(entry['command'], micro['executed_pose'])
+                    (free_samples(micro.get('command', entry['command']), micro['executed_pose'])
                      for micro in entry.get('micro_observations', []))
                 )
             self.empty = voxel_unique(np.vstack([self.empty] + endpoint_samples), 0.6, 18000)
@@ -1723,7 +2167,7 @@ class Belief:
                         track['empty_count'] = -1  # 附近出现新自由证据时使缓存失效
             if 'command' in observation:
                 samples = [
-                    free_samples(observation['command'], micro['executed_pose'])
+                    free_samples(micro.get('command', observation['command']), micro['executed_pose'])
                     for micro in observation.get('micro_observations', [])
                 ]
                 if samples:
@@ -1738,7 +2182,8 @@ class Belief:
             samples = free_samples(observation['command'], observation['executed_pose'])
             self.empty = voxel_unique(np.vstack([self.empty, samples]), 0.6, 18000)
         if len(new):
-            self.points = voxel_unique(np.vstack([self.points, new]), 0.25, 2000)
+            self.points = voxel_unique(np.vstack([self.points, new]), 0.25,
+                                       max(2000, len(self.points) + len(new)))
         if not len(self.points):
             self.last_uncertainty = self.uncertainty()
             return self.last_uncertainty
@@ -1772,9 +2217,10 @@ class Belief:
                 elif previous is not None:
                     candidate = self.fit_free(points, kind, previous['pose'], 85, empty, male)
                     last_restart = previous.get('restart_count', 5)
-                    if len(points) >= last_restart + 8 and candidate['cost'] > 1e-10:
+                    if len(points) >= last_restart + 12 and (candidate['cost'] > 1e-10
+                            or previous.get('depth_unresolved') or previous.get('rank', 0) < 6):
                         fresh = self.fit_free(points, kind, empty=empty, male=male)  # 新增点后重新多起点搜索
-                        if fresh['cost'] < candidate['cost']:
+                        if fresh['score'] < candidate['score']:
                             candidate = fresh
                         last_restart = len(points)
                     candidate['restart_count'] = last_restart
@@ -1794,7 +2240,7 @@ class Belief:
         self.labels = np.full(len(self.points), -1, int)
         if tracks:
             scores = np.array([[c['score'] for c in track['candidates']] for track in tracks])
-            scores = np.hstack([scores, np.full((len(tracks), len(tracks)), 5.0)])  # 拒绝列
+            scores = np.hstack([scores, np.repeat(self.rejection_costs()[:, None], len(tracks), axis=1)])
             map_rng = np.random.RandomState(870 + self.steps)
             for sample in range(6):  # 1 张原始 + 5 张扰动指派地图
                 perturb = np.zeros_like(scores) if sample == 0 else map_rng.gumbel(size=scores.shape) * 0.6
@@ -1807,7 +2253,10 @@ class Belief:
                             tracks[i]['candidates'][j], track=i,
                             male=bool(np.max(self.points[tracks[i]['indices'], 2]) > 1e-05),
                         ))
-                self.maps.append(dict(items=items, score=float(cost)))
+                assigned_tracks = {item['track'] for item in items}
+                unexplained = [dict(track=index, center=track['center'].copy(), points=track['count'])
+                               for index, track in enumerate(tracks) if index not in assigned_tracks]
+                self.maps.append(dict(items=items, score=float(cost), unexplained=unexplained))
             weights = softmax(-np.array([m['score'] for m in self.maps]))
             for m, weight in zip(self.maps, weights):
                 m['weight'] = float(weight)
@@ -1818,10 +2267,10 @@ class Belief:
                 alternative[estimate['track'], estimate['kind']] = 1000000.0
                 (altrow, altcol) = linear_sum_assignment(alternative)
                 gap = float(alternative[altrow, altcol].sum() - self.maps[0]['score'])
-                needed = 3 if estimate['kind'] == 2 else 5 if estimate['kind'] in [0, 1] else 6
+                needed = 5 if estimate['kind'] in [0, 1] else 6
                 translation = 3.0 * np.sqrt(max(0.0, np.linalg.eigvalsh(estimate['covariance'][:3, :3])[-1]))
                 angular = 3.0 * np.sqrt(max(0.0, orientation_variance(estimate)))
-                estimate['assignment_gap'] = gap
+                self.confirm_cross_section(estimate, gap)
                 estimate['confirmed'] = bool(
                     estimate['points'] >= 12 and estimate['rank'] >= needed and (gap > 1.0)
                     and (estimate['surface_cost'] < 0.015) and (translation < 1.0)
@@ -2026,7 +2475,7 @@ class Policy:
 
                 def material_at(cloud):
                     """依据局部候选对象组合平板、突起和孔的材料场。"""
-                    material = -cloud[:, 2]
+                    material = cloud[:, 2].copy()
                     for e, pose in items:
                         signed = field(cloud, e['kind'], pose)
                         material = (
@@ -2125,7 +2574,8 @@ class Policy:
                     continue
                 signed = field(points, item['kind'], item['pose'])
                 near = unseen & (np.abs(signed) < 3.0)  # 未观测且距预测表面 <3mm 的体素
-                uncertainty = min(3.0, np.trace(item['covariance'][:3, :3]) + 20.0 * orientation_variance(item))
+                uncertainty = min(3.0, item.get('section_translation_variance', np.trace(item['covariance'][:3, :3]))
+                                  + 20.0 * orientation_variance(item))
                 pose_gain += weight * uncertainty * float(relevance[near].sum()) / 10.0
         probability = [  # 停止高度按 2mm 编码后合并地图权重
             sum((weight for (code, weight) in zip(codes, weights) if code == unique))
@@ -2193,9 +2643,9 @@ class Policy:
                 if track is not None and np.linalg.norm(track['center'] - center) < 8.0:
                     estimate = next((e for e in belief.estimates if e['track'] == track_index), None)
                     if estimate is not None:  # 用位姿方差和拟合残差修正优先级
-                        pv = np.trace(estimate['covariance'][:3, :3]) + 20.0 * orientation_variance(estimate)
+                        pv = estimate.get('section_translation_variance', np.trace(estimate['covariance'][:3, :3])) + 20.0 * orientation_variance(estimate)
                         priority += min(2.0, pv) - 2.0 + min(2.0, estimate['cost'] * 20.0)
-                        if estimate.get('confirmed', False) and len(group) >= 18:
+                        if estimate.get('section_confirmed', estimate.get('confirmed', False)) and len(group) >= 18:
                             priority *= 0.04
                 priorities.append(priority)
             group = groups[int(np.argmax(priorities))]
@@ -2260,9 +2710,9 @@ class Policy:
                 track = self.belief.tracks[track_index]
                 estimate = next((entry for entry in self.belief.estimates if entry['track'] == track_index), None)
                 if np.linalg.norm(track['center'] - center) < 8.0 and estimate is not None:
-                    variance = np.trace(estimate['covariance'][:3, :3]) + 20.0 * orientation_variance(estimate)
+                    variance = estimate.get('section_translation_variance', np.trace(estimate['covariance'][:3, :3])) + 20.0 * orientation_variance(estimate)
                     priority += min(2.0, variance) - 2.0 + min(2.0, estimate['cost'] * 20.0)
-                    if estimate.get('confirmed', False) and len(group) >= 18:
+                    if estimate.get('section_confirmed', estimate.get('confirmed', False)) and len(group) >= 18:
                         priority *= 0.04
             priorities.append(priority)
         cloud = self.belief.points[groups[int(np.argmax(priorities))]]
@@ -2304,11 +2754,23 @@ class Policy:
         return commands[selected]
 
     def exploration_candidate(self):
-        """等价 v5 GeometryPolicy.exploration_candidate（tool_independent_depth 配置）。"""
-        # 独立覆盖配置：每 3 个总动作做一次独立全域覆盖。
+        """全域发现与欠约束截面的局部探索；恢复姿态在覆盖返回之前调度。"""
         if (self.geometry_config.get('independent_coverage') and self.name in ASSEMBLY_METHODS
                 and (self.action_steps % 3 == 0)):
-            return self.independent_coverage_candidate()
+            command = self.independent_coverage_candidate()
+            # 九步恢复属于三步覆盖时钟的一部分，不能放在提前返回之后。
+            if self.geometry_config.get('discovery') == 'recovery' and self.action_steps >= 48 and self.action_steps % 9 == 0:
+                point = command['target_xy'].copy()
+                command = self.oriented_command(point, 1 + (self.action_steps // 9) % 8)
+                matrix = rotation([0.0, 0.0, self.action_steps * 2.399963 % (2.0 * np.pi)]).dot(rotation(command['pose'][3:]))
+                command['pose'][3:] = Rotation.from_matrix(matrix).as_rotvec()
+                vertices = np.vstack([piece['vertices'] for piece in probe_cells(command['kind'], command['female'])])
+                moved = vertices.dot(matrix.T)
+                support = moved[moved[:, 2] <= moved[:, 2].min() + 1e-06].mean(axis=0)
+                command['pose'][:2] = point - support[:2]
+                command.update(independent_coverage=True, global_pose_variant=True)
+                self.actions[-1] = command
+            return command
         if not self.assembly_geometry_enabled or not self.geometry_config['focus']:
             command = self._swept_exploration_candidate()
             discovery = self.geometry_config.get('discovery')
@@ -2343,12 +2805,17 @@ class Policy:
         return self._swept_exploration_candidate()
 
     def independent_coverage_candidate(self):
-        """按与工具无关的目标访问记录选择全域覆盖位置。"""
-        history = np.asarray([action['target_xy'] for action in self.actions if action.get('independent_coverage')]).reshape(-1, 2)
+        """按所有已执行接近位置覆盖，只有充分识别的邻域才大幅降权。"""
+        history = np.asarray([point for action in self.actions
+                              for point in action.get('contact_search_targets',
+                                                      [action.get('target_xy', action['pose'][:2])])]).reshape(-1, 2)
         distance = cKDTree(history).query(self.search_grid)[0] if len(history) else np.full(len(self.search_grid), 50.0)
         for group in self.belief.groups(self.belief.points):
             center = self.belief.points[group, :2].mean(axis=0)
-            distance[np.linalg.norm(self.search_grid - center, axis=1) < 11.0] *= 0.05  # 已有接触邻域降权
+            estimate = next((entry for entry in self.belief.estimates
+                             if np.linalg.norm(entry['pose'][:2] - center) < 10.0), None)
+            sufficient = len(group) >= 24 and estimate is not None and estimate.get('section_confirmed', estimate.get('confirmed', False))
+            distance[np.linalg.norm(self.search_grid - center, axis=1) < 8.0] *= 0.08 if sufficient else 0.8
         point = self.search_grid[int(np.argmax(distance))]
         command = self.oriented_command(point, 0)  # 当前固定工具、中性姿态
         command['independent_coverage'] = True
@@ -2369,97 +2836,111 @@ class Policy:
         return int(np.sum(np.linalg.norm(self.belief.points[:, :2] - pose[:2], axis=1) < 13.0))
 
     def attempts(self):
-        """生成当前工具的可尝试装配候选（地图位姿 + 圆柱轴向深度候选）。"""
+        """按截面生成装配候选，同时保留柱体可行的轴向深度模式。"""
         kind = self.current_kind
         if kind is None:
             return []
         result = []
-        for m in self.belief.maps:
-            for item in m['items']:
-                if item['kind'] != kind or item.get('assembled') or item['points'] < 5:
+        seen = set()
+        for candidate_map in self.belief.maps:
+            for item in candidate_map['items']:
+                if item['kind'] != kind or item.get('assembled') or item['points'] < 8:
                     continue
                 if bool(item['male']) != self.inventory[kind]:
-                    continue  # 不允许临时把公头变成母头
-                command = dict(
-                    mode='assembly', kind=kind, female=self.inventory[kind],
-                    pose=item['pose'].copy(), target_xy=item['pose'][:2].copy(),
-                )
-                local_count = self.local_evidence_count(command['pose'])
-                repeated = any(  # 抑制没有新证据的重复失败
-                    (
-                        c['kind'] == kind and c['female'] == command['female']
-                        and (pose_error(command['pose'], c['pose'], kind)[0] < 0.15)
-                        and (pose_error(command['pose'], c['pose'], kind)[1] < 0.5)
-                        and (local_count < count + 3)
-                        for (c, count) in self.failed[-64:]
-                    )
-                )
-                duplicate = any(  # 相同位姿只保留一次
-                    (pose_error(command['pose'], c['pose'], kind)[0] < 0.05 and pose_error(command['pose'], c['pose'], kind)[1] < 0.2)
-                    for c in result
-                )
-                if not repeated and (not duplicate):
-                    result.append(command)
-        # 圆柱轴向深度候选（tool_independent_depth 的 cylinder_depth）。
-        if (self.geometry_config.get('terminal_depth') or self.geometry_config.get('cylinder_depth')) and self.current_kind == 0:
-            for candidate_map in self.belief.maps:
-                for item in candidate_map['items']:
-                    if item['kind'] != 0 or item.get('assembled') or item['male'] != self.inventory[0]:
+                    continue
+                alternatives = self.terminal_hypotheses(item)
+                hypotheses = alternatives[0] if alternatives is not None else [item]
+                for hypothesis in hypotheses:
+                    pose = hypothesis['pose']
+                    signature = tuple(np.round(pose / [.15, .15, .15, .025, .025, .025]).astype(int))
+                    if signature in seen:
                         continue
-                    alternatives = self.terminal_hypotheses(item)
-                    if alternatives is None:
+                    seen.add(signature)
+                    repeated = any(
+                        previous['kind'] == kind and
+                        pose_error(pose, previous['pose'], kind)[0] < .55 and
+                        pose_error(pose, previous['pose'], kind)[1] < 2.0
+                        for previous, count in self.failed)
+                    if repeated:
                         continue
-                    (hypotheses, masses) = alternatives
-                    for hypothesis in hypotheses:
-                        pose = hypothesis['pose']
-                        if any((pose_error(pose, command['pose'], 0)[0] < 0.2 and pose_error(pose, command['pose'], 0)[1] < 0.5) for command in result):
-                            continue
-                        if any((command['kind'] == 0 and pose_error(pose, command['pose'], 0)[0] < 0.2 and pose_error(pose, command['pose'], 0)[1] < 0.5) for (command, count) in self.failed):
-                            continue
-                        result.append(dict(mode='assembly', kind=0, female=self.inventory[0], pose=pose.copy(), target_xy=pose[:2].copy()))
+                    result.append(dict(mode='assembly', kind=kind, female=self.inventory[kind],
+                                       pose=pose.copy(), target_xy=pose[:2].copy(),
+                                       section_confirmed=item.get('section_confirmed', False)))
         return result
 
     def terminal_hypotheses(self, item):
-        """构造圆柱轴向深度候选及失败反馈权重。"""
-        anytime = self.geometry_config.get('cylinder_depth')
-        if (
-            not (self.geometry_config.get('terminal_depth') or anytime)
-            or self.current_kind != 0 or item['kind'] != 0
-            or (not anytime and len(self.belief.completed) != 7)
-        ):
+        """沿已识别截面的轴测试深度，用装配二值反馈消除不兼容模式。"""
+        kind = item['kind']
+        if kind == 1 or not self.geometry_config.get('cylinder_depth'):
             return None
         track = item.get('track', -1)
-        if not 0 <= track < len(self.belief.tracks):
+        if not 0 <= track < len(self.belief.tracks) or item['points'] < 8:
             return None
+        key = (kind, item['pose'].tobytes(), self.belief.steps, len(self.failed))
+        if key in self.mode_cache:
+            return self.mode_cache[key]
         points = self.belief.points[self.belief.tracks[track]['indices']]
-        if len(points) < 12:
-            return None
+        if len(points) > 160:
+            points = points[np.linspace(0, len(points)-1, 160).astype(int)]
         free = self.belief.local_free(points, item['male'])
-        (hypotheses, costs) = ([], [])
-        for depth in [0.0, -1.5, 1.5, -3.0, 3.0, -4.5, 4.5, -6.0, 6.0, -7.5, 7.5]:  # 沿局部轴平移测试深度
-            pose = item['pose'].copy()
-            pose[:3] += depth * rotation(pose[3:])[:, 2]
-            if np.any(pose[:3] < [0.0, 0.0, -18.0]) or np.any(pose[:3] > [120.0, 80.0, 18.0]):
-                continue
-            residual = float(np.mean(field(points, 0, pose) ** 2))
-            if len(free):
-                signed = field(free, 0, pose)
-                residual += 4.0 * float(np.mean(np.maximum(-signed if item['male'] else signed, 0.0) ** 2))
-            hypotheses.append(dict(item, pose=pose))
-            costs.append(residual)
+        if len(free) > 240:
+            free = free[np.linspace(0, len(free)-1, 240).astype(int)]
+        hypotheses, costs = [], []
+        modes = item.get('pose_modes', [item['pose']])
+        offsets = [0.] + [sign * depth for depth in np.arange(.75, 10.51, .75) for sign in [-1., 1.]]
+        for mode in modes:
+            axis = rotation(mode[3:])[:, 2]
+            for depth in offsets:
+                pose = np.asarray(mode).copy()
+                pose[:3] += depth * axis
+                if np.any(pose[:3] < [0., 0., -18.]) or np.any(pose[:3] > [WIDTH, HEIGHT, 18.]):
+                    continue
+                residual = float(np.mean(field(points, kind, pose) ** 2))
+                if len(free):
+                    signed = field(free, kind, pose)
+                    residual += 4. * float(np.mean(np.maximum(-signed if item['male'] else signed, 0.) ** 2))
+                hypotheses.append(dict(item, pose=pose))
+                costs.append(residual)
         costs = np.asarray(costs)
-        keep = costs <= costs.min() + 0.025  # 只保留与接触和自由证据近似同样吻合的深度
-        hypotheses = [entry for (entry, valid) in zip(hypotheses, keep) if valid]
-        log_mass = -costs[keep] / 0.01
-        for i, hypothesis in enumerate(hypotheses):
-            for command, success in self.belief.feedback:
-                if (not success and command['kind'] == 0
-                        and (spiral_hit(command, hypothesis, command.get('spiral_path')) is not None)):
-                    log_mass[i] -= 6.0  # 被已失败螺旋命中的深度假设降权
-        return (hypotheses, softmax(log_mass))
+        keep = costs <= costs.min() + .025
+        hypotheses = [hypothesis for hypothesis, valid in zip(hypotheses, keep) if valid]
+        log_mass = -costs[keep] / .01
+        for index, hypothesis in enumerate(hypotheses):
+            for failed, unused_count in self.failed:
+                if failed['kind'] == kind and spiral_hit(failed, hypothesis, failed.get('spiral_path')) is not None:
+                    log_mass[index] -= 8.
+        result = (hypotheses, softmax(log_mass))
+        self.mode_cache[key] = result
+        return result
 
     def assembly_information(self, command):
         """估计装配二值反馈的信息增益与收益（等价 v5 _sweep_AssemblyPolicy.assembly_information + 深度候选）。"""
+        # 柱体不能用单一轴向高斯近似吞掉整个可行深度区间；直接测试有限深度后验。
+        if command['kind'] != 1 and self.geometry_config.get('cylinder_depth'):
+            probability = 0.0
+            total_weight = 0.0
+            poses = spiral_poses(command)
+            for candidate_map in self.belief.maps:
+                weight = candidate_map['weight']
+                total_weight += weight
+                item = next((entry for entry in candidate_map['items']
+                             if entry['kind'] == command['kind'] and bool(entry['male']) == command['female']), None)
+                if item is None or item.get('assembled'):
+                    continue
+                alternatives = self.terminal_hypotheses(item)
+                hypotheses, masses = alternatives if alternatives is not None else ([item], np.array([1.]))
+                angles = np.array([pose_error(command['pose'], hypothesis['pose'], item['kind'])[1]
+                                   for hypothesis in hypotheses])
+                locations = np.array([hypothesis['pose'][:3] for hypothesis in hypotheses])
+                distances = np.min(np.sum((locations[:, None] - poses[None, :, :3]) ** 2, axis=2), axis=1)
+                compatible = masses.dot((distances < CENTER_TOL ** 2) & (angles < ANGLE_TOL))
+                reliability = min(1., item['points'] / 18.) * np.exp(-min(10., item['surface_cost'] / .05))
+                probability += weight * compatible * reliability
+            if total_weight:
+                probability /= total_weight
+            probability = float(np.clip(probability, 0., 1.))
+            # 给定截面/深度模式，二值确认是确定性的；模式内信息同样计入互信息。
+            return probability, entropy([probability, 1. - probability])
         (probabilities, weights) = ([], [])
         poses = spiral_poses(command)
         for candidate_map in self.belief.maps:
@@ -2504,26 +2985,6 @@ class Policy:
             binary_entropy(probability)
             - sum((weight * binary_entropy(value) for (weight, value) in zip(weights, probabilities))),
         )
-        # 圆柱深度候选信息（cylinder_depth）。
-        if (self.geometry_config.get('terminal_depth') or self.geometry_config.get('cylinder_depth')) and command['kind'] == 0:
-            (probabilities, weights) = ([], [])
-            for candidate_map in self.belief.maps:
-                item = next((entry for entry in candidate_map['items'] if entry['kind'] == 0), None)
-                alternatives = self.terminal_hypotheses(item) if item is not None else None
-                if alternatives is None:
-                    continue
-                (hypotheses, masses) = alternatives
-                path = spiral_poses(command)
-                probabilities.append(sum((mass for (hypothesis, mass) in zip(hypotheses, masses) if spiral_hit(command, hypothesis, path) is not None)))
-                weights.append(candidate_map['weight'])
-            if weights:
-                weights = np.asarray(weights) / np.sum(weights)
-                probability = float(weights.dot(probabilities))
-                information = max(
-                    0.0,
-                    binary_entropy(probability)
-                    - sum((weight * binary_entropy(value) for (weight, value) in zip(weights, probabilities))),
-                )
         return (probability, information)
 
     # ---- 主仲裁 ---- #
@@ -2533,6 +2994,7 @@ class Policy:
             raise RuntimeError('All objects already assembled')
         self.belief.current_kind = self.current_kind  # 供重拟合层读取当前工具
         assert step == self.action_steps
+        self.mode_cache = {}
         attempts = self.attempts()
         record = None
         old_count = len(self.actions)
@@ -2684,7 +3146,7 @@ def _live_frame(scene, belief, command, seed, step, risk, located, fig=None):
             axes[1].add_collection3d(Line3DCollection(
                 poly['vertices'][poly['edges']], colors='#ab831d', linewidths=0.55))
         axes[0].scatter(*pose[:3], color='#d5ad22', edgecolors='k', s=45)
-        for key, color in [('spiral_path', '#a221c6'), ('rotation_path', '#008c95')]:
+        for key, color in [('spiral_path', '#a221c6'), ('rotation_path', '#008c95'), ('search_path', '#687aaf')]:
             path = command.get(key)
             if path is not None and len(path):
                 for axis in axes[:2]:
@@ -2726,6 +3188,9 @@ def run_one(seed, solid_count=8, method='information_gain_assembly_sweep', budge
     rotation_queries = rotation_checks = 0
     rotation_radians = rotation_translation = 0.0
     penetration = residual = 0.0
+    exploration_contacts = []
+    contact_search_queries = physical_readouts = 0
+    contact_search_translation = 0.0
     figure = (_live_frame(scene, belief, None, seed, 0, risk[-1], located[-1])
               if visualize else None)
 
@@ -2759,9 +3224,15 @@ def run_one(seed, solid_count=8, method='information_gain_assembly_sweep', budge
             u = belief.update(observation)  # 合并装配接近几何后更新
         else:
             command['collect_sweep'] = policy.use_sweep
+            command['retained_points'] = belief.points.copy()
             if policy.use_sweep:
                 command['sweep_profile'] = 'balanced'
             (observation, audit) = scene_obs.query(command)  # 探索接触查询 + 扫掠 + 接触旋转
+            command.pop('retained_points', None)
+            before_contacts = len(belief.points)
+            contact_search_queries += observation.get('contact_search_queries', 0)
+            contact_search_translation += observation.get('contact_search_translation', 0.0)
+            physical_readouts += observation.get('physical_readouts', 1 + observation.get('rotation_queries', 0))
             rotation_queries += observation.get('rotation_queries', 0)
             rotation_checks += observation.get('rotation_checks', 0)
             rotation_radians += observation.get('rotation_radians', 0.0)
@@ -2770,11 +3241,16 @@ def run_one(seed, solid_count=8, method='information_gain_assembly_sweep', budge
             residual = max(residual, audit['max_boundary_residual'])
             command['executed_pose'] = observation['executed_pose'].copy()
             for key in ['rotation_path', 'rotation_queries', 'rotation_checks',
-                        'rotation_radians', 'rotation_translation', 'rotation_mode']:
+                        'rotation_radians', 'rotation_translation', 'rotation_mode',
+                        'search_path', 'contact_search_targets', 'contact_search_queries']:
                 if key in observation:
                     command[key] = observation[key]
             observation['command'] = command
             u = belief.update(observation)
+            added = len(belief.points) - before_contacts
+            if added < 2:
+                raise RuntimeError('Exploration must retain at least two novel contact points; got {}'.format(added))
+            exploration_contacts.append(added)
         evaluation = evaluate(belief, scene)  # 离线真值评价
         risk.append(u['overall'])
         uncertainty.append(u)
@@ -2810,6 +3286,9 @@ def run_one(seed, solid_count=8, method='information_gain_assembly_sweep', budge
         max_boundary_residual=residual, material_checks=scene_obs.material_checks,
         rotation_queries=rotation_queries, rotation_checks=rotation_checks,
         rotation_radians=rotation_radians, rotation_translation=rotation_translation,
+        exploration_contacts=np.asarray(exploration_contacts, int),
+        contact_search_queries=contact_search_queries, physical_readouts=physical_readouts,
+        contact_search_translation=contact_search_translation,
         policy=policy, belief=belief,
     )
 
@@ -2821,7 +3300,7 @@ def main():
     """解析命令行参数，运行多个种子并打印探索过程与汇总指标。"""
     parser = argparse.ArgumentParser(description='current_IG_assembly_sweep')
     parser.add_argument('--seeds', type=int, default=10, help='场景种子个数（默认 10）')
-    parser.add_argument('--solid-count', type=int, default=0, help='场景几何个体个数（默认 8）')
+    parser.add_argument('--solid-count', type=int, default=7, help='凸体个数（0–8，默认 0，即全部凹孔）')
     parser.add_argument('--budget', type=int, default=800, help='每步动作预算（默认 800）')
     parser.add_argument('--seed-start', type=int, default=0, help='种子起始编号')
     parser.add_argument('--no-display', action='store_true', help='关闭实时窗口，仅运行计算')
@@ -2836,6 +3315,10 @@ def main():
         row = run_one(seed, solid_count=args.solid_count, budget=args.budget,
                       progress=True, progress_every=10, visualize=not args.no_display)
         rows.append(row)
+        print('探索新增点: 最少={} 平均={:.2f} | 内部搜索={} 触觉读数={} 搜索平移={:.1f}mm'.format(
+            int(row['exploration_contacts'].min()) if len(row['exploration_contacts']) else 0,
+            float(row['exploration_contacts'].mean()) if len(row['exploration_contacts']) else 0.,
+            row['contact_search_queries'], row['physical_readouts'], row['contact_search_translation']))
         # 单个种子结束：打印装配成功、末步全定位数、首次截断步数、完成步数。
         print(
             'seed={}: 装配成功={}  末步MAP全定位数={}/8  首次MAP截断步数={}  完成MAP阶段步数={}'.format(
