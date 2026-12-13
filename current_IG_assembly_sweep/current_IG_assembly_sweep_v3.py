@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""current_IG_assembly_sweep.py
+"""current_IG_assembly_sweep_v3.py
 
 自包含重实现 v5 版本 `information_gain_assembly_sweep` 方法（三维无分组接触探索 + 扫掠
 自由空间 + 装配反馈 + 重拟合 + 接触旋转微动作），不引用 simulate_assembly_3d_v1~v5 中的
@@ -315,7 +315,7 @@ def clip_convex(poly, normal, offset):
     crossed = poly['vertices'][a] + fractions[:, None] * (poly['vertices'][b] - poly['vertices'][a])
     return convex(np.vstack([poly['vertices'][values <= 1e-09], crossed]))
 
-
+ 
 def subtract_convex(poly, cutter):
     """求凸体 P 减凸体 Q 的无体积重叠凸分解，返回若干外侧凸片。"""
     remaining = poly
@@ -1166,7 +1166,7 @@ def spread_points(points, limit=3):
     return points[selected]
 
 
-def contacts_at_pose(scene, environment, command, pose):
+def contacts_at_pose(scene, environment, command, pose, *, recover_tangency=None):
     """提取执行位姿的真实接触点：物理接触与特征接触，以及穿透深度与边界残差。"""
     pieces = [move_poly(part, pose) for part in probe_cells(command['kind'], command['female'])]
     entered = min((part['vertices'][:, 2].min() for part in pieces)) < -CONTACT_EPS  # 是否进入板下
@@ -1183,6 +1183,8 @@ def contacts_at_pose(scene, environment, command, pose):
             if enter <= leave and depth > CONTACT_EPS:
                 raise AssertionError(('Rotational exploration penetrates material', depth))
             points = common_boundary(moving, fixed)
+            if recover_tangency is not None and not len(points) and enter <= leave and abs(depth) <= CONTACT_EPS:
+                points = recover_tangency(moving, fixed)
             if not len(points):
                 continue
             physical.extend(points)
@@ -1297,7 +1299,7 @@ def swept_voxels(command, start_pose, end_pose):
 
 
 def spiral_poses(command):
-    """生成半径受限的平面装配螺旋（阿基米德螺旋，路径不读取真实目标）。"""
+    """生成半径受限的平面装配螺旋（阿基米德螺旋，路径不读取真实目标）。(螺旋过程中姿态不改变)"""
     origin = np.asarray(command['pose'], float)
     poses = [origin.copy()]  # 首先检查名义位姿
     theta = 0.0
@@ -1396,7 +1398,7 @@ class Scene_observation:
         moving_vertices = np.vstack([part['vertices'] for part in probe_cells(command['kind'], command['female'])])
         moved = moving_vertices.dot(rotation(previous_pose[3:]).T)
         support = moved[moved[:, 2] <= moved[:, 2].min() + 1e-6].mean(axis=0)
-        board_level = -moved[:, 2].min()
+        board_level = -moved[:, 2].min() ##版面高度
         sensor = dict(initial_command, surface_slide=True)
         sensor['pose'] = previous_pose.copy()
         trials = backgrounds = checks = 0
@@ -2372,6 +2374,11 @@ class Policy:
             self.search_grid = np.c_[grid_x.ravel(), grid_y.ravel()]  # 2mm 独立覆盖栅格
             self.grid = np.c_[self.search_grid, np.zeros(len(self.search_grid))]
 
+        spacing = 8.0
+        gx, gy = np.meshgrid(np.arange(spacing / 2, WIDTH, spacing),
+                             np.arange(spacing / 2, HEIGHT, spacing), indexing='ij')
+        self.coverage_candidates = np.c_[gx.ravel(), gy.ravel()]
+
     @property
     def current_kind(self):
         """返回当前尚未完成、且按工具覆盖排序的阶段工具类型。"""
@@ -2678,44 +2685,43 @@ class Policy:
         return command
 
     def _swept_exploration_candidate(self):
-        """等价 v5 _sweep_SweptAssemblyPolicy.exploration_candidate。"""
-        self.sweep_cache = {}
+        """保留原来的 18 个位置和每点的三个朝向。"""
         groups = self.belief.groups(self.belief.points)
-        history = np.array([entry.get('target_xy', entry['pose'][:2]) for entry in self.actions]).reshape(-1, 2)
-        coverage = not groups or (len(groups) < 8 and self.action_steps % 3 == 0)
-        if groups and len(groups) < 8:
-            visits = [
-                sum((np.linalg.norm(entry.get('target_xy', entry['pose'][:2]) - self.belief.points[group, :2].mean(axis=0)) < 11.0 for entry in self.actions))
-                for group in groups
-            ]
-            coverage = coverage or all((value >= 40 for value in visits))
-        if coverage:
-            command = self._base_next(self.action_steps)  # 基础覆盖选点
-            choices = [  # 再按扫掠信息从 3 个朝向里选最优
-                self.oriented_command(command['target_xy'], index)
-                for index in [0, 1 + self.action_steps % 8, 9 + 1 + self.action_steps % 8]
-            ]
-            command = max(choices, key=lambda candidate: self.sweep_metrics(candidate)['sweep_ig'])
-            self.actions[-1] = command
-            metrics = self.sweep_metrics(command)
-            self.decisions[-1].update(metrics)
-            return command
+        if not groups:
+            return None, None
         priorities = []
+        contexts = []
         for group in groups:
-            center = self.belief.points[group].mean(axis=0)
-            visit = sum((np.linalg.norm(entry.get('target_xy', entry['pose'][:2]) - center[:2]) < 11.0 for entry in self.actions))
-            priority = 40.0 / (len(group) + 2.0) + 2.0 / np.sqrt(visit + 1.0) + 2.0
-            if self.belief.tracks:
-                track_index = int(np.argmin([np.linalg.norm(track['center'] - center) for track in self.belief.tracks]))
-                track = self.belief.tracks[track_index]
-                estimate = next((entry for entry in self.belief.estimates if entry['track'] == track_index), None)
-                if np.linalg.norm(track['center'] - center) < 8.0 and estimate is not None:
-                    variance = estimate.get('section_translation_variance', np.trace(estimate['covariance'][:3, :3])) + 20.0 * orientation_variance(estimate)
-                    priority += min(2.0, variance) - 2.0 + min(2.0, estimate['cost'] * 20.0)
-                    if estimate.get('section_confirmed', estimate.get('confirmed', False)) and len(group) >= 18:
-                        priority *= 0.04
+            center = self.belief.points[group, :2].mean(axis=0)
+            track = min(range(len(self.belief.tracks)),
+                        key=lambda i: np.linalg.norm(self.belief.tracks[i]['center'][:2] - center),
+                        default=None)
+            if track is not None and np.linalg.norm(self.belief.tracks[track]['center'][:2] - center) >= 8.0:
+                track = None
+            masses = np.zeros(len(NAMES) + 1)
+            for candidate_map in self.belief.maps:
+                item = next((e for e in candidate_map['items'] if e['track'] == track), None)
+                masses[item['kind'] if item is not None else -1] += candidate_map['weight']
+            if masses.sum():
+                masses /= masses.sum()
+            else:
+                masses[-1] = 1.0
+            estimate = next((e for e in self.belief.estimates if e['track'] == track), None)
+            confirmed = estimate is not None and (estimate.get('assembled') or estimate.get('section_confirmed'))
+            uncertainty = entropy(masses) / np.log(len(masses))
+            if not confirmed:
+                uncertainty = max(uncertainty, 0.5, 1.0 - masses[:-1].max())
+            visit = sum(action.get('exploration_scope') == 'local'
+                        and np.linalg.norm(action['target_xy'] - center) < 11.0 for action in self.actions)
+            priority = uncertainty * 24.0 / (24.0 + len(group)) / np.sqrt(1.0 + visit)
+            if confirmed and (estimate['kind'] != self.current_kind or estimate.get('assembled')):
+                priority *= 0.15
             priorities.append(priority)
-        cloud = self.belief.points[groups[int(np.argmax(priorities))]]
+            contexts.append((uncertainty, float(masses[self.current_kind])))
+        index = int(np.argmax(priorities))
+        priority = priorities[index]
+        uncertainty, held_mass = contexts[index]
+        cloud = self.belief.points[groups[index]]
         center = cloud.mean(axis=0)
         center[:2] = (cloud[:, :2].max(axis=0) + cloud[:, :2].min(axis=0)) * 0.5
         visit = sum((np.linalg.norm(entry.get('target_xy', entry['pose'][:2]) - center[:2]) < 11.0 for entry in self.actions))
@@ -2736,99 +2742,50 @@ class Policy:
                 choices,
                 key=lambda candidate: self.sweep_metrics(candidate)['sweep_ig'] + 0.1 * self.sweep_metrics(candidate)['pose_gain'],
             )
-            spatial_novelty = float(np.clip(cKDTree(history).query(point[:2])[0] / 2.0, 0.0, 1.0)) if len(history) else 1.0
             (mi, pose, distinct) = self.information(command)
             metrics = self.sweep_metrics(command)
-            score = (
-                mi + 0.1 * pose + 0.5 * spatial_novelty
-                + SWEEP_INFO_WEIGHT * metrics['sweep_ig'] + SWEEP_NOVELTY_WEIGHT * metrics['sweep_novelty']
-            )
+            score = mi + 0.1 * pose + SWEEP_INFO_WEIGHT * metrics['sweep_ig']
             commands.append(command)
             records.append(dict(
-                mi=mi, pose=pose, distinct=distinct, novelty=spatial_novelty,
+                mi=mi, pose=pose, distinct=distinct,
                 score=float(score), coverage=False, **metrics,
             ))
         selected = int(np.argmax([record['score'] for record in records]))
-        self.actions.append(commands[selected])
-        self.decisions.append(records[selected])
-        return commands[selected]
+        record = records[selected]
+        record.update(priority=priority, template_uncertainty=uncertainty, held_template_mass=held_mass)
+        return commands[selected], record
 
     def exploration_candidate(self):
-        """全域发现与欠约束截面的局部探索；恢复姿态在覆盖返回之前调度。"""
-        if (self.geometry_config.get('independent_coverage') and self.name in ASSEMBLY_METHODS
-                and (self.action_steps % 3 == 0)):
-            command = self.independent_coverage_candidate()
-            # 九步恢复属于三步覆盖时钟的一部分，不能放在提前返回之后。
-            if self.geometry_config.get('discovery') == 'recovery' and self.action_steps >= 48 and self.action_steps % 9 == 0:
-                point = command['target_xy'].copy()
-                command = self.oriented_command(point, 1 + (self.action_steps // 9) % 8)
-                matrix = rotation([0.0, 0.0, self.action_steps * 2.399963 % (2.0 * np.pi)]).dot(rotation(command['pose'][3:]))
-                command['pose'][3:] = Rotation.from_matrix(matrix).as_rotvec()
-                vertices = np.vstack([piece['vertices'] for piece in probe_cells(command['kind'], command['female'])])
-                moved = vertices.dot(matrix.T)
-                support = moved[moved[:, 2] <= moved[:, 2].min() + 1e-06].mean(axis=0)
-                command['pose'][:2] = point - support[:2]
-                command.update(independent_coverage=True, global_pose_variant=True)
-                self.actions[-1] = command
-            return command
-        if not self.assembly_geometry_enabled or not self.geometry_config['focus']:
-            command = self._swept_exploration_candidate()
-            discovery = self.geometry_config.get('discovery')
-            if discovery == 'recovery':  # 恢复配置：同工具阶段 ≥96 步后每 9 个动作允许覆盖姿态变化
-                stage_age = 0
-                for action in reversed(self.actions[:-1]):
-                    if action['kind'] != self.current_kind:
-                        break
-                    stage_age += 1
-                discovery = stage_age >= 96 and self.action_steps % 9 == 0
-            if (self.assembly_geometry_enabled and discovery and self.decisions
-                    and self.decisions[-1].get('coverage')):
-                serial = self.action_steps
-                command = self.oriented_command(command['target_xy'], 1 + serial % 8)
-                matrix = rotation([0.0, 0.0, serial * 2.399963 % (2.0 * np.pi)]).dot(rotation(command['pose'][3:]))
-                command['pose'][3:] = Rotation.from_matrix(matrix).as_rotvec()
-                vertices = np.vstack([piece['vertices'] for piece in probe_cells(command['kind'], command['female'])])
-                rotated = vertices.dot(matrix.T)
-                support = rotated[rotated[:, 2] <= rotated[:, 2].min() + 1e-06].mean(axis=0)
-                command['pose'][:2] = command['target_xy'] - support[:2]  # 补偿旋转后支撑点偏移
-                command['global_pose_variant'] = True
-                self.actions[-1] = command
-                if self.use_sweep:
-                    self.decisions[-1].update(self.sweep_metrics(command))
-            if (self.geometry_config.get('neutral_coverage') and self.decisions
-                    and self.decisions[-1].get('coverage') and (self.action_steps % 6 == 0)):
-                command = self.oriented_command(command['target_xy'], 0)  # 中性姿态覆盖
-                self.actions[-1] = command
-                if self.use_sweep:
-                    self.decisions[-1].update(self.sweep_metrics(command))
-            return command
-        return self._swept_exploration_candidate()
+        """同一步并行评估全局和局部候选，只在决定后提交历史。"""
+        self.sweep_cache = {}
+        coverage, coverage_record = self.independent_coverage_candidate()
+        local, local_record = self._swept_exploration_candidate()
+        return coverage, coverage_record, local, local_record
 
     def independent_coverage_candidate(self):
-        """按所有已执行接近位置覆盖，只有充分识别的邻域才大幅降权。"""
-        history = np.asarray([point for action in self.actions
-                              for point in action.get('contact_search_targets',
-                                                      [action.get('target_xy', action['pose'][:2])])]).reshape(-1, 2)
-        distance = cKDTree(history).query(self.search_grid)[0] if len(history) else np.full(len(self.search_grid), 50.0)
-        for group in self.belief.groups(self.belief.points):
-            center = self.belief.points[group, :2].mean(axis=0)
-            estimate = next((entry for entry in self.belief.estimates
-                             if np.linalg.norm(entry['pose'][:2] - center) < 10.0), None)
-            sufficient = len(group) >= 24 and estimate is not None and estimate.get('section_confirmed', estimate.get('confirmed', False))
-            distance[np.linalg.norm(self.search_grid - center, axis=1) < 8.0] *= 0.08 if sufficient else 0.8
-        point = self.search_grid[int(np.argmax(distance))]
-        command = self.oriented_command(point, 0)  # 当前固定工具、中性姿态
-        command['independent_coverage'] = True
-        self.sweep_cache = {}
-        record = dict(
-            mi=0.0, pose=0.0, novelty=float(distance.max() / 12.0), score=0.7,
-            distinct=0.0, coverage=True, independent_coverage=True,
-        )
-        if self.use_sweep:
-            record.update(self.sweep_metrics(command))
-        self.actions.append(command)
-        self.decisions.append(record)
-        return command
+        """比较均匀网格上各点的位置新颖度和扫掠新颖度。"""
+        grid = self.coverage_candidates
+        history = [action.get('contact_search_targets', [action['target_xy']]) for action in self.actions]
+        distance = cKDTree(np.concatenate(history, axis=0)).query(grid)[0] if history else np.full(len(grid), 12.)
+        position = distance / (distance + 4.0)
+        for item in self.belief.estimates:
+            if item.get('assembled') or item.get('section_confirmed'):
+                position[np.linalg.norm(grid - item['pose'][:2], axis=1) < 8.0] *= 0.25
+        # 扫掠新颖度不高于 1，按上界筛掉无法胜出的候选。
+        bounds = 0.5 * position + SWEEP_NOVELTY_WEIGHT
+        best = -1.0
+        orientation = (0, 0, 0, 1, 2, 3, 4)[self.global_actions % 7]
+        for index in np.argsort(-bounds, kind='stable'):
+            if bounds[index] <= best:
+                break
+            command = self.oriented_command(grid[index], orientation)
+            sweep = self.sweep_metrics(command)['sweep_novelty'] if self.use_sweep else 0.0
+            score = 0.5 * position[index] + SWEEP_NOVELTY_WEIGHT * sweep
+            if score > best:
+                best = score
+                best_command = command
+                record = dict(score=float(score), coverage=True, novelty=float(position[index]), sweep_novelty=sweep)
+        return best_command, record
 
     # ---- 装配候选与信息 ---- #
     def local_evidence_count(self, pose):
@@ -2989,49 +2946,64 @@ class Policy:
 
     # ---- 主仲裁 ---- #
     def next(self, step):
-        """选择下一次探索或装配动作：比较探索效用与装配效用，取更大者。"""
+        """对全局探索、局部探索和局部装配进行一次动作仲裁。"""
         if self.current_kind is None:
             raise RuntimeError('All objects already assembled')
-        self.belief.current_kind = self.current_kind  # 供重拟合层读取当前工具
+        self.belief.current_kind = self.current_kind
         assert step == self.action_steps
         self.mode_cache = {}
         attempts = self.attempts()
-        record = None
-        old_count = len(self.actions)
-        old_decisions = len(self.decisions)
-        exploration = self.exploration_candidate()  # 先产生探索候选
-        self.actions.pop()  # 撤销未执行候选，防止装配替代探索后留下虚假访问
-        if len(self.decisions) > old_decisions:
-            record = self.decisions.pop()  # 暂存探索评分
-        assert len(self.actions) == old_count
-        command = dict(exploration, mode='explore', held_kind=self.current_kind)
-        raw_score = float(record['score']) if record and (not record.get('coverage')) else 0.7  # 覆盖分支用固定调度效用
-        best = 1.0 - np.exp(-max(0.0, raw_score))  # 把探索评分压缩到零到一效用尺度
-        self.last_decision = dict(
-            mode='explore', probability=0.0, binary_mi=0.0, utility=best,
-            source='exploration', exploration_utility=best,
-        )
+        coverage, coverage_record, local, local_record = self.exploration_candidate()
+        global_utility = -np.expm1(-coverage_record['score'])
+        local_utility = 0.0
+        if local is not None:
+            context = min(1.0, 2.0 * local_record['priority'])
+            local_utility = -np.expm1(-local_record['score']) * (0.30 + 0.70 * context) + 0.60 * context
+
+        # Repeated failures at the current tool make new geometric evidence more valuable.
+        retries = 0
+        for action in reversed(self.actions):
+            if action['kind'] != self.current_kind or action['mode'] != 'assembly':
+                break
+            retries += 1  
         best_assembly = 0.0
-        for trial in attempts:  # 比较每个装配候选的效用
-            (probability, information) = self.assembly_information(trial)
-            utility = ASSEMBLY_REWARD * probability + information  # 装配效用 = 期望成功奖励 + 二值信息
-            best_assembly = max(best_assembly, utility)
-            if utility > best:
-                (command, best) = (trial, utility)
-                self.last_decision = dict(
-                    mode='assembly', probability=probability, binary_mi=information,
-                    utility=utility, source='task_information_gain',
-                    exploration_utility=1.0 - np.exp(-max(0.0, raw_score)),
-                )
-        self.last_decision.update(assembly_utility=best_assembly, assembly_candidates=len(attempts))
-        if command['mode'] == 'assembly':
+        assembly_raw = 0.0
+        best_probability = best_information = 0.0
+        assembly = None
+        for trial in attempts:
+            probability, information = self.assembly_information(trial)
+            raw = ASSEMBLY_REWARD * probability + information
+            utility = raw * (1.0 if trial['section_confirmed'] else 0.80) / (1.0 + 0.16 * retries)
+            if utility > best_assembly:
+                assembly, best_assembly, assembly_raw = trial, utility, raw
+                best_probability, best_information = probability, information
+
+        if assembly is not None and best_assembly > max(global_utility, local_utility):
+            command, scope, utility = assembly, 'assembly', best_assembly
             self.last_attempt = step
         else:
+            use_local = local is not None and local_utility > global_utility
+            command, record = (local, local_record) if use_local else (coverage, coverage_record)
+            scope, utility = ('local', local_utility) if use_local else ('global', global_utility)
+            command.update(mode='explore', held_kind=self.current_kind, exploration_scope=scope)
+            self.decisions.append(record)
             self.exploration_steps += 1
-            if record is not None:
-                self.decisions.append(record)  # 只保留最终执行的探索评分
+            self.global_actions += int(scope == 'global')
+            best_probability = best_information = 0.0
+
+        self.last_decision = dict(
+            mode=command['mode'], probability=best_probability, binary_mi=best_information,
+            utility=utility, source=scope, global_utility=global_utility, local_utility=local_utility,
+            exploration_utility=max(global_utility, local_utility), assembly_utility=best_assembly,
+            global_score=coverage_record['score'], local_score=None if local is None else local_record['score'],
+            local_priority=None if local is None else local_record['priority'],
+            template_uncertainty=None if local is None else local_record['template_uncertainty'],
+            held_template_mass=None if local is None else local_record['held_template_mass'],
+            assembly_score=assembly_raw, assembly_candidates=len(attempts),
+            global_candidates=len(self.coverage_candidates), local_candidates=18 if local is not None else 0,
+        )
         self.actions.append(command)
-        self.action_steps += 1  # 探索和装配共用同一预算时钟
+        self.action_steps += 1
         self.assembly_decisions.append(dict(self.last_decision, step=step + 1, held=self.current_kind))
         return command
 
@@ -3173,11 +3145,13 @@ def _live_frame(scene, belief, command, seed, step, risk, located, fig=None):
 
 
 def run_one(seed, solid_count=8, method='information_gain_assembly_sweep', budget=800,
-            progress=False, progress_every=10, visualize=True):
+            progress=False, progress_every=10, visualize=True,scene_factory=None):
     """运行一个固定种子、对象个数和方法的完整实验条件，返回逐步曲线与关键指标。"""
-    scene_obs = Scene_observation(seed, solid_count) ##solid_count作为凸几何个数
-    scene = scene_obs.scene ##设置环境，包含几何凹凸、分布
     belief = Belief()
+    # 自定义场景观测器只替换感知执行，沿用原来的上层循环。
+    scene_obs = (Scene_observation(seed, solid_count) if scene_factory is None
+                 else scene_factory(seed, solid_count, belief))
+    scene = scene_obs.scene ##设置环境，包含几何凹凸、分布
     inventory = {site['kind']: bool(site['male']) for site in scene}  # 公开互补库存公母属性
     policy = Policy(method, seed, belief, start_kind=1, inventory=inventory)
 
@@ -3297,23 +3271,27 @@ def run_one(seed, solid_count=8, method='information_gain_assembly_sweep', budge
 # 主程序
 # ---------------------------------------------------------------------------
 def main():
+    from local_supplement import run_expected_distance
     """解析命令行参数，运行多个种子并打印探索过程与汇总指标。"""
-    parser = argparse.ArgumentParser(description='current_IG_assembly_sweep')
+    parser = argparse.ArgumentParser(description='current_IG_assembly_sweep_v3')
     parser.add_argument('--seeds', type=int, default=10, help='场景种子个数（默认 10）')
-    parser.add_argument('--solid-count', type=int, default=7, help='凸体个数（0–8，默认 0，即全部凹孔）')
+    parser.add_argument('--solid-count', type=int, default=0, help='凸体个数（0–8，默认 0，即全部凹孔）')
     parser.add_argument('--budget', type=int, default=800, help='每步动作预算（默认 800）')
-    parser.add_argument('--seed-start', type=int, default=0, help='种子起始编号')
+    parser.add_argument('--seed-start', type=int, default=10, help='种子起始编号')
     parser.add_argument('--no-display', action='store_true', help='关闭实时窗口，仅运行计算')
     args = parser.parse_args()
 
     seeds = list(range(args.seed_start, args.seed_start + args.seeds))
-    print('=== current_IG_assembly_sweep ===')
+    print('=== current_IG_assembly_sweep_v3 ===')
     print('seeds={} solid_count={} budget={}'.format(seeds, args.solid_count, args.budget))
     rows = []
     for seed in seeds:
         print('\n--- seed {} ---'.format(seed))
-        row = run_one(seed, solid_count=args.solid_count, budget=args.budget,
+        row = run_expected_distance(
+                seed, solid_count=args.solid_count, budget=args.budget,
                       progress=True, progress_every=10, visualize=not args.no_display)
+        # row = run_one(seed, solid_count=args.solid_count, budget=args.budget,
+        #               progress=True, progress_every=10, visualize=not args.no_display)
         rows.append(row)
         print('探索新增点: 最少={} 平均={:.2f} | 内部搜索={} 触觉读数={} 搜索平移={:.1f}mm'.format(
             int(row['exploration_contacts'].min()) if len(row['exploration_contacts']) else 0,
