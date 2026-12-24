@@ -1,0 +1,212 @@
+<section id="rim-replay" aria-label="流形决策回放" hidden>
+<style>
+#rim-replay{margin:24px 0 34px;border:1px solid #cedde2;border-radius:10px;padding:clamp(12px,2.5vw,24px);background:#fafcfc;font-size:14px;line-height:1.55}
+#rim-replay .controls,#rim-replay .stepper,#rim-replay .key{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+#rim-replay .controls{justify-content:space-between;margin-bottom:12px}
+#rim-replay .stepper{flex:1;justify-content:flex-end}
+#rim-replay label{display:flex;gap:6px;align-items:center}
+#rim-replay button,#rim-replay select{background:white;color:#193f54;font:inherit;border:1px solid #b9cdd5;border-radius:5px;padding:5px 10px;cursor:pointer}
+#rim-replay input{accent-color:#187a72}
+#rim-replay input[type=range]{width:clamp(80px,14vw,210px)}
+#rim-replay button:hover{background:#e7f3f1}
+#rim-replay button:disabled{opacity:.4;cursor:default}
+#rim-replay .view{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr);gap:18px;align-items:start}
+#rim-replay canvas{display:block;width:100%;height:auto}
+#rim-replay .key{justify-content:center;font-size:13px}
+#rim-replay .key b{font-size:18px;vertical-align:middle;margin-right:3px}
+#rim-replay .fact{background:#e9f3f2;border-radius:5px;padding:11px 13px;margin:8px 0 14px;line-height:1.8;color:#154753;font-variant-numeric:tabular-nums}
+#rim-replay .row{display:grid;grid-template-columns:8em minmax(0,1fr) 4.2em;width:100%;text-align:left;align-items:center;border:0;background:transparent;padding:5px 7px;gap:4px}
+#rim-replay .row[aria-pressed=true]{background:#deefed;font-weight:bold}
+#rim-replay .row i{height:10px;background:#e4ebef;border-radius:2px}
+#rim-replay .row span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#rim-replay .heading{font-size:16px;font-weight:bold;color:#193f54}
+#rim-replay .muted{color:#476575;margin:9px 0}
+#rim-replay .toggle{margin:16px 0 0;display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:800px){#rim-replay .view{grid-template-columns:1fr}#rim-replay .stepper{justify-content:flex-start;flex-basis:100%}}
+@media print{#rim-replay{display:none}}
+</style>
+<div class="controls">
+  <span class="heading">逐步查看流形决策</span>
+  <label>种子<select id="rim-seed"></select></label>
+  <label>工位<select id="rim-cell"></select></label>
+  <div class="stepper">
+    <button id="rim-prev" type="button" aria-label="前一次决策">上一步</button>
+    <input id="rim-index" type="range" min="0" value="0" step="1" aria-label="引导动作序号">
+    <button id="rim-next" type="button" aria-label="后一次决策">下一步</button>
+  </div>
+</div>
+<div class="view">
+  <div>
+    <canvas id="rim-board" width="1024" height="1024" aria-label="工位平面中的实测接触与候选轮廓"></canvas>
+    <div class="key">
+      <span><b style="color:#172f42">●</b>已有触点</span>
+      <span><b style="color:#bd4b4b">→</b>平均力方向</span>
+      <span><b style="color:#cc7771">◢</b>法向范围</span>
+      <span><b style="color:#cc7314">★</b>预测点</span>
+      <span><b style="color:#237c80">○</b>支点目标</span>
+    </div>
+    <div class="toggle">
+      <label><input type="checkbox" id="rim-new">显示执行后新触点（红叉）</label>
+      <label><input type="checkbox" id="rim-truth">显示真值（虚线）</label>
+    </div>
+  </div>
+  <div>
+    <div id="rim-title" class="heading" aria-live="polite"></div>
+    <div id="rim-info" class="fact"></div>
+    <div id="rim-bars"></div>
+    <div class="muted">选择模板查看条件位姿，重复点击恢复全部。线条越深代表权重越大。</div>
+    <div class="fact" id="rim-pose"></div>
+    <div id="rim-outcome" class="muted"></div>
+  </div>
+</div>
+<script type="application/json" id="rim-data">__REPLAY_DATA__</script>
+<script>
+(() => {
+  const element = suffix => document.getElementById('rim-' + suffix);
+  const data = JSON.parse(element('data').textContent);
+  const seed = element('seed'), cell = element('cell'), index = element('index');
+  const context = element('board').getContext('2d');
+  const percent = value => (value * 100).toFixed(1) + '%';
+  const number = value => String(value).padStart(2, '0');
+  const pair = values => values.slice(0, 2).map(value => value.toFixed(1)).join(', ');
+  const vector = (point, angle) => [point[0]*Math.cos(angle)-point[1]*Math.sin(angle),
+                                      point[0]*Math.sin(angle)+point[1]*Math.cos(angle)];
+  const add = (left, right) => [left[0]+right[0], left[1]+right[1]];
+  let visible = [], chosen = null;
+  function draw(record) {
+    const [lower, upper] = record.bounds;
+    const scale = 436 / Math.max(upper[0]-lower[0], upper[1]-lower[1]);
+    const locate = point => [268+(point[0]-(lower[0]+upper[0])/2)*scale,
+                             242-(point[1]-(lower[1]+upper[1])/2)*scale];
+    context.setTransform(2,0,0,2,0,0);
+    context.clearRect(0,0,512,512);
+    const line = (start, end, color, width) => {
+      context.beginPath(); context.moveTo(...start); context.lineTo(...end);
+      context.strokeStyle=color; context.lineWidth=width; context.stroke();
+    };
+    const dot = (position, radius, color, edge) => {
+      context.beginPath(); context.arc(...position,radius,0,2*Math.PI);
+      context.fillStyle=color; context.fill(); context.lineWidth=1.7; context.strokeStyle=edge; context.stroke();
+    };
+    const outline = (kind, position, yaw, color, width) => {
+      for (const loop of data.geometry[kind].loops) {
+        context.beginPath();
+        for (const point of loop) context.lineTo(...locate(add(position,vector(point,yaw))));
+        context.closePath(); context.strokeStyle=color; context.lineWidth=width; context.stroke();
+      }
+    };
+    context.fillStyle='#4b6572'; context.font='13px "Microsoft YaHei", sans-serif';
+    context.textAlign='center';
+    for (let tick=lower[0];tick<=upper[0];tick+=10) {
+      const start=locate([tick,lower[1]]);
+      line(start,locate([tick,upper[1]]),'#dbe5e8',1);
+      context.fillText(tick,start[0],start[1]+20);
+    }
+    context.fillText('X (mm)',268,506);
+    context.textAlign='right';
+    for (let tick=lower[1];tick<=upper[1];tick+=10) {
+      const start=locate([lower[0],tick]);
+      line(start,locate([upper[0],tick]),'#dbe5e8',1);
+      context.fillText(tick,start[0]-8,start[1]+5);
+    }
+    context.textAlign='left'; context.fillText('Y (mm)',6,13);
+    const filter = chosen === null ? record.modes : record.modes.filter(mode => mode[0] === chosen);
+    const total = filter.reduce((sum,mode) => sum+mode[4],0);
+    for (const [kind, horizontal, vertical, yaw, mass] of filter) {
+      if (mass < total*0.0001 || mass === 0) continue;
+      const conditional = mass/total;
+      context.globalAlpha=Math.min(0.93,1.8*Math.sqrt(conditional));
+      outline(kind,[horizontal,vertical],yaw,'#087573',1.7+1.3*conditional);
+      if (chosen !== null) dot(locate([horizontal,vertical]),2+7*Math.sqrt(conditional),'#177577','white');
+    }
+    context.globalAlpha=1;
+    if (element('truth').checked) {
+      context.setLineDash([5,4]); outline(record.cell,data.geometry[record.cell].center,0,'#394960',2);
+      context.setLineDash([]);
+    }
+    record.points.forEach((point, offset) => {
+      const origin=locate(point), force=record.forces[offset];
+      dot(origin,4.7,'#172f42','white');
+      if (!force[0] && !force[1]) return;
+      const direction=[force[0],-force[1]];
+      const center=Math.atan2(direction[1],direction[0]), spread=record.widths[offset];
+      context.beginPath(); context.moveTo(...origin);
+      context.arc(origin[0],origin[1],42,center-spread,center+spread); context.closePath();
+      context.fillStyle='rgba(202,84,73,.19)'; context.fill();
+      context.strokeStyle='rgba(174,58,48,.40)'; context.lineWidth=1; context.stroke();
+      const tip=add(origin,direction.map(value => value*32));
+      line(origin,tip,'#bd4b4b',2.2);
+      for (const angle of [-.46,.46]) line(tip,add(tip,vector(direction,angle).map(value=>-8*value)),'#bd4b4b',2.2);
+    });
+    const goal=locate(record.rim);
+    dot(locate(record.target),7,'#fff','#087573');
+    context.beginPath();
+    for (let mark=0;mark<10;mark++) {
+      const radius=mark%2 ? 4.8 : 11;
+      context.lineTo(...add(goal,vector([0,-radius],mark*Math.PI/5)));
+    }
+    context.closePath(); context.fillStyle='#f1a13c'; context.fill(); context.strokeStyle='#573612';
+    context.lineWidth=1.2; context.stroke();
+    if (element('new').checked) {
+      for (const point of record.after) {
+        const place=locate(point);
+        for (const sign of [-1,1]) line(add(place,[-5,-sign*5]),add(place,[5,sign*5]),'#b93636',2.2);
+      }
+    }
+  }
+  function render() {
+    const record=visible[Number(index.value)];
+    if (!record) return;
+    element('prev').disabled=Number(index.value)===0;
+    element('next').disabled=Number(index.value)===visible.length-1;
+    element('title').textContent='第 '+record.step+' 步 · 工位 '+number(record.cell+1)+' · '+record.points.length+' 个已知触点';
+    element('info').textContent='预测点 ('+pair(record.rim)+') mm，孔缘响应 '+percent(record.hit)+
+      '，预计信息增益 '+record.mi.toFixed(3)+' nat。';
+    const bars=element('bars'); bars.replaceChildren();
+    record.masses.forEach((mass,kind) => {
+      const button=document.createElement('button');
+      button.type='button'; button.className='row';
+      button.setAttribute('aria-pressed',String(chosen===kind));
+      const label=document.createElement('span'), track=document.createElement('i'), value=document.createElement('span');
+      label.textContent=number(kind+1)+' '+data.geometry[kind].name;
+      value.textContent=percent(mass);
+      const tone=kind===record.best ? '#177577' : '#57819d';
+      track.style.background='linear-gradient(90deg,'+tone+' '+(100*mass)+'%, #e4ebef 0)';
+      button.append(label,track,value);
+      button.disabled=mass===0;
+      button.onclick=()=>{chosen=chosen===kind ? null : kind; render();};
+      bars.append(button);
+    });
+    const active=chosen===null ? record.best : chosen;
+    const modes=record.modes.filter(mode=>mode[0]===active).sort((left,right)=>right[4]-left[4]);
+    const pose=modes[0];
+    element('pose').textContent=(chosen===null ? '最高权重模板' : '选中模板')+'为'+data.geometry[active].name+
+      '，首选中心 ('+pair(pose.slice(1))+') mm，'+(data.geometry[active].order===0 ? '圆轴偏航不作估计' :
+      '偏航 '+(pose[3]*180/Math.PI).toFixed(1)+'°')+'，该位姿的条件权重为 '+percent(pose[4]/record.masses[active])+'。';
+    element('outcome').textContent=element('new').checked ? '本步越限停机 '+record.events+' 次，新增 '+record.after.length+' 点。最近点距预测位置 '+
+      record.error.toFixed(2)+' mm。首个新点的平均力为 ('+record.measured[0].map(value=>value.toFixed(3)).join(', ')+
+      ') N。'+record.offscreen : (element('truth').checked ?
+      '虚线仅用于离线核验，未参与动作决策。' : '只显示动作前已有的信息。可勾选新触点核对结果。');
+    draw(record);
+  }
+  function refresh() {
+    visible=data.seeds[seed.value].filter(record=>cell.value==='all'||String(record.cell)===cell.value);
+    index.max=visible.length-1; index.value=0; chosen=null; render();
+  }
+  function options() {
+    cell.replaceChildren(new Option('全部','all'));
+    const cells=[...new Set(data.seeds[seed.value].map(record=>record.cell))].sort((left,right)=>left-right);
+    for (const entry of cells) cell.add(new Option(number(entry+1),String(entry)));
+    refresh();
+  }
+  for (const value of Object.keys(data.seeds)) seed.add(new Option(value,value));
+  element('replay').hidden=false;
+  seed.onchange=options; cell.onchange=refresh;
+  index.oninput=()=>{chosen=null;render();};
+  element('prev').onclick=()=>{index.stepDown();index.oninput();};
+  element('next').onclick=()=>{index.stepUp();index.oninput();};
+  element('new').onchange=render; element('truth').onchange=render;
+  options();
+})();
+</script>
+</section>

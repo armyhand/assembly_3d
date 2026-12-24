@@ -1,0 +1,2 @@
+﻿seed,budget,first,completion,exploration_steps,attempts,failures,assembled_count,final_located,contact_search_translation,physical_readouts,retained_points,rotation_queries,rotation_radians,max_penetration,variant,guided,global_steps,peg_sha256,board_sha256
+15,800,42,48,39,9,0,9,9,348.25976578263607,766,143,208,49.78546929443956,0.0,geometry,27,12,23b6453bb6b7db8c79161698cedae3cfdb98df22470bbaf5341890d072829daa,87907663354e6963ee51e28eb94ed1d3eb20e23ba384ed428ca3579bfa684c9b

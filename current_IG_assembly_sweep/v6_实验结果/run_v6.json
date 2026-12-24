@@ -1,0 +1,70 @@
+{
+  "version": "v6",
+  "study": true,
+  "budget": 800,
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "scene_mm": [
+    230.0,
+    230.0
+  ],
+  "use_force": true,
+  "force_noise_deg": 0.0,
+  "force_dropout": 0.0,
+  "inputs": {
+    "peg.stl": "23b6453bb6b7db8c79161698cedae3cfdb98df22470bbaf5341890d072829daa",
+    "peg_board.stl": "87907663354e6963ee51e28eb94ed1d3eb20e23ba384ed428ca3579bfa684c9b"
+  },
+  "runtime": {
+    "python": "3.7.0",
+    "numpy": "1.21.6",
+    "scipy": "1.7.3",
+    "numba": "0.56.4",
+    "matplotlib": "3.5.3",
+    "pillow": "9.5.0"
+  },
+  "source_sha256": {
+    "cad_axes_v5.py": "ee00bb9879d7689e4589b39f82a1fd9560734ce4d3c7be58f536d4ae15c88432",
+    "contact_mechanics_v6.py": "f6bea42abeeb81e588a632e9d1ce0ae29d7154440920af447018a5b0009ee2f1",
+    "current_IG_assembly_sweep_v5.py": "7d84f5fb13a5b45689ba53f22a6a42c2bb364b8c9a8aa73aaf6ae0798a6255dc",
+    "current_IG_assembly_sweep_v6.py": "fb14c5394ebf330e7c876aad65531839979b042867b6fce631c0c43c3afb6ec7",
+    "haptic_sensor_v6.py": "bcd33e014a9bc7cb60eb97f5a6b32cbc2f780b7899f4a1c38dad1d591633d035",
+    "local_supplement_v5.py": "8f678e4aece56bbd66df4b4cdf381080e45845524b089dcea138367b3a509a06",
+    "local_supplement_v6.py": "75b17063606a9a9cb363b640dafef9ebf329664474a1ef7fca99c41a852bbb15",
+    "manifold_replay_v6.html.in": "86d180e9d68f3b6285d328b34ea427e1d9bc796bc230580224edfb88bea19eb6",
+    "manifold_v6.py": "c9fbeca091d9d3669230b572545fbe0298c17490ef02d2178c98ce8119c022aa",
+    "report_v5.py": "13b829524295a71ea6e4701d8de0ad09f366965eaab6744d98425d1049f52b11",
+    "report_v6.py": "71f98fcca2b12ca5eb19068ea25b6aa02fb912e5d351b567042e82b1336b579d",
+    "research_v6.py": "e3cb84b056be9b5a347efae1f6a3cf7e0b3ba99518a917be1a2ca0a1b605bb30",
+    "stl_contact_v5.py": "72eeae6708bc35f892df8c44a79797b042be237388aa57dc16021815a7359bda",
+    "stl_registration_v5.py": "ddd33b7a3d5c52c664a400654fbb4c6b7f38a6d37a74e57cd23aacbcdd092683",
+    "stl_views_v5.py": "d6fd7e9fb566f5ac3169ec488005d508309da13cccd1bc155e5211f6bab7353a"
+  },
+  "contact": {
+    "tool_stiffness": 6000.0,
+    "scene_stiffness": 6000.0,
+    "friction": 0.18,
+    "threshold": 2.0,
+    "sample_mm": 0.01,
+    "speed_mm_s": 10.0,
+    "preload_mm": 0.2,
+    "series_stiffness_N_mm": 3.0,
+    "half_angle_deg": 10.203973721731684,
+    "trigger": "norm(sum(F_xyz)) > threshold",
+    "averaging": "time integral of each force vector since loading onset / duration"
+  },
+  "perturbation": {
+    "force_noise_deg": 15.0,
+    "force_dropout": 0.2
+  }
+}
