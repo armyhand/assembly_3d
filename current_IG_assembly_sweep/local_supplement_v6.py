@@ -3,21 +3,86 @@
 import numpy as np
 from scipy.spatial import cKDTree
 
-if __package__:
-    from . import current_IG_assembly_sweep_v5 as base
-    from .local_supplement_v5 import (CONTACT_EPS, HOLE_DROP_MM, LOCAL_DIRECTIONS, LOCAL_EMPTY_SLIDE_MM,
-                                      LOCAL_FIRST_FEATURE_MM, LOCAL_STEP_MM, LocalForecastComplete,
-                                      LocalSceneObservation, first_ray_budget, local_ray_target)
-else:
-    import current_IG_assembly_sweep_v5 as base
-    from local_supplement_v5 import (CONTACT_EPS, HOLE_DROP_MM, LOCAL_DIRECTIONS, LOCAL_EMPTY_SLIDE_MM,
-                                     LOCAL_FIRST_FEATURE_MM, LOCAL_STEP_MM, LocalForecastComplete,
-                                     LocalSceneObservation, first_ray_budget, local_ray_target)
+CONTACT_EPS = 2.e-7
+LOCAL_STEP_MM = .75
+LOCAL_FIRST_FEATURE_MM = .50
+LOCAL_EMPTY_SLIDE_MM = 9.
+HOLE_DROP_MM = .2
+LOCAL_HEADINGS = np.arange(0., 360., 22.5)
+LOCAL_DIRECTIONS = np.c_[np.cos(np.deg2rad(LOCAL_HEADINGS)), np.sin(np.deg2rad(LOCAL_HEADINGS))]
 
 
-class SupportSearch(LocalSceneObservation):
+def _weighted_maps(command):
+    """合并几何相同的候选地图，保留各自的预测权重。"""
+    groups = {}
+    for model in command['local_maps']:
+        items = model['items']
+        key = tuple(sorted((item['kind'], *item['pose']) for item in items))
+        if key not in groups:
+            groups[key] = [items, 0.]
+        groups[key][1] += model['weight']
+    total = sum(weight for _, weight in groups.values())
+    for items, weight in groups.values():
+        if items and weight > 0.:
+            yield items, weight / total
+
+
+class LocalForecastComplete(Exception):
+    """结束一次候选地图预测，携带首接触距离。空读时距离为空。"""
+
+
+class SupportSearch:
+    """实测与候选地图共用平移步进。子类提供几何查询、测力和偏转操作。"""
+
+    def __init__(self, width, height):
+        self.bounds = np.array([width, height])
+        self.contact_search_history = []
+        self.contact_search_serial = 0
+
+    def local_ray_target(self, start, direction, budget):
+        """把预测短滑截到公开边界，保留原方向。"""
+        bounds = np.where(direction > 0., self.bounds - 1., [1., 1.])
+        boundary_distance = np.full(2, np.inf)
+        np.divide(bounds - start, direction, out=boundary_distance, where=np.abs(direction) > 1.e-10)
+        length = np.clip(boundary_distance.min(), 0., budget)
+        return start + length * direction
+
+    def choose_direction(self, sensor, pose, support, observation, retained, initial_command, audit,
+                         separation_reference, budget, excluded):
+        """按预期节省移距选方向，保留近距命中、总命中、节省移距和有效地图权重。"""
+        directions = [(heading, vector) for heading, vector in zip(LOCAL_HEADINGS, LOCAL_DIRECTIONS)
+                      if heading not in excluded]
+        results = {heading: [0., 0., 0., 0.] for heading, _ in directions}
+        max_trials = 3 * int(round(budget / LOCAL_STEP_MM)) + 1
+        trial = dict(initial_command, collect_sweep=False, retained_points=retained)
+        for items, weight in _weighted_maps(sensor):
+            environment = self._forecast_environment(items)
+            for heading, direction in directions:
+                forecast = dict(
+                    budget=budget, aim=self.local_ray_target(pose[:2] + support[:2], direction, budget),
+                    separation_reference=separation_reference, max_trials=max_trials,
+                    scene=items, environment=environment,
+                )
+                sample = dict(points=observation['points'], executed_pose=pose.copy())
+                try:
+                    self._search_contacts(trial, sample, dict(audit), forecast=forecast)
+                except LocalForecastComplete as outcome:
+                    distance = outcome.args[0]
+                except AssertionError:
+                    continue
+                results[heading][3] += weight
+                if distance is not None:
+                    results[heading][0] += weight * (distance <= LOCAL_STEP_MM + 1.e-8)
+                    results[heading][1] += weight
+                    results[heading][2] += weight * (budget - distance)
+        eligible = [row for row in directions if results[row[0]][2] > 0.]
+        if not eligible:
+            return None
+        heading, direction = min(eligible, key=lambda row: budget - results[row[0]][2])
+        return heading, direction, results[heading]
+
     def _search_contacts(self, command, observation, audit, *, forecast=None):
-        """直滑收集两个新点，点数不足时继续原版局部搜索。"""
+        """逐段试滑，实测累计两个新体素即退出。预测仅返回首个新接触的移距。"""
         retained = np.asarray(command['retained_points'], float).reshape(-1, 3)
         retained_ids = set(map(tuple, np.floor(retained / 0.25).astype(np.int64)))
         desired = 2
@@ -37,12 +102,13 @@ class SupportSearch(LocalSceneObservation):
         path = [previous_pose.copy()]
         target = np.asarray(command.get('target_xy', command['pose'][:2]), float)
         trial_targets = [target.copy()]
-        self.contact_search_history.append(target.copy())
-        self.contact_search_serial += 1
-        moving_vertices = np.vstack([part['vertices'] for part in base.probe_cells(command['kind'], command['female'])])
-        moved = moving_vertices.dot(base.rotation(previous_pose[3:]).T)
-        support = moved[moved[:, 2] <= moved[:, 2].min() + 1e-6].mean(axis=0)
-        board_level = -moved[:, 2].min()
+        if forecast is None:
+            scene, environment = self.scene, self.environment
+            self.contact_search_history.append(target.copy())
+            self.contact_search_serial += 1
+        else:
+            scene, environment = forecast['scene'], forecast['environment']
+        support, board_level = self._support_geometry(command, previous_pose)
         sensor = dict(initial_command, surface_slide=True)
         sensor['pose'] = previous_pose.copy()
         trials = backgrounds = checks = 0
@@ -61,6 +127,7 @@ class SupportSearch(LocalSceneObservation):
         local_decisions = []
         scored_travel = 0.
         first_reference = cKDTree(retained) if forecast is None else None
+
         def record_first_point(points, source):
             nonlocal local_first_contact
             if first_reference is None or local_first_contact is not None or not len(points):
@@ -69,63 +136,62 @@ class SupportSearch(LocalSceneObservation):
             if np.max(distances) >= LOCAL_FIRST_FEATURE_MM - 1.e-8:
                 local_first_contact = dict(kind='feature', read=trials, distance_mm=float(travel),
                                            pose=previous_pose.tolist(), source=source)
+
         if forecast is None:
             record_first_point(np.vstack([observation['points'], *[sample['points'] for sample in micros]]), 'approach')
+
         def new_count():
             ids = set(map(tuple, np.floor(np.vstack(pieces) / 0.25).astype(np.int64)))
             return len(ids - retained_ids)
-        def move_to(destination):
-            """只执行连续认证的平移；不改变工具姿态或抬到高空。"""
-            nonlocal previous_pose, checks, travel, horizontal, vertical, motion
-            start = previous_pose.copy()
-            travel_limit = forecast['budget'] if forecast is not None else search_limit
-            if travel_limit is not None:
-                distance = np.linalg.norm(destination[:3] - start[:3])
-                remaining = max(0., travel_limit - travel)
-                if distance > remaining:
-                    destination = start + (destination - start) * (remaining / distance)
-            corner = None
-            if forecast is None:
-                endpoint, fraction, motion, corner = self._controlled_translation(sensor, start, destination)
-            else:
-                endpoint, fraction = base.certified_translation_prefix(sensor, start, destination, self.environment)
+
+        def record_segment(start, endpoint):
+            nonlocal checks, travel, horizontal, vertical
             checks += 1
-            if corner is not None:
-                checks += 1
-                segment = corner[:3] - start[:3]
-                travel += np.linalg.norm(segment)
-                horizontal += np.linalg.norm(segment[:2])
-                if np.linalg.norm(segment) > 1.e-10:
-                    path.append(corner.copy())
-                    if command.get('collect_sweep'):
-                        identifiers.append(base.swept_voxels(sensor, start, corner))
-                start = corner
             delta = endpoint[:3] - start[:3]
-            travel += np.linalg.norm(delta)
+            distance = np.linalg.norm(delta)
+            travel += distance
             horizontal += np.linalg.norm(delta[:2])
             vertical += abs(delta[2])
-            if np.linalg.norm(delta) > 1e-10:
+            if distance > 1.e-10 and forecast is None:
                 path.append(endpoint.copy())
                 if command.get('collect_sweep'):
-                    identifiers.append(base.swept_voxels(sensor, start, endpoint))
+                    identifiers.append(self._swept_voxels(sensor, start, endpoint))
+
+        def move_to(destination):
+            """在当前移距预算内只执行经连续碰撞检测认证的平移。"""
+            nonlocal previous_pose, motion
+            start = previous_pose.copy()
+            if search_limit is not None:
+                distance = np.linalg.norm(destination[:3] - start[:3])
+                remaining = max(0., search_limit - travel)
+                if distance > remaining:
+                    destination = start + (destination - start) * (remaining / distance)
+            if forecast is None:
+                endpoint, fraction, motion, corner = self._controlled_translation(sensor, start, destination)
+                if corner is not None:
+                    record_segment(start, corner)
+                    start = corner
+            else:
+                endpoint, fraction = self._translation_prefix(sensor, start, destination, environment)
+            record_segment(start, endpoint)
             previous_pose = endpoint.copy()
             return fraction
+
         def read_contact(event=None):
             """几何支撑供底层控制使用，只有停机事件可发布孔缘特征。"""
             nonlocal trials, backgrounds, last_feature
             physical, points, penetration, residual = self.read_contacts(
-                self.scene, self.environment, sensor, previous_pose)
-            if forecast is None:
-                points = self._read_motion(sensor, previous_pose, physical, points, motion)
-            else:
-                physical = base.spread_points(physical)
-                points = base.spread_points(points)
+                scene, environment, sensor, previous_pose)
+            if forecast is not None:
                 reference = forecast['separation_reference']
                 if np.any(reference.query(points)[0] >= LOCAL_FIRST_FEATURE_MM - 1.e-8):
                     raise LocalForecastComplete(float(travel))
                 if travel >= forecast['budget'] - 1.e-8 or trials >= forecast['max_trials']:
                     raise LocalForecastComplete(None)
-                penetration = residual = 0.
+                pieces.append(points)
+                trials += 1
+                return physical, points
+            points = self._read_motion(sensor, previous_pose, physical, points, motion)
             sensor_command = dict(sensor, pose=previous_pose.copy(), executed_pose=previous_pose.copy())
             micros.append(dict(points=points, executed_pose=previous_pose.copy(), command=sensor_command))
             pieces.append(points)
@@ -144,7 +210,8 @@ class SupportSearch(LocalSceneObservation):
                 events.append(dict(kind=event, pose=previous_pose.copy(), points=len(points)))
             record_first_point(points, 'slide')
             return physical, points
-        def detect_hole(physical, points, rim_blocked):
+
+        def detect_hole(points, rim_blocked):
             nonlocal hole_entry
             drop = float(max(0., planar_contact_z - previous_pose[2]))
             if hole_entry is None and (drop > HOLE_DROP_MM + CONTACT_EPS or rim_blocked):
@@ -158,7 +225,7 @@ class SupportSearch(LocalSceneObservation):
             if not (command.get('rotate_after_entry') and command.get('collect_sweep')):
                 return
             rotation = dict(points=points, executed_pose=previous_pose.copy(), sweep_ids=np.empty(0, int))
-            profile = base.SWEEP_PROFILES[command.get('sweep_profile', 'balanced')]
+            profile = self.sweep_profiles[command.get('sweep_profile', 'balanced')]
             rotation, _ = self._explore_contact(sensor, rotation, audit, **profile)
             if 'rotation_path' not in rotation:
                 return
@@ -171,6 +238,7 @@ class SupportSearch(LocalSceneObservation):
                         'rotation_radians', 'rotation_translation'):
                 if key in rotation:
                     observation[key] = rotation[key]
+
         def approach_at(point, stop_on_feature=False, bounded_prefix=False, empty_limit=None):
             """固定当前姿态，以至多0.75mm切向步长平移，逐步检查接触变化。"""
             nonlocal support_lost, local_first_contact, plane_contact
@@ -181,13 +249,13 @@ class SupportSearch(LocalSceneObservation):
                 destination[2] = board_level
                 fraction = move_to(destination)
                 if search_limit is not None and fraction < 1.-1e-8:
-                    return False
+                    return
             origin = previous_pose.copy()
             destination = origin.copy()
             destination[:2] = np.asarray(point) - support[:2]
             distance = np.linalg.norm(destination[:2] - origin[:2])
             if forecast is None and distance <= CONTACT_EPS:
-                return False
+                return
             count = max(1, int(np.ceil(distance / LOCAL_STEP_MM - (1.e-9 if bounded_prefix else 0.))))
             for index in range(1, count + 1):
                 next_pose = previous_pose.copy()
@@ -208,7 +276,7 @@ class SupportSearch(LocalSceneObservation):
                             executed_xy_mm=float(travel - before), slide_read=trials,
                         )
                     rim_blocked = blocked and np.any(points[:, 2] <= 0.)
-                    detect_hole(physical, points, rim_blocked)
+                    detect_hole(points, rim_blocked)
                 if forecast is None and new_obstruction and local_first_contact is None:
                     local_first_contact = dict(kind='obstruction', read=trials, distance_mm=float(travel),
                                                pose=previous_pose.tolist(), source='slide',
@@ -222,10 +290,10 @@ class SupportSearch(LocalSceneObservation):
                         before = previous_pose[2]
                         move_to(follow)
                         physical, points = read_contact('support_loss')
-                        if previous_pose[2] < before - CONTACT_EPS:
+                        if forecast is None and previous_pose[2] < before - CONTACT_EPS:
                             events[-1]['drop'] = float(before - previous_pose[2])
                         if forecast is None:
-                            detect_hole(physical, points, False)
+                            detect_hole(points, False)
                     support_lost = True
                 elif previous_pose[2] > board_level + CONTACT_EPS and fraction >= 1. - 1e-8:
                     follow = previous_pose.copy()
@@ -252,15 +320,16 @@ class SupportSearch(LocalSceneObservation):
                     destination_up = previous_pose.copy()
                     destination_up[2] = board_level
                     move_to(destination_up)
-            return new_count() > initial_novel
+
         if forecast is not None:
             search_limit = forecast['budget']
             approach_at(forecast['aim'], bounded_prefix=True)
             raise LocalForecastComplete(None)
+
         rejected = set()
         if command.get('local_maps') and new_count() < desired:
-            search_limit = first_ray_budget()
-            while ((plane_contact is None or new_count() < desired) and len(local_decisions) < 3
+            search_limit = .5 * max(self.bounds)
+            while (new_count() < desired and len(local_decisions) < 3
                    and search_limit - travel >= LOCAL_STEP_MM
                    and abs(previous_pose[2] - board_level) <= 4. * CONTACT_EPS):
                 budget = min(search_limit - travel, LOCAL_EMPTY_SLIDE_MM)
@@ -275,7 +344,7 @@ class SupportSearch(LocalSceneObservation):
                 heading, direction, prediction = selected
                 rejected.update((heading, (heading + 180.) % 360.))
                 start = previous_pose[:2] + support[:2]
-                point = local_ray_target(start, direction, budget)
+                point = self.local_ray_target(start, direction, budget)
                 first_pose = previous_pose.copy()
                 first_pose[:2] += direction * min(LOCAL_STEP_MM, np.linalg.norm(point - start))
                 target_pose = previous_pose.copy()
@@ -295,7 +364,7 @@ class SupportSearch(LocalSceneObservation):
             search_limit = None
             scored_travel = float(travel)
         if new_count() < desired:
-            gx, gy = np.meshgrid(np.arange(2., base.WIDTH, 2.), np.arange(2., base.HEIGHT, 2.), indexing='ij')
+            gx, gy = np.meshgrid(np.arange(2., self.bounds[0], 2.), np.arange(2., self.bounds[1], 2.), indexing='ij')
             grid = np.c_[gx.ravel(), gy.ravel()]
             grid_tried = np.zeros(len(grid), dtype=bool)
             blocked_targets = []
@@ -315,7 +384,7 @@ class SupportSearch(LocalSceneObservation):
                 endpoints = grid[candidates]
                 if len(observation['points']) or new_count():
                     nearby = last_feature + np.array([.7, 1.4, 2.4])[:, None, None] * LOCAL_DIRECTIONS
-                    nearby = np.clip(nearby.reshape(-1, 2), [1., 1.], [base.WIDTH - 1., base.HEIGHT - 1.])
+                    nearby = np.clip(nearby.reshape(-1, 2), [1., 1.], self.bounds - 1.)
                     nearby = nearby[current_trace.query(nearby)[0] >= .3]
                     if blocked_targets:
                         nearby = nearby[cKDTree(blocked_targets).query(nearby)[0] >= .3]
@@ -356,7 +425,7 @@ class SupportSearch(LocalSceneObservation):
         count = new_count()
         if count < desired:
             raise RuntimeError('Surface contact search exhausted the public plane without two novel feature points')
-        observation['points'] = base.voxel_unique(np.vstack(pieces), 0.25, 10000)
+        observation['points'] = self._voxel_unique(np.vstack(pieces), 0.25, 10000)
         observation['local_first_contact'] = local_first_contact
         observation['plane_contact'] = plane_contact
         observation['hole_entry'] = hole_entry
