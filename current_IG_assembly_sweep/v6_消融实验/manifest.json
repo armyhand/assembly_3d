@@ -1,0 +1,86 @@
+{
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "budget": 800,
+  "groups": {
+    "full": {
+      "manifold": true,
+      "sweep": true,
+      "endpoints": true,
+      "force": true
+    },
+    "no_manifold": {
+      "manifold": false,
+      "sweep": true,
+      "endpoints": true,
+      "force": true
+    },
+    "no_sweep": {
+      "manifold": true,
+      "sweep": false,
+      "endpoints": true,
+      "force": true
+    },
+    "neither": {
+      "manifold": false,
+      "sweep": false,
+      "endpoints": true,
+      "force": true
+    },
+    "no_force": {
+      "manifold": true,
+      "sweep": true,
+      "endpoints": true,
+      "force": false
+    },
+    "no_free": {
+      "manifold": true,
+      "sweep": false,
+      "endpoints": false,
+      "force": true
+    },
+    "neither_no_free": {
+      "manifold": false,
+      "sweep": false,
+      "endpoints": false,
+      "force": true
+    }
+  },
+  "method": "information_gain_assembly_sweep",
+  "inputs": {
+    "current_IG_assembly_sweep_v6.py": "23090145f8d84a5ba9334045f08a548cb5e37c53f16e5248bfba2aeccbc14494",
+    "manifold_v6.py": "c9fbeca091d9d3669230b572545fbe0298c17490ef02d2178c98ce8119c022aa",
+    "local_supplement_v6.py": "92303a37bad0972f0b2cbde608f64ad90852eb8fc53cddcc588e30d5fda1c5b0",
+    "contact_mechanics_v6.py": "f6bea42abeeb81e588a632e9d1ce0ae29d7154440920af447018a5b0009ee2f1",
+    "cad_axes_v5.py": "ee00bb9879d7689e4589b39f82a1fd9560734ce4d3c7be58f536d4ae15c88432",
+    "stl_contact_v5.py": "72eeae6708bc35f892df8c44a79797b042be237388aa57dc16021815a7359bda",
+    "stl_registration_v5.py": "ddd33b7a3d5c52c664a400654fbb4c6b7f38a6d37a74e57cd23aacbcdd092683",
+    "stl_views_v5.py": "d6fd7e9fb566f5ac3169ec488005d508309da13cccd1bc155e5211f6bab7353a",
+    "v6_inputs/peg.stl": "23b6453bb6b7db8c79161698cedae3cfdb98df22470bbaf5341890d072829daa",
+    "v6_inputs/peg_board.stl": "87907663354e6963ee51e28eb94ed1d3eb20e23ba384ed428ca3579bfa684c9b"
+  },
+  "runner_sha256": "91604a27f21ce0b4ec10896eeec15d8272f38bf23e3046e4ff29b8df4e9276d6",
+  "physics": {
+    "tool_stiffness": 6000.0,
+    "scene_stiffness": 6000.0,
+    "friction": 0.18,
+    "threshold": 2.0,
+    "sample_mm": 0.01,
+    "speed_mm_s": 10.0,
+    "preload_mm": 0.2
+  },
+  "python": "3.7.0",
+  "numpy": "1.21.6",
+  "scipy": "1.7.3",
+  "numba": "0.56.4"
+}

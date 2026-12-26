@@ -52,6 +52,8 @@ SPIRAL_SPACING = 0.4
 ASSEMBLY_REWARD = 8.0
 SWEEP_INFO_WEIGHT = 0.35
 SWEEP_NOVELTY_WEIGHT = 0.75
+RIM_ANCHORS = ((.3, 0.), (.6, -.12), (.9, .12))
+RIM_REFINEMENT = ((.15, .06), (.075, .03), (.0375, .015))
 VOXEL_SIZE = 2.0
 VOXEL_SHAPE = VOXEL_ORIGIN = VOXEL_CENTERS = None
 
@@ -359,7 +361,7 @@ def contact_axes(points, pose):
     axis = np.cross(radial, [0.0, 0.0, 1.0])
     if np.linalg.norm(axis) < 1e-08:
         axis = np.array([1.0, 0.0, 0.0])
-    axis /= np.linalg.norm(axis)
+    axis /= np.linalg.norm(axis)  
     other = np.cross([0.0, 0.0, 1.0], axis)
     return (pivot, np.array([axis, other]), 'point')
 
@@ -386,7 +388,6 @@ def spiral_poses(command):
         if np.all(pose[:2] >= [1.0, 1.0]) and np.all(pose[:2] <= [WIDTH - 1., HEIGHT - 1.]):
             poses.append(pose)
     return np.asarray(poses)
-
 
 def spiral_hit(command, item, poses=None):
     """判断给定目标假设是否被有限螺旋命中，返回路径上最早可配合样本索引。"""
@@ -641,6 +642,12 @@ class HapticScene(SupportSearch):
             goal[:3] = start[:3] + slip
             glide = drive
         endpoint, fraction = certified_translation_prefix(command, start, goal, self.environment)
+        if drive[2] < 0. and fraction < 1. and np.array_equal(start[:2], goal[:2]):
+            vertices = CAD_TARGETS[command['kind']]['mesh']['vertices']
+            board_level = -np.min(vertices @ rotation(start[3:])[2])
+            if start[2] >= board_level - 1.e-10 and 0. < board_level - endpoint[2] <= 4. * CONTACT_EPS:
+                endpoint[2] = min(start[2], board_level)
+                fraction = (endpoint[2] - start[2]) / drive[2]
         residual = target[:3] - endpoint[:3]
         sliding = None
         corner = None
@@ -699,7 +706,7 @@ class HapticScene(SupportSearch):
                      background_blocked=bool(fraction < 1. - 1.e-10 and not len(features)))
         board_level = -np.min(template['mesh']['vertices'] @ rotation(pose[3:])[2])
         snap_to_board = (np.array_equal(start[:2], pose[:2]) and start[2] >= board_level
-                         and 0. < board_level - pose[2] <= 4. * CONTACT_EPS)
+                         and 0. < board_level - pose[2] <= 4. * CONTACT_EPS)  
         if snap_to_board:
             pose[2] = board_level
             audit['first_fraction'] = (start[2] - pose[2]) / (start[2] - endpoint[2])
@@ -1364,7 +1371,7 @@ class Belief:
 class Policy:
     """比较全局覆盖、流形引导的局部探索和试装效用，按装配反馈切换工具。"""
 
-    def __init__(self, method, seed, belief, start_kind=1, inventory=None):
+    def __init__(self, method, seed, belief, start_kind=1, inventory=None, adaptive_tilt=True):
         """初始化策略随机源、历史动作、公开栅格、工具排序与配置。"""
         self.method = method
         self.name = method
@@ -1422,6 +1429,7 @@ class Policy:
         self.coverage_candidates = np.c_[gx.ravel(), gy.ravel()]
         self.coverage_candidates = self.coverage_candidates[self.rng.permutation(len(self.coverage_candidates))]
         self.tip_cache = {}
+        self.adaptive_tilt = adaptive_tilt
 
     @property
     def current_kind(self):
@@ -1627,7 +1635,7 @@ class Policy:
         probability = [
             sum((weight for (code, weight) in zip(codes, weights) if code == unique))
             for unique in sorted(set(codes))
-        ]
+        ]  
         result = dict(
             sweep_ig=float(information), sweep_novelty=float(novelty),
             predicted_sweep_volume=float(volume), contact_mi=entropy(probability),
@@ -1703,26 +1711,60 @@ class Policy:
         return dict(kind=self.current_kind, female=False, pose=pose, approach=np.array([0., 0., 1.]),
                     target_xy=point, held_kind=self.current_kind)
 
+    def _optimize_rim_pose(self, proposals):
+        """按原局部分数联合选点、倾角与方位。先保留三姿态基准，再细化仍有胜算的点。"""
+        evaluations = 0
+
+        def evaluate(proposal, tilt, offset):
+            nonlocal evaluations
+            command = self._rim_command(proposal, tilt, offset)
+            metrics = self.sweep_metrics(command)
+            original = (metrics['contact_mi'] + .1 * metrics['pose_gain'] +
+                        SWEEP_INFO_WEIGHT * metrics['sweep_ig'])
+            score = proposal['gain'] + .35 * (-np.expm1(-original))
+            command.update(tilt_rad=tilt, azimuth_offset_rad=offset)
+            evaluations += 1
+            return score, command, proposal, metrics
+
+        def score_of(candidate):
+            return candidate[0]
+
+        initial = [max((evaluate(proposal, tilt, offset) for tilt, offset in RIM_ANCHORS),
+                       key=score_of) for proposal in proposals]
+        best = max(initial, key=score_of)
+        baseline = best[0]
+        if self.adaptive_tilt:
+            for local in sorted(initial, key=lambda item: item[2]['gain'], reverse=True):
+                proposal = local[2]
+                if proposal['gain'] + .35 <= best[0]:
+                    break
+                for tilt, _ in RIM_ANCHORS:
+                    for _, offset in RIM_ANCHORS:
+                        if (tilt, offset) not in RIM_ANCHORS:
+                            local = max(local, evaluate(proposal, tilt, offset), key=score_of)
+                for tilt_step, offset_step in RIM_REFINEMENT:
+                    center = local[1]
+                    for delta_tilt, delta_offset in ((-tilt_step, 0.), (tilt_step, 0.),
+                                                     (0., -offset_step), (0., offset_step)):
+                        tilt = round(center['tilt_rad'] + delta_tilt, 6)
+                        offset = round(center['azimuth_offset_rad'] + delta_offset, 6)
+                        if .3 <= tilt <= .9 and abs(offset) <= .12:
+                            local = max(local, evaluate(proposal, tilt, offset), key=score_of)
+                best = max(best, local, key=score_of)
+        best[1].update(orientation_evaluations=evaluations, fixed_pose_score=float(baseline),
+                       optimized_pose_score=float(best[0]))
+        return best
+
     def _swept_exploration_candidate(self):
         posteriors = self.belief.posteriors
-        if not posteriors:
+        if not posteriors:  
             return self._geometric_exploration_candidate()
         priority, cell = max((self._priority(key, value), key) for key, value in posteriors.items())
         posterior = posteriors[cell]
-        proposals = posterior.candidates(18, bool(np.any(posterior.forces)))
+        proposals = posterior.candidates(18, bool(np.any(posterior.forces))) ## 18个候选点
         if not proposals:
             return self._geometric_exploration_candidate()
-        best = None
-        for proposal in proposals:
-            for tilt, offset in ((.3, 0.), (.6, -.12), (.9, .12)):
-                command = self._rim_command(proposal, tilt, offset)
-                metrics = self.sweep_metrics(command)
-                original = (metrics['contact_mi'] + .1 * metrics['pose_gain'] +
-                            SWEEP_INFO_WEIGHT * metrics['sweep_ig'])
-                score = proposal['gain'] + .35 * (-np.expm1(-original))
-                if best is None or score > best[0]:
-                    best = score, command, proposal, metrics
-        score, command, proposal, metrics = best
+        score, command, proposal, metrics = self._optimize_rim_pose(proposals)
         command.update(manifold_cell=cell, prediction=proposal, posterior=posterior.as_record())
         record = dict(score=score, coverage=False, priority=priority,
                       template_uncertainty=posterior.entropy / np.log(len(posterior.profiles) * manifold.MAX_MODES),
@@ -2163,7 +2205,7 @@ def _live_frame(scene, belief, command, seed, step, risk, located, fig=None):
 
 
 def run_one(seed, solid_count=0, budget=800, progress=False, progress_every=10, visualize=True,
-            use_force=True, noise_deg=0., dropout=0., scene_factory=None):
+            use_force=True, noise_deg=0., dropout=0., scene_factory=None, adaptive_tilt=True):
     """九工位 STL 单场闭环。可传入含 points 和 force_xy 的传感器工厂。"""
     if solid_count or budget < 1:
         raise ValueError('九工位纯孔板要求 solid_count=0，预算必须为正')
@@ -2174,7 +2216,7 @@ def run_one(seed, solid_count=0, budget=800, progress=False, progress_every=10, 
         scene_obs = scene_factory(seed, solid_count, belief)
     scene = scene_obs.scene
     inventory = {kind: False for kind in range(len(CAD_TARGETS))}
-    policy = Policy(METHOD, seed, belief, start_kind=1, inventory=inventory)
+    policy = Policy(METHOD, seed, belief, start_kind=1, inventory=inventory, adaptive_tilt=adaptive_tilt)
     (risk, located, assembled) = ([1.0], [0], [0])
     uncertainty = [belief.uncertainty()]
     first = completion = None
@@ -2307,7 +2349,8 @@ def run_seed(seed, args):
     _, peg, board = geometry(args)
     start = time.perf_counter()
     row = run_one(seed, budget=args.budget, progress=args.progress, visualize=not args.no_display,
-                  use_force=not args.no_force, noise_deg=args.force_noise_deg, dropout=args.force_dropout)
+                  use_force=not args.no_force, noise_deg=args.force_noise_deg, dropout=args.force_dropout,
+                  adaptive_tilt=not args.fixed_tilts)
     policy = row.pop('policy')
     row.update(duration_seconds=time.perf_counter() - start, scene_width=WIDTH, scene_height=HEIGHT,
                source_hashes=(peg['sha256'], board['sha256']), completed_kinds=sorted(row.pop('belief').completed),
@@ -2332,6 +2375,7 @@ def arguments(argv=None):
     parser.add_argument('--no-display', action='store_true', help='无实时窗口，批量运行')
     parser.add_argument('--progress', action='store_true', default=True)
     parser.add_argument('--no-force', action='store_true', help='只用几何观测与二值命中预测的流形消融')
+    parser.add_argument('--fixed-tilts', action='store_true', help='对照实验使用原来的三组固定倾角和方位')
     parser.add_argument('--force-noise-deg', type=float, default=0., help='各点反力方向高斯误差标准差（度）')
     parser.add_argument('--force-dropout', type=float, default=0., help='反力方向独立丢失概率')
     parser.add_argument('--output', type=Path)

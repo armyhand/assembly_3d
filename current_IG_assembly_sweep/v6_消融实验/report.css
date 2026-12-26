@@ -1,0 +1,18 @@
+html { background: #f1f5f7; color: #152e43; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; }
+body { margin: 2em auto; max-width: 1080px; padding: 3.8% 5.5%; background: #fff; border-top: 6px solid #087972; }
+h1 { margin: 0 0 .75em; font-size: 2em; line-height: 1.35; }
+h2 { margin-top: 2em; font-size: 1.42em; padding-bottom: .35em; border-bottom: 1px solid #dce5ea; }
+h3 { margin-top: 1.6em; color: #08736c; font-size: 1.12em; }
+p, li { line-height: 1.82; }
+strong { color: #085d59; }
+a { color: #0b6681; text-underline-offset: .18em; }
+table { border-spacing: 0; border-collapse: collapse; width: 100%; font-size: .92em; line-height: 1.6; font-variant-numeric: tabular-nums; }
+th, td { padding: .58em .75em; border-bottom: 1px solid #e1e9ec; }
+th { background: #15364e; color:white; }
+tr:nth-child(even) { background: #f0f6f7; }
+blockquote { margin: 1.2em 0; background: #eff8f6; border-left: 4px solid #087972; padding: .25em 1.5em; }
+img { width: 100%; margin: .8em 0 0; }
+code { font-family: Consolas, monospace; font-size: .94em; overflow-wrap: anywhere; }
+pre { background: #f2f6f8; padding: .9em 1.2em; line-height: 1.6; overflow-x: auto; }
+@media (max-width: 760px) { body { margin: 0; } table { display: block; overflow-x: auto; white-space: nowrap; } h1 { font-size: 1.5em; } }
+@media print { body { margin: 0; border: 0; padding: 0; font-size: 10pt; } h1,h2,h3 { break-after: avoid; } img, table, pre, blockquote { break-inside: avoid; } th { color: #15364e; background: #edf3f5; } }

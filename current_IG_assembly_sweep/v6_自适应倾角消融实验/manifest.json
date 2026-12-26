@@ -1,0 +1,128 @@
+{
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "budget": 800,
+  "groups": {
+    "full": {
+      "manifold": true,
+      "sweep": true,
+      "endpoints": true,
+      "force": true,
+      "adaptive_tilt": true
+    },
+    "no_manifold": {
+      "manifold": false,
+      "sweep": true,
+      "endpoints": true,
+      "force": true,
+      "adaptive_tilt": true
+    },
+    "no_sweep": {
+      "manifold": true,
+      "sweep": false,
+      "endpoints": true,
+      "force": true,
+      "adaptive_tilt": true
+    },
+    "neither": {
+      "manifold": false,
+      "sweep": false,
+      "endpoints": true,
+      "force": true,
+      "adaptive_tilt": true
+    },
+    "no_force": {
+      "manifold": true,
+      "sweep": true,
+      "endpoints": true,
+      "force": false,
+      "adaptive_tilt": true
+    },
+    "no_free": {
+      "manifold": true,
+      "sweep": false,
+      "endpoints": false,
+      "force": true,
+      "adaptive_tilt": true
+    },
+    "neither_no_free": {
+      "manifold": false,
+      "sweep": false,
+      "endpoints": false,
+      "force": true,
+      "adaptive_tilt": true
+    },
+    "fixed_tilts": {
+      "manifold": true,
+      "sweep": true,
+      "endpoints": true,
+      "force": true,
+      "adaptive_tilt": false
+    }
+  },
+  "method": "information_gain_assembly_sweep",
+  "inputs": {
+    "current_IG_assembly_sweep_v6.py": "08f6b924b08b37d9d34c54ee7b1c256f7abf62f21af36a742ada9962ef66a0f6",
+    "manifold_v6.py": "c9fbeca091d9d3669230b572545fbe0298c17490ef02d2178c98ce8119c022aa",
+    "local_supplement_v6.py": "92303a37bad0972f0b2cbde608f64ad90852eb8fc53cddcc588e30d5fda1c5b0",
+    "contact_mechanics_v6.py": "f6bea42abeeb81e588a632e9d1ce0ae29d7154440920af447018a5b0009ee2f1",
+    "cad_axes_v5.py": "ee00bb9879d7689e4589b39f82a1fd9560734ce4d3c7be58f536d4ae15c88432",
+    "stl_contact_v5.py": "72eeae6708bc35f892df8c44a79797b042be237388aa57dc16021815a7359bda",
+    "stl_registration_v5.py": "ddd33b7a3d5c52c664a400654fbb4c6b7f38a6d37a74e57cd23aacbcdd092683",
+    "stl_views_v5.py": "d6fd7e9fb566f5ac3169ec488005d508309da13cccd1bc155e5211f6bab7353a",
+    "v6_inputs/peg.stl": "23b6453bb6b7db8c79161698cedae3cfdb98df22470bbaf5341890d072829daa",
+    "v6_inputs/peg_board.stl": "87907663354e6963ee51e28eb94ed1d3eb20e23ba384ed428ca3579bfa684c9b"
+  },
+  "runner_sha256": "48b75c1c7cd8b7dc028e20b41fb7844914d8385619474e5fe1d4d25eb298f4f4",
+  "anchors": [
+    [
+      0.3,
+      0.0
+    ],
+    [
+      0.6,
+      -0.12
+    ],
+    [
+      0.9,
+      0.12
+    ]
+  ],
+  "refinement": [
+    [
+      0.15,
+      0.06
+    ],
+    [
+      0.075,
+      0.03
+    ],
+    [
+      0.0375,
+      0.015
+    ]
+  ],
+  "physics": {
+    "tool_stiffness": 6000.0,
+    "scene_stiffness": 6000.0,
+    "friction": 0.18,
+    "threshold": 2.0,
+    "sample_mm": 0.01,
+    "speed_mm_s": 10.0,
+    "preload_mm": 0.2
+  },
+  "python": "3.7.0",
+  "numpy": "1.21.6",
+  "scipy": "1.7.3",
+  "numba": "0.56.4"
+}
