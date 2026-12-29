@@ -127,10 +127,18 @@ def _polygon(draw, loop, origin, scale, fill, stroke=None, width=2):
         draw.line(points + points[:1], fill=stroke, width=width, joint='curve')
 
 
+def _value_range(values):
+    lower, upper = min(values), max(values)
+    return '{:g}'.format(upper) if np.isclose(lower, upper) else '{:g}–{:g}'.format(lower, upper)
+
+
 def _plan(draw, targets, board, origin, extent, fit):
     scale = extent / max(board['width'], board['height'])
     origin = np.asarray(origin)
-    _polygon(draw, board['outline'], origin, scale, '#cddbe3' if fit else '#bed1dc', '#8faaba')
+    surface = '#cddbe3' if fit else '#bed1dc'
+    _polygon(draw, board['outline'], origin, scale, surface, '#8faaba')
+    for hole in board.get('auxiliary_holes', ()):
+        _polygon(draw, hole, origin, scale, surface, '#859ba9')
     for target in targets:
         anchor = origin + target['board_center'] * [scale, -scale]
         for hole in target['holes']:
@@ -144,26 +152,41 @@ def _plan(draw, targets, board, origin, extent, fit):
 
 
 def _panel(targets, board, output):
-    page, draw = _sheet('装配面板   /   peg_board.stl',
-                        '面板 230 × 230 × 50 mm     ·     13 个通孔     ·     9 个装配目标', (2380, 1430))
+    source = Path(board.get('path', 'peg_board.stl')).name
+    size = ' × '.join('{:g}'.format(board[dimension]) for dimension in ('width', 'height', 'thickness'))
+    count = sum(len(target['holes']) for target in targets)
+    description = '面板 {} mm     ·     {} 个装配孔     ·     {} 个装配目标'.format(size, count, len(targets))
+    auxiliary = len(board.get('auxiliary_holes', ()))
+    if auxiliary:
+        description += '     ·     {} 个辅助孔'.format(auxiliary)
+    page, draw = _sheet('装配面板   /   {}'.format(source), description, (2380, 1430))
     label(draw, (80, 284), '面板立体图', 36, bold=True)
     label(draw, (1310, 284), '装配面俯视图', 36, bold=True)
     view = mesh_view([(board['triangles'], BOARD)], (1190, 970), azimuth=22., elevation=51.)
     place_mesh(page, view, (60, 365))
     _plan(draw, targets, board, (1298, 1324), 990, False)
-    label(draw, (80, 1372), '网格保留板边圆角及通孔内壁。右图编号与夹持件、配合截面图一一对应。', 26, MUTED)
+    note = '右图编号与夹持件、配合截面图一一对应。'
+    if auxiliary:
+        note += ' 细灰线标记仿真中已封平的辅助孔。'
+    label(draw, (80, 1372), note, 26, MUTED)
     page.save(output / PANEL_VIEW)
 
 
 def _tools(targets, peg, output):
-    page, draw = _sheet('九件夹持物   /   peg.stl',
-                        '立体图按源文件的轴尖朝向绘制，右侧截面按插入面板时的朝向绘制。九件总长均为 100 mm。',
+    source = Path(peg.get('path', 'peg.stl')).name
+    length_range = _value_range([target['length'] for target in targets])
+    page, draw = _sheet('九件夹持物   /   {}'.format(source),
+                        '立体图按 STL 原始朝向绘制，右侧显示名义插入端截面。夹持物总长 {} mm。'.format(length_range),
                         (2310, 2010))
-    surfaces = [target['tool'] * target['flip'] for target in targets]
+    surfaces = [target['source_tool'] if 'source_tool' in target else target['tool'] * target['flip']
+                for target in targets]
     basis = _screen_basis(24., 31.)
     spans = np.array([np.ptp((body @ basis).reshape(-1, 3), axis=0)[:2] for body in surfaces])
     scale = .95 * np.min([350. / spans[:, 0].max(), 435. / spans[:, 1].max()])
-    for target, triangles in zip(targets, surfaces):
+    tips = [np.vstack(target['tips']) for target in targets]
+    tip_spans = np.max([np.ptp(tip, axis=0) for tip in tips], axis=0)
+    tip_scale = min(4.25, *(np.array([310., 280.]) / tip_spans))
+    for target, triangles, combined_tip in zip(targets, surfaces, tips):
         number = target['kind']
         row, column = divmod(number, 3)
         left, top = 72 + column * 730, 255 + row * 562
@@ -173,15 +196,12 @@ def _tools(targets, peg, output):
         label(draw, (left + 113, top + 52), target['name'], 34, INK, True)
         view = mesh_view([(triangles, color)], (350, 435), 24., 31., scale)
         place_mesh(page, view, (left + 20, top + 84))
-        tips = np.vstack(target['tips'])
-        center = (tips.min(axis=0) + tips.max(axis=0)) * .5
+        center = (combined_tip.min(axis=0) + combined_tip.max(axis=0)) * .5
         for tip in target['tips']:
-            _polygon(draw, tip - center, (left + 525, top + 244), 4.25, color)
+            _polygon(draw, tip - center, (left + 525, top + 244), tip_scale, color)
         label(draw, (left + 525, top + 414), '插入端截面', 24, MUTED, anchor='mm')
-        if len(target['holes']) > 1:
-            detail = '{} 轴  ·  轴段 {:.0f} mm'.format(len(target['holes']), target['depth'])
-        else:
-            detail = '单轴  ·  等截面'
+        axes = '{} 轴'.format(len(target['holes'])) if len(target['holes']) > 1 else '单轴'
+        detail = '{}  ·  名义深度 {:g} mm'.format(axes, target['depth'])
         label(draw, (left + 525, top + 462), detail, 24, INK, True, 'mm')
     label(draw, (80, 1954), '青色为单轴件，橙色为多轴件。每件夹持物独立显示，保留原始连接座与轴间距。', 26, MUTED)
     label(draw, (2230, 1954), '{:,} 个三角面'.format(peg['triangle_count']), 26, MUTED, anchor='rm')
@@ -189,7 +209,10 @@ def _tools(targets, peg, output):
 
 
 def _fit(targets, board, output):
-    page, draw = _sheet('轴孔配合核对', '左图为装配面的名义对中位置。白色区域为孔缘与插入端之间的间隙。', (2240, 1460))
+    description = '左图为装配面的名义对中位置。白色区域为孔缘与插入端之间的间隙。'
+    if len(board.get('auxiliary_holes', ())):
+        description += ' 细灰线标记仿真中已封平的辅助孔。'
+    page, draw = _sheet('轴孔配合核对', description, (2240, 1460))
     _plan(draw, targets, board, (74, 1372), 1130, True)
     left = 1280
     for column, title in zip((left, 1390, 1720, 1940), ('编号', '夹持物', '配合孔数', '端面间隙')):
@@ -201,7 +224,8 @@ def _fit(targets, board, output):
         label(draw, (left, vertical), '{:02d}'.format(number + 1), 31, color_for(target), True)
         label(draw, (1390, vertical), target['name'], 30, INK)
         label(draw, (1775, vertical), str(len(target['holes'])), 31, anchor='mm')
-        label(draw, (1940, vertical), '{:.3f} mm'.format(min(target['gaps'])), 30)
+        gaps = target.get('gaps')
+        label(draw, (1940, vertical), '{:.3f} mm'.format(min(gaps)) if gaps is not None and len(gaps) else '—', 30)
         draw.line((left, vertical + 45, 2160, vertical + 45), fill=LINE, width=2)
     label(draw, (left, 1250), '间隙按两条 STL 端面轮廓间的最短距离计算。', 26, MUTED)
     label(draw, (left, 1306), '多轴件取各轴间隙的最小值。', 26, MUTED)
@@ -209,23 +233,35 @@ def _fit(targets, board, output):
 
 
 def _overview(targets, board, output):
-    page, draw = _sheet('夹持件原始摆放与装配姿态',
-                        '左图还原 peg.stl 的九个实体。右图将每件刚性翻转后，按对应孔位显示名义插入姿态。',
-                        (2400, 1460))
-    label(draw, (80, 287), '夹持件原始摆放', 36, bold=True)
+    separate_sources = all('source_tool' in target for target in targets)
+    left_title = '夹持件源网格阵列' if separate_sources else '夹持件原始摆放'
+    caption = ('左图将独立 STL 按工位平移排列，保留文件中的朝向。右图显示名义插入姿态。' if separate_sources else
+               '左图还原 peg.stl 的九个实体。右图将每件刚性翻转后，按对应孔位显示名义插入姿态。')
+    page, draw = _sheet('{}与装配姿态'.format(left_title), caption, (2400, 1460))
+    label(draw, (80, 287), left_title, 36, bold=True)
     label(draw, (1250, 287), '装配几何预览', 36, bold=True)
     original, aligned = [], [(board['triangles'], BOARD)]
+    if separate_sources:
+        spacing = 1.2 * np.max([np.ptp(target['source_tool'], axis=(0, 1))[:2] for target in targets], axis=0)
     for target in targets:
-        local = target['tool'] - np.r_[target['offset'], 0.]
-        source = local * target['flip'] + target['source_origin']
+        if separate_sources:
+            triangles = target['source_tool']
+            lower, upper = triangles.min(axis=(0, 1)), triangles.max(axis=(0, 1))
+            row, column = divmod(target['kind'], 3)
+            offset = np.r_[[column, 2 - row] * spacing - (lower[:2] + upper[:2]) * .5, -lower[2]]
+            source = triangles + offset
+        else:
+            local = target['tool'] - np.r_[target['offset'], 0.]
+            source = local * target['flip'] + target['source_origin']
         original.append((source, color_for(target)))
         position = np.r_[target['board_center'], -target['depth']]
         aligned.append((target['tool'] + position, color_for(target)))
     for left, objects in ((52, original), (1220, aligned)):
         view = mesh_view(objects, (1120, 975), azimuth=18., elevation=48.)
         place_mesh(page, view, (left, 352))
-    label(draw, (80, 1380), '青色为 6 件单轴件，橙色为 2 件双轴件和 1 件三轴件。', 26, MUTED)
-    label(draw, (1250, 1380), '三轴件插入 60 mm，伸出板底 10 mm。其余各件插入 50 mm。', 26, MUTED)
+    label(draw, (80, 1380), '青色为单轴件，橙色为多轴件。', 26, MUTED)
+    depth_range = _value_range([target['depth'] for target in targets])
+    label(draw, (1250, 1380), '名义插入深度 {} mm，板厚 {:g} mm。'.format(depth_range, board['thickness']), 26, MUTED)
     page.save(output / OVERVIEW)
 
 

@@ -22,6 +22,7 @@ if __package__:
     from . import stl_contact_v5 as stl_contact, stl_registration_v5 as stl_registration
     from .cad_axes_v5 import load_geometry
     from .contact_mechanics_v6 import DEFAULT, ContactEpisode
+    from .fmb_small_v6 import load_fmb_small
     from .local_supplement_v6 import CONTACT_EPS, LOCAL_DIRECTIONS, LOCAL_HEADINGS, LOCAL_STEP_MM, SupportSearch
     from .stl_views_v5 import write_previews
 else:
@@ -30,14 +31,15 @@ else:
     import stl_registration_v5 as stl_registration
     from cad_axes_v5 import load_geometry
     from contact_mechanics_v6 import DEFAULT, ContactEpisode
+    from fmb_small_v6 import load_fmb_small
     from local_supplement_v6 import CONTACT_EPS, LOCAL_DIRECTIONS, LOCAL_HEADINGS, LOCAL_STEP_MM, SupportSearch
     from stl_views_v5 import write_previews
 
 
 ROOT = Path(__file__).resolve().parent
-DEFAULT_PEG = ROOT / 'v6_inputs' / 'peg.stl'
-DEFAULT_BOARD = ROOT / 'v6_inputs' / 'peg_board.stl'
-DEFAULT_OUTPUT = ROOT / 'v6_实验结果'
+DEFAULT_PEG = ROOT / 'v6_inputs' / 'fmb_small'
+DEFAULT_BOARD = DEFAULT_PEG / 'peg_board_small.stl'
+DEFAULT_OUTPUT = ROOT / 'v6_FMB_small_实验结果'
 METHOD = 'information_gain_assembly_sweep'
 
 WIDTH = HEIGHT = None
@@ -185,7 +187,9 @@ def configure_cad_scene(targets, board, width=None, height=None):
     voxel_origin = np.array([0., 0., -np.ceil(depth / VOXEL_SIZE) * VOXEL_SIZE])
     voxel_shape = tuple(np.ceil(np.array([width, height, 30. - voxel_origin[2]]) / VOXEL_SIZE).astype(int))
     voxel_centers = (np.indices(voxel_shape).reshape(3, -1).T + .5) * VOXEL_SIZE + voxel_origin
-    partitions = np.round(np.outer([board['width'], board['height']], [1., 2.]) / 30.) * 10.
+    partitions = board.get('partitions')
+    if partitions is None:
+        partitions = np.round(np.outer([board['width'], board['height']], [1., 2.]) / 30.) * 10.
     scene, templates, rotations = [], [], []
     for kind, target in enumerate(targets):
         center = target['board_center']
@@ -214,15 +218,20 @@ def configure_cad_scene(targets, board, width=None, height=None):
     PROBE_SAMPLES.clear()
 
 
+def read_scene(peg_path, board_path):
+    loader = load_fmb_small if Path(peg_path).is_dir() else load_geometry
+    return loader(peg_path, board_path)
+
+
 def geometry(args):
-    targets, peg, board = load_geometry(args.peg_path, args.board_path)
+    targets, peg, board = read_scene(args.peg_path, args.board_path)
     configure_cad_scene(targets, board, args.scene_width, args.scene_height)
     return targets, peg, board
 
 
 def ensure_scene():
     if CAD_SCENE is None:
-        targets, _, board = load_geometry(DEFAULT_PEG, DEFAULT_BOARD)
+        targets, _, board = read_scene(DEFAULT_PEG, DEFAULT_BOARD)
         configure_cad_scene(targets, board)
 
 
@@ -2366,7 +2375,7 @@ def arguments(argv=None):
     parser.add_argument('--budget', type=int, default=800)
     parser.add_argument('--solid-count', type=int, choices=(0,), default=0)
     parser.add_argument('--workers', type=int, default=1)
-    parser.add_argument('--peg-path', type=Path, default=DEFAULT_PEG)
+    parser.add_argument('--peg-path', type=Path, default=DEFAULT_PEG, help='FMB 独立工具目录或原版合并工具 STL')
     parser.add_argument('--board-path', type=Path, default=DEFAULT_BOARD)
     parser.add_argument('--scene-width', type=float)
     parser.add_argument('--scene-height', type=float)

@@ -1,0 +1,60 @@
+{
+  "schema": 1,
+  "method": "information_gain_assembly_sweep",
+  "budget": 800,
+  "seeds": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "source_sha256": {
+    "current_IG_assembly_sweep_v6.py": "a860941631e451719e8ccc04513d9076351bdc3523304cb772899a221a0a9c28",
+    "manifold_v6.py": "c9fbeca091d9d3669230b572545fbe0298c17490ef02d2178c98ce8119c022aa",
+    "stl_contact_v5.py": "72eeae6708bc35f892df8c44a79797b042be237388aa57dc16021815a7359bda",
+    "stl_registration_v5.py": "ddd33b7a3d5c52c664a400654fbb4c6b7f38a6d37a74e57cd23aacbcdd092683",
+    "cad_axes_v5.py": "ee00bb9879d7689e4589b39f82a1fd9560734ce4d3c7be58f536d4ae15c88432",
+    "fmb_small_v6.py": "b919a55bb0a900be85353cd30d18f262626f9bb0a8d0b859763d3398ce7fac7d",
+    "local_supplement_v6.py": "92303a37bad0972f0b2cbde608f64ad90852eb8fc53cddcc588e30d5fda1c5b0",
+    "contact_mechanics_v6.py": "f6bea42abeeb81e588a632e9d1ce0ae29d7154440920af447018a5b0009ee2f1"
+  },
+  "python": "3.7.0",
+  "numpy": "1.21.6",
+  "scipy": "1.7.3",
+  "numba": "0.56.4",
+  "use_force": true,
+  "noise_deg": 0.0,
+  "dropout": 0.0,
+  "adaptive_tilt": true,
+  "solid_count": 0,
+  "scene_width": null,
+  "scene_height": null,
+  "inputs": {
+    "peg": {
+      "path": "D:\\撰写与发表的学术论文\\第二篇论文\\assembly_3d\\current_IG_assembly_sweep\\v6_inputs\\fmb_small",
+      "sha256": {
+        "peg_ao-pin.stl": "4e8747aa7d57e00d958ac995a286fde265fda8db152ba08e46631cf7cf102132",
+        "peg_double-pin.stl": "3d5065b8a066fd26f32527071e9c2800a64c3681c529c04904b408f0496ec2f9",
+        "peg_hexagonal-pin.stl": "94358718fd6d3e90dc816047957f3619d40e1297094d0890f000d5b6bdd8958e",
+        "peg_L_shaped-pin.stl": "6bda9cd0ffdac07fb8ddc660dbfd26a4e69e20526f754d623f65488531874311",
+        "peg_oval-pin.stl": "1b79a4c1cd5266668740cef6191d5a8acde96e68c7e4dc768f495665a08741f0",
+        "peg_pentagon-pin.stl": "95b068c39d3d7ca162ca9cadcf949adf1e23f226cada0c7467fc72ef8b9627ac",
+        "peg_rectangular-pin.stl": "74927a7f1c70080e1f4b7024bf7148e1c115173c23f1bd055e5aa1519ab4100c",
+        "peg_star-pin.stl": "1b0b3297c3d8f0b769cf44bf9c86baf314995d17cbf7c746d4ddfaa3cbec8322",
+        "peg_trible-pin.stl": "e54ac4ac4416516a0da818cebf96af264409693a4933a2cdc7d2536b81138f7e"
+      }
+    },
+    "board": {
+      "path": "D:\\撰写与发表的学术论文\\第二篇论文\\assembly_3d\\current_IG_assembly_sweep\\v6_inputs\\fmb_small\\peg_board_small.stl",
+      "sha256": {
+        "peg_board_small.stl": "4f131d9f59830e727e694bdb5730aa0f995f8804898a691b2f2251de6df3e3e9"
+      }
+    }
+  }
+}
