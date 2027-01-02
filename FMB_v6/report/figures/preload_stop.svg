@@ -1,0 +1,69 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="302" viewBox="0 0 990 302" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<rect x="0" y="0" width="990" height="302" fill="white" stroke="none" stroke-width="1"/>
+<text x="77" y="26" text-anchor="start" font-weight="600" font-size="19" fill="#122f40">触觉力矩模 / N·mm　 ·　 至末拍前 20 ms</text>
+<text x="56" y="217.0" text-anchor="end" font-weight="400" font-size="17" fill="#496677">0</text>
+<path d="M 77.00,211.00 708.00,211.00 " fill="none" stroke="#b8cbd3" stroke-width="1.0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="56" y="161.66666666666666" text-anchor="end" font-weight="400" font-size="17" fill="#496677">2</text>
+<path d="M 77.00,155.67 708.00,155.67 " fill="none" stroke="#b8cbd3" stroke-width="1.0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="56" y="106.33333333333333" text-anchor="end" font-weight="400" font-size="17" fill="#496677">4</text>
+<path d="M 77.00,100.33 708.00,100.33 " fill="none" stroke="#b8cbd3" stroke-width="1.0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="56" y="51.0" text-anchor="end" font-weight="400" font-size="17" fill="#496677">6</text>
+<path d="M 77.00,45.00 708.00,45.00 " fill="none" stroke="#b8cbd3" stroke-width="1.0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="77.0" y="237" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">-800</text>
+<text x="234.75" y="237" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">-600</text>
+<text x="392.5" y="237" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">-400</text>
+<text x="550.25" y="237" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">-200</text>
+<text x="708.0" y="237" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">0</text>
+<path d="M 77.00,201.95 92.78,208.17 108.55,196.97 124.33,189.34 140.10,172.52 155.88,159.56 171.65,153.51 187.43,148.69 203.20,144.83 218.97,146.84 234.75,155.72 250.53,185.97 266.30,184.91 282.07,190.59 297.85,183.28 313.62,160.20 329.40,155.49 345.18,152.07 360.95,147.21 376.73,142.26 392.50,139.32 408.27,134.61 424.05,122.65 439.82,119.35 455.60,116.48 471.38,110.79 487.15,111.89 502.93,103.18 518.70,103.26 534.48,100.52 550.25,97.59 566.02,94.26 581.80,89.08 597.58,92.50 613.35,89.14 629.12,81.71 644.90,81.67 660.67,74.33 676.45,69.08 692.23,128.89 " fill="none" stroke="#006c68" stroke-width="3" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="77.0" cy="201.94813432678237" r="2.7" fill="#006c68"/>
+<circle cx="92.775" cy="208.1695100855288" r="2.7" fill="#006c68"/>
+<circle cx="108.55" cy="196.97486675932987" r="2.7" fill="#006c68"/>
+<circle cx="124.325" cy="189.3353058723628" r="2.7" fill="#006c68"/>
+<circle cx="140.1" cy="172.51529955913026" r="2.7" fill="#006c68"/>
+<circle cx="155.875" cy="159.55556973993512" r="2.7" fill="#006c68"/>
+<circle cx="171.65" cy="153.5107386532557" r="2.7" fill="#006c68"/>
+<circle cx="187.425" cy="148.69293721507483" r="2.7" fill="#006c68"/>
+<circle cx="203.2" cy="144.8288662982414" r="2.7" fill="#006c68"/>
+<circle cx="218.975" cy="146.83972282021733" r="2.7" fill="#006c68"/>
+<circle cx="234.75" cy="155.72474880732986" r="2.7" fill="#006c68"/>
+<circle cx="250.525" cy="185.9652325719648" r="5" fill="#b45727"/>
+<circle cx="266.3" cy="184.91001904619077" r="2.7" fill="#006c68"/>
+<circle cx="282.075" cy="190.59292856650998" r="2.7" fill="#006c68"/>
+<circle cx="297.85" cy="183.28439815404852" r="2.7" fill="#006c68"/>
+<circle cx="313.625" cy="160.20324052547815" r="2.7" fill="#006c68"/>
+<circle cx="329.4" cy="155.48981839187633" r="2.7" fill="#006c68"/>
+<circle cx="345.175" cy="152.07000867751856" r="2.7" fill="#006c68"/>
+<circle cx="360.95" cy="147.20771450847985" r="2.7" fill="#006c68"/>
+<circle cx="376.725" cy="142.26205920020135" r="2.7" fill="#006c68"/>
+<circle cx="392.5" cy="139.32303892535154" r="2.7" fill="#006c68"/>
+<circle cx="408.275" cy="134.61359237671684" r="2.7" fill="#006c68"/>
+<circle cx="424.05" cy="122.65419041940122" r="2.7" fill="#006c68"/>
+<circle cx="439.825" cy="119.3480376090864" r="2.7" fill="#006c68"/>
+<circle cx="455.6" cy="116.48084318830695" r="2.7" fill="#006c68"/>
+<circle cx="471.375" cy="110.78659872544698" r="2.7" fill="#006c68"/>
+<circle cx="487.15" cy="111.8899555442366" r="2.7" fill="#006c68"/>
+<circle cx="502.925" cy="103.18201245143048" r="2.7" fill="#006c68"/>
+<circle cx="518.7" cy="103.2552254283422" r="2.7" fill="#006c68"/>
+<circle cx="534.475" cy="100.51520871830205" r="2.7" fill="#006c68"/>
+<circle cx="550.25" cy="97.58613346510947" r="2.7" fill="#006c68"/>
+<circle cx="566.025" cy="94.26264162148601" r="2.7" fill="#006c68"/>
+<circle cx="581.8" cy="89.07826944170664" r="2.7" fill="#006c68"/>
+<circle cx="597.575" cy="92.50390417492467" r="2.7" fill="#006c68"/>
+<circle cx="613.35" cy="89.13903652965757" r="2.7" fill="#006c68"/>
+<circle cx="629.125" cy="81.70641607721123" r="2.7" fill="#006c68"/>
+<circle cx="644.9" cy="81.66686615920179" r="2.7" fill="#006c68"/>
+<circle cx="660.675" cy="74.3324434836392" r="2.7" fill="#006c68"/>
+<circle cx="676.45" cy="69.08495713065787" r="2.7" fill="#006c68"/>
+<circle cx="692.225" cy="128.88508140796114" r="2.7" fill="#006c68"/>
+<path d="M 250.53,45.00 250.53,211.00 " fill="none" stroke="#b45727" stroke-width="1.8" stroke-dasharray="4 5" stroke-linejoin="round"/>
+<text x="263.525" y="69" text-anchor="start" font-weight="600" font-size="18" fill="#b45727">−580 ms  预载骤降</text>
+<text x="388" y="276" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">相对最后一次观测的时间 / ms</text>
+<rect x="745" y="9" width="238" height="272" fill="#f8f1e9" stroke="none" stroke-width="1"/>
+<text x="764" y="40" text-anchor="start" font-weight="600" font-size="19" fill="#b45727">0 ms  /  末拍另列</text>
+<text x="766" y="76" text-anchor="start" font-weight="400" font-size="17" fill="#496677">触觉力矩模</text>
+<text x="766" y="106" text-anchor="start" font-weight="700" font-size="23" fill="#122f40">32.28 N·mm</text>
+<text x="766" y="147" text-anchor="start" font-weight="400" font-size="17" fill="#496677">触觉合力模</text>
+<text x="766" y="177" text-anchor="start" font-weight="700" font-size="23" fill="#122f40">3.438 N</text>
+<text x="766" y="218" text-anchor="start" font-weight="400" font-size="17" fill="#496677">重放姿态单拍变化</text>
+<text x="766" y="248" text-anchor="start" font-weight="700" font-size="23" fill="#122f40">1.432°</text>
+</svg>

@@ -42,7 +42,7 @@ def boundary():
     g.save("boundary")
 
 
-def schedule(stages, run):
+def schedule(stages, run, pauses):
     """An unbroken UTC axis for the official batch, ordered by start time."""
     left, right = 79, 933
     y, gap = 117, 30
@@ -65,9 +65,10 @@ def schedule(stages, run):
     g = Canvas(970, 744)
     blue = "#477599"
     for x0, l, c in [
-        (90, "控制闭环", TEAL),
-        (367, "独立物理重放", blue),
-        (652, "评分、压缩及核验", ORANGE),
+        (75, "控制闭环", TEAL),
+        *([(253, "调度等待", "#a8b9c2")] if pauses else []),
+        (460, "独立物理重放", blue),
+        (695, "评分、压缩及核验", ORANGE),
     ]:
         g.rect(x0, 14, 22, 17, c)
         g.txt(x0 + 34, 30, l, 20, INK, 500)
@@ -89,6 +90,14 @@ def schedule(stages, run):
         for q, co in zip(group, [TEAL, blue]):
             a, b = x(q["start_utc"]), x(q["end_utc"])
             g.rect(a, yy - 7, b - a, 14, co)
+        for span in pauses:
+            if span["seed"] == seed:
+                a, b = x(span["start_utc"]), x(span["end_utc"])
+                require(
+                    x(group[0]["start_utc"]) <= a < b <= x(group[0]["end_utc"]),
+                    "clock adjustment outside run",
+                )
+                g.rect(a, yy - 7, b - a, 14, "#a8b9c2")
         a, b = x(group[2]["start_utc"]), x(group[-1]["checked_utc"])
         g.rect(a, yy - 7, b - a, 14, ORANGE)
         g.dot(b, yy, 4.4, ORANGE)
@@ -117,7 +126,8 @@ def main():
         len(s) == 80 and len(b) == 20 and all(x["replay_valid"] and x["wire_ok"] for x in b), "incomplete"
     )
     boundary()
-    schedule(s, run)
+    pauses = rows(DIR / "scheduling.csv")
+    schedule(s, run, pauses)
 
     def hr(x):
         return f"{x / 3600:.2f}"
@@ -169,6 +179,15 @@ def main():
         ],
     )
     fast, slow = [f(b, key=lambda z: dur[z["seed"], "control"])["seed"] for f in (min, max)]
+    scheduling = load(DIR / "environment.json")["scheduling"]
+    require(len(pauses) == scheduling["intervals"], "pause log")
+    vals["delays"] = (
+        f"为限制双指标记缓存和封存时的内存占用，{scheduling['affected_count']} 个物理进程分时推进。灰色为同步时钟外的调度等待，单段最长 {scheduling['max_seconds'] / 60:.1f} min。每拍仍推进 20 个物理步，未跳段，也未从保存点重启。表内进程用时含等待。"
+    )
+    if not pauses:
+        vals["delays"] = (
+            "本批未因内存调度手动暂停物理进程。控制与物理端逐拍同步，每拍推进 20 个物理步。模拟时刻可随控制计算等待，与墙钟用时不同。"
+        )
     vals["schedule_note"] = (
         f"闭环进程用时较短的是种子 {fast}（{dur[fast, 'control'] / 60:.1f} min），较长的是种子 {slow}（{dur[slow, 'control'] / 60:.1f} min）。本批物理时间合计 {hr(t['elapsed_s'])} h。各板初始化、控制运算与文件写入都会占用墙钟时间。"
     )
@@ -252,7 +271,7 @@ def main():
     env = load(DIR / "environment.json")
     proto = load(DIR / "protocol.json")
     require(
-        rc["official_protocol_sha256"] == env["protocol_sha256"]
+        rc["new_protocol_sha256"] == env["protocol_sha256"]
         and len(proto["sha256"]) == env["locked_file_count"],
         "protocol metadata",
     )
@@ -262,14 +281,21 @@ def main():
         group = [int(x) for x in cmd.split("--select ")[1].split()]
         subset = [x for x in s if x["stage"] == "control" and x["seed"] in group]
         require(len(subset) == len(group) and ts == min(x["start_utc"] for x in subset), "start command")
-        calls.append([ts[11:19], len(group), "、".join(map(str, group))])
+        workers = int(cmd.split("--workers ")[1].split()[0])
+        calls.append([ts[11:19], workers, "、".join(map(str, group))])
         selection += group
     require(sorted(selection) == proto["environment_seeds"] == list(range(10, 30)), "batch partition")
-    vals["batches"] = table(["开始 UTC", "并发数", "传给 --select 的种子"], calls)
+    require(len(calls) == 1, "expected one queue")
+    checks = (DIR / "software_checks.txt").read_text()
+    vals["tests"] = checks.count("... ok")
+    require(checks.rstrip().endswith("OK") and f"Ran {vals['tests']} tests" in checks, "checks")
+    vals["batches"] = table(["开始 UTC", "并发上限", "种子排队顺序"], calls)
+    vals["workers"] = calls[0][1]
+    vals["selection"] = " ".join(map(str, selection))
     vals["protocol"] = env["protocol_sha256"]
     vals["locked"] = env["locked_file_count"]
     speed = {l["phase"]: l for l in lat}
-    close = ("N1", "N3", "N4", "UNLOAD")
+    close = ("N1", "ENTRY_SEARCH", "N3", "N4", "UNLOAD")
     insertion = ("ENTRY_TEST", "INSERT", "SEAT", "VERIFY_UNLOAD", "RESEAT")
     vals["contact_delay"] = (
         "按阶段统计，"
@@ -280,28 +306,38 @@ def main():
         + f"最长 {max(speed[stage]['maximum_ms'] for stage in insertion):.1f} ms。"
     )
     vals["version_table"] = table(
-        ["文件或范围", "SHA-256 或核对方式"],
+        ["文件或范围", "SHA-256 前缀"],
         [
-            [name, rc[k][:32] + "…"]
+            [name, proto["sha256"][k][:32] + "…"]
             for name, k in [
-                ("高层策略", "high_level_sha256"),
-                ("物理重放", "replay_sha256"),
-                ("任务评分", "scoring_sha256"),
-                ("历史证据压缩包", "history_zip_sha256"),
+                ("高层决策与探测候选", "blind/policy.py"),
+                ("固定探测区域", "blind/feature.py"),
+                ("方向选择", "blind/heading.py"),
+                ("贴板搜索与方向导纳", "blind/directed.py"),
+                ("N3 控制与 N4 转接", "profiles/integrated.py"),
+                ("物理重放", "tools/replay_physics.py"),
+                ("任务评分", "tools/evaluate.py"),
             ]
         ],
     )
-    vals["version_note"] = (
-        f"相较上一次正式交付，本轮冻结目录中有 {len(rc['prior_changes'])} 个文件新增或更新，涉及触觉解码、偏转、横扫、卸载、参考重采、候选细分和记录。高层决策、物理场景与计分入口的摘要均经核对。"
-    )
     prior = rows(DIR / "recovery.csv")
     require(
-        len(prior) == rc["development_stops"] and not any(x["counted"] for x in prior),
-        "development inclusion",
+        len(prior) == 20 and rc["previous_runs_included"] == 0 and rc["same_plant_and_scoring"],
+        "invalid history",
     )
-    ages = [x["first_age_s"] for x in prior]
+    vals["version_note"] = (
+        "物理与评分摘要一致。高层代码中改动了候选生成，仲裁函数及 Policy.next 的抽象语法树与前版一致。"
+    )
+    dev = load(DIR / "development_stop.json")
+    past = load(DIR / "development_guards.json")
+    require(
+        not dev["counted"]
+        and not past["counted"]
+        and sorted(q["seed"] for q in past["controller_halts"]) == [19, 29],
+        "history mismatch",
+    )
     vals["age_note"] = (
-        f"开发时 {len(prior)} 条记录出现参考过期，首拍距原参考 {min(ages):.2f}–{max(ages):.2f} s。加入重采后，同号名单通过 {rc['pre_flank_completed']}/{rc['pre_flank_n']}。加入余量检查及降低多圆轴倾角的两个中间版本，各只收完已启动的 {len(rc['partial_started'])} 板。前者仍有保护停机，后者遇到粗网格耗尽。增加有界候选细分后重新冻结，二十板全部从头运行。开发记录计入正式结果 {rc['included_development_runs']} 条。"
+        f"开发时种子 {dev['stopped']} 在第 {dev['operations']} 步触发腕部预检。随后开发版在 19 和 29 分别遇到三圆轴载荷突变和末件测高不可达。两次开发批次均中止，正式版从头执行完整名单。"
     )
     films = load(DIR / "videos.json")["films"]
     require(len(films) == 5, "movie selection")

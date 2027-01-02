@@ -7,6 +7,7 @@ A retained first/last frame and all state boundaries are hard constraints.
 
 import json
 from collections import Counter
+from functools import cached_property
 from pathlib import Path
 
 import numpy as np
@@ -31,13 +32,14 @@ PHASES = {
     "REFRESH": ("退回空行程并抬升重采", 6.0),
     "N1": ("垂直试探", 7.0),
     "N2": ("偏转定高", 7.0),
-    "N3": ("沿射线寻找孔缘", 13.0),
+    "ENTRY_SEARCH": ("贴板滑动与入孔认证", 3.8),
+    "N3": ("定高横扫寻找孔壁", 10.0),
     "N4": ("绕支点偏转并回程", 6.0),
     "UNLOAD": ("触觉卸载与净空确认", 7.0),
     "FIT_WAIT": ("静止求解接触点", 3.0),
-    # The previous observation is reported here. Keep the result on screen
-    # for about 0.8 s so the viewer can distinguish a rejection from a commit.
-    "DESIGN_WAIT": ("比较探索与装配收益", 1.45),
+    # Leave time for the contour first, then the match strength. Each sample
+    # still has exactly one continuous, nonempty source interval.
+    "DESIGN_WAIT": ("比较探索与装配收益", 0.8),
     "MAP_WAIT": ("更新触觉地图", 10.0),
     "ALIGN": ("对准候选孔", 4.0),
     "GAUGE_WAIT": ("选择局部复核方向", 5.0),
@@ -206,7 +208,9 @@ class Record:
             self.phase = np.append(phases, phases[-1])
             self.kind = np.append(kinds, kinds[-1])
             self.force = a["force"]
+            torque = np.linalg.norm(a["moment"], axis=1)
             self.measured = a["p"]
+            commands = hand_tracks(a["q_goal"])
         self.n = len(self.stamp)
         check(self.objects.shape == (self.n, 9, 7) and self.joints.shape == (self.n, 9), "audit dimensions")
         check(set(self.phase) <= set(PHASES), "unknown phase")
@@ -219,6 +223,21 @@ class Record:
         # This is the recorded four-observation lower depth at the admission
         # instant. It is not the current, globally referenced tip depth.
         self.entry_low = np.full(self.n, np.nan)
+        self.contact_zone = np.full(self.n, -1, int)
+        self.heading = np.full(self.n, np.nan)
+        self.recovered = np.zeros(self.n, bool)
+        self.entry_result = np.full(self.n, "", "U25")
+        self.search_limit = np.full(self.n, np.nan)
+        self.progress = np.full(self.n, np.nan)
+        self.confirmation = np.zeros(self.n, dtype="i1")
+        self.hold = np.zeros(self.n, dtype="i1")
+        self.unload_reason = np.full(self.n, "", dtype="U32")
+        self.origin_reason = np.full(self.n, "", dtype="U24")
+        self.extended = np.zeros(self.n, dtype=bool)
+        self.check_samples = []
+        self.wall_samples = []
+        self.collapse_samples = []
+        self.collapse_history = {}
         self.flank = np.full(self.n, np.nan)
         self.flank_veto = np.zeros(self.n, bool)
         self.flank_checks = self.flank_refusals = 0
@@ -254,7 +273,10 @@ class Record:
         wait = np.flatnonzero(self.phase == "DESIGN_WAIT")
         updated = np.flatnonzero((self.phase == "MAP_WAIT") & (np.roll(self.phase, -1) != "MAP_WAIT"))
         choices = []
+        extra_height = set()
         for e in self.events:
+            if e["event"] == "height_check" and e["certificate"]["extended_sites"]:
+                extra_height.add(e["kind"])
             if e["event"] == "choice":
                 choices.append(e)
                 continue
@@ -293,8 +315,84 @@ class Record:
                 if t is not None:
                     anchor.append(idx(t))
             if cell < 0:
+                if (
+                    e["decision"]["held"] in extra_height
+                    and e["kind"] == "height_check"
+                    and e["result"]["reason"] == "height_consistent"
+                    and not w["alert"]
+                ):
+                    self.extended[a : b + 1] = True
                 continue
+            info = e.get("entry")
+            action = e["action"]
+            self.contact_zone[a : b + 1] = action["plan"]["vertex"]
+            self.heading[a : b + 1] = action["heading"]["deg"]
+            self.origin_reason[a : b + 1] = e["initial"]
+            if w["alert"]:
+                self.unload_reason[idx(w["start_s"]) : b + 1] = w["limit_reason"]
+            if info and not info["ticks"]:
+                y = idx(info["start_s"])
+                check(
+                    not info["qualified"]
+                    and info["end_s"] == info["start_s"]
+                    and self.phase[y] == "N1"
+                    and self.phase[y + 1] == "UNLOAD"
+                    and e["withdrawal"]["alert"],
+                    "unmarked zero-duration entry decision",
+                )
+                self.entry_result[y : b + 1] = info["reason"]
+                anchor.extend([y, y + 1])
+            elif info:
+                x, y = idx(info["start_s"]) + 1, idx(info["end_s"])
+                check(
+                    a <= x <= y <= b and (self.phase[x : y + 1] == "ENTRY_SEARCH").all(),
+                    "bad search window",
+                )
+                check(info["ticks"] == y + 1 - x, "missing search frames")
+                self.search_limit[x : y + 1] = info["limit_mm"]
+                self.progress[x : y + 1] = (commands[x : y + 1, :2] - commands[x - 1, :2]) @ np.asarray(
+                    action["direction"]
+                )
+                check(abs(self.progress[y] - info["travel_mm"]) < 1e-6, "wrong commanded slide")
+                anchor.extend([idx(t) for t in info["initial_bracket"]])
+                anchor.extend([x, y])
+                anchor.extend(range(max(x, y - 3), y + 1))
+                self.entry_result[y : b + 1] = info["reason"]
+                if info["qualified"]:
+                    check(info["proof_ticks"] == 4 and self.phase[y + 1] == "N3", "invalid shallow entry")
+                    self.recovered[y : b + 1] = True
+                    self.confirmation[y - 3 : y + 1] = [1, 2, 3, 4]
+                    self.check_samples.extend(range(y - 3, y + 1))
             br = e.get("braking") or {}
+            # Do not treat N1 onset, including a blocked re-descent, as wall onset.
+            if e.get("bracket") and self.phase[idx(e["bracket"][-1])] == "N3":
+                first = idx(e["bracket"][-1]) + 1
+                last = first
+                while last < b and self.phase[last] == "N3" and last - first < 5:
+                    self.hold[last] = last - first + 1
+                    last += 1
+                if e["support"]:
+                    check(last == first + 5 and self.phase[last] == "N4", "short or late wall hold")
+                anchor.extend(range(first, last))
+                self.wall_samples.extend(range(first, last))
+            if br.get("abort") == "preload_collapse":
+                last = idx(w["start_s"])
+                check(not e["added"] and not e["support"] and w["alert"], "unvetoed preload collapse")
+                window = torque[last - 3 : last + 1]
+                check(
+                    (self.phase[last - 3 : last + 1] == "N3").all()
+                    and np.allclose(window, br["bending_Nmm"], atol=1e-8, rtol=0)
+                    and (self.phase[last + 1 : b + 1] == "UNLOAD").all(),
+                    "wrong source for displayed torque drop",
+                )
+                # Only display the diagnostic once it was observable. Keep
+                # the first 0.6 simulated seconds of the withdrawal at 1:1
+                # sampling, so the four readings remain legible at 30 fps.
+                for frame in range(last + 1, b + 1):
+                    self.collapse_history[frame] = window
+                anchor.extend(range(last + 1, min(last + 31, b + 1)))
+                anchor.extend(range(last - 3, last + 1))
+                self.collapse_samples.extend(range(last - 3, last + 1))
             veto = br.get("abort") == "short_flank"
             if br.get("flank"):
                 gate = br["flank"]
@@ -326,7 +424,7 @@ class Record:
                     e["result"]["accepted"] and e["withdrawal"]["clear"] and not e["withdrawal"]["alert"],
                     "map gate violated",
                 )
-            reason = "short_flank" if veto else e["result"]["reason"]
+            reason = w["limit_reason"] if w["alert"] else e["result"]["reason"]
             self.notes.append((int(j), cell, bool(e["added"]), reason, e["kind"]))
             anchor.append(int(j))
         check(not choices and np.all(np.diff(self.acts) > 0), "incomplete or out-of-order actions")
@@ -341,6 +439,18 @@ class Record:
             releases=len(self.seats),
             retained=len(self.added),
             renewals=self.n_refresh,
+            entry_searches=sum(
+                bool(e.get("entry") and e["entry"]["ticks"]) for e in self.events if e["event"] == "probe"
+            ),
+            stopped_before_entry_motion=sum(
+                bool(e.get("entry") and not e["entry"]["ticks"])
+                for e in self.events
+                if e["event"] == "probe"
+            ),
+            certified_searches=len(self.check_samples) // 4,
+            checked_hold_frames=len(self.wall_samples),
+            preload_collapses=len(self.collapse_samples) // 4,
+            extended_height_checks=len(extra_height),
             multi_shaft_checks=self.flank_checks,
             short_flank_vetoes=self.flank_refusals,
             trials=sum(e["event"] == "trial" for e in self.events),
@@ -359,5 +469,17 @@ class Record:
             len(self.notes) == self.by_stage.get("MAP_WAIT", 0) and self.by_stage["RELEASE"] == 9,
             "coverage",
         )
+        check(
+            self.by_stage.get("ENTRY_SEARCH", 0) == self.totals["entry_searches"], "lost a surface search"
+        )
+        check(np.all(np.isin(self.check_samples, self.display)), "lost confirmation frames")
         self.duration = len(self.display) / FPS
         self.chapters = [int(np.searchsorted(self.display, a)) for a in self.starts]
+
+    @cached_property
+    def board(self):
+        from tools.movie_map import MapHistory
+
+        return MapHistory(
+            self.events, CAT, self.acts, self.notes, self.seats, self.added, self.display, self.stamp, FPS
+        )

@@ -6,11 +6,11 @@ set(dst "share/${PROJECT_NAME}/runtime")
 # Deliberate allowlist. No motor controller, simulator, hidden geometry or trial labels.
 install(FILES
   ${src}/blind/__init__.py ${src}/blind/geometry.py ${src}/blind/packet.py
-  ${src}/blind/kin.py ${src}/blind/tactile.py ${src}/blind/frontend.py
+  ${src}/blind/kin.py ${src}/blind/tactile.py ${src}/blind/frontend.py ${src}/blind/feature.py
   ${src}/blind/contact.py ${src}/blind/unload.py DESTINATION ${dst}/blind)
 install(FILES
   ${src}/ros2/__init__.py ${src}/ros2/tac3d.py ${src}/ros2/stamped.py ${src}/ros2/stream.py ${src}/ros2/withdrawal.py ${src}/ros2/measured_replay.py
-  ${src}/ros2/gravity.py ${src}/ros2/grip_height.py ${src}/ros2/background.py
+  ${src}/ros2/gravity.py ${src}/ros2/entry.py ${src}/ros2/grip_height.py ${src}/ros2/background.py
   ${src}/ros2/pose_planning_node_realtime_contact_line_v2.py DESTINATION ${dst}/ros2)
 install(FILES ${src}/profiles/__init__.py ${src}/profiles/contact_refit.py ${src}/profiles/qualification.py ${src}/profiles/gravity_fit.py DESTINATION ${dst}/profiles)
 install(FILES ${src}/tools/__init__.py ${src}/tools/journal.py ${src}/tools/windows.py

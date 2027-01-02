@@ -8,6 +8,7 @@ import numpy as np
 from blind import mission
 from blind.corridor import block, insertion_clearance, plan_probe
 from blind.geometry import bounds
+from blind.heading import DIRECTIONS
 from blind.lookahead import layers
 from blind.motion import GuardStop
 from blind.policy import Policy, nearest
@@ -18,6 +19,38 @@ from profiles.guarded import quiet
 BaseMission = mission.Mission
 
 
+def height_sites(tool, placed, plane):
+    """Nominal corner directions first, then other safe exterior attitudes.
+
+    A perimeter location is only a *proposed* material touch. No path or
+    nominal value substitutes for a physical height and release check.
+    """
+    corners = ((7.5, 7.5), (155.0, 7.5), (7.5, 155.0), (155.0, 155.0))
+    issued = set()
+    for xy, j in zip(corners, (0, 4, 4, 8)):
+        for k in range(4):
+            d = DIRECTIONS[(j + 4 * k) % 16].copy()
+            d[np.abs(d) < 1.0e-12] = 0.0
+            a = Probe(-1, np.array(xy), d, depth=0.68, travel=1.0, source="height_check")
+            if plan_probe(tool, a, placed, plane, 0.50, fast=True)[0]:
+                issued.add(xy)
+                yield a, False
+                break
+    fallback = []
+    for xy in (*corners, (6.0, 6.0), (158.0, 6.0), (6.0, 158.0), (158.0, 158.0)):
+        if xy in issued:
+            continue
+        for d in DIRECTIONS:
+            a = Probe(-1, np.array(xy), d, depth=0.68, travel=1.0, source="height_check")
+            if plan_probe(tool, a, placed, plane, 0.50, fast=True)[0]:
+                fallback.append(a)
+    for a in sorted(fallback, key=lambda v: -v.plan.margin):
+        xy = tuple(a.start)
+        if xy not in issued:
+            issued.add(xy)
+            yield a, True
+
+
 class ToolProber(gravity_controller.ReferencedProber):
     def verify_height(self, plane):
         # Repeat a *physical* touch after each new grip. Do not mix the height
@@ -25,45 +58,33 @@ class ToolProber(gravity_controller.ReferencedProber):
         self.plane = plane
         m = self.m
         m.reference = plane
-        for xy, d in (
-            ([7.5, 7.5], [1.0, 0.0]),
-            ([155.0, 7.5], [0.0, 1.0]),
-            ([7.5, 155.0], [1.0, 0.0]),
-            ([155.0, 155.0], [-1.0, 0.0]),
-        ):
-            for k in range(4):
-                direction = np.array(d, float)
-                for _ in range(k):
-                    direction = np.array([-direction[1], direction[0]])
-                a = Probe(-1, np.array(xy), direction, depth=0.68, travel=1.0, source="height_check")
-                ok, _ = plan_probe(self.tool, a, m.placed, plane, 0.50, fast=True)
-                if not ok:
-                    continue
-                pr = Response(a, start_stamp=m.y.stamp)
-                p, tip = self._enter(pr, a)
-                free, ys = self._down(pr, p, tip)
-                z = np.array([y.low(self.tool) for y in ys[-3:]])
-                f = np.median([y.force[2] for y in ys[-3:]])
-                h = float(np.median(z))
-                valid = bool(not free and f > 0.16 and abs(h - plane) < 0.145 and np.ptp(z) < 0.08)
-                pr.kind = "height_check"
-                pr.result.reason = "height_consistent" if valid else "height_unconfirmed"
-                self._leave(pr)
-                if valid and not pr.withdrawal["alert"]:
-                    self.certificate = dict(
-                        valid=True,
-                        reason="same_grasp_height",
-                        datum_mm=h,
-                        global_mm=plane,
-                        error_mm=h - plane,
-                        site=xy,
-                        load_N=f,
-                    )
-                    # Horizontal plate. Keep the 3-point estimate as the global
-                    # frame; local material taps corroborate entry independently.
-                    return self.certificate
-                # Move to another public corner if this point was inconclusive.
-                break
+        for a, extended in height_sites(self.tool, m.placed, plane):
+            pr = Response(a, start_stamp=m.y.stamp)
+            p, tip = self._enter(pr, a)
+            free, ys = self._down(pr, p, tip)
+            z = np.array([y.low(self.tool) for y in ys[-3:]])
+            f = np.median([y.force[2] for y in ys[-3:]])
+            h = float(np.median(z))
+            valid = bool(not free and f > 0.16 and abs(h - plane) < 0.145 and np.ptp(z) < 0.08)
+            pr.kind = "height_check"
+            pr.result.reason = "height_consistent" if valid else "height_unconfirmed"
+            self._leave(pr)
+            if valid and not pr.withdrawal["alert"]:
+                self.certificate = dict(
+                    valid=True,
+                    reason="same_grasp_height",
+                    datum_mm=h,
+                    global_mm=plane,
+                    error_mm=h - plane,
+                    site=a.start,
+                    extended_sites=extended,
+                    direction_xy=a.direction,
+                    clearance_mm=a.plan.margin,
+                    load_N=f,
+                )
+                # Horizontal plate. Keep the 3-point estimate as the global
+                # frame; local material taps corroborate entry independently.
+                return self.certificate
         raise GuardStop("no clear consistent same-grasp height reference")
 
     def _leave(self, pr):
@@ -145,6 +166,24 @@ def plan(model):
         # failed access certificate, a spent trial design or a motion stop.
         if str(exc) != NO_CANDIDATE or model.design is not None:
             raise
+    # A pose estimate can be wrong. If the screened set is empty, offer
+    # ordinary coverage on the same grid before finer sites. Only the
+    # prediction is removed, never a kinematic or contact safety guard.
+    model.unrestricted_forecast = True
+    try:
+        try:
+            action = model.next()
+            action.record["global_design"]["forecast_exhausted"] = True
+            return model, action
+        except GuardStop as exc:
+            if str(exc) != NO_CANDIDATE or model.design is not None:
+                raise
+        return subdivide_plan(model)
+    finally:
+        model.unrestricted_forecast = False
+
+
+def subdivide_plan(model):
     initial = model.grid, model.gridcell
     try:
         for grid, owner, pitch, near in subdivisions(model):

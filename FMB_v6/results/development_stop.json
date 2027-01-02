@@ -1,0 +1,66 @@
+{
+  "counted": false,
+  "scope": "Prior interrupted development on the same roster. No independent scored rounds included.",
+  "started": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    18,
+    21,
+    22,
+    24,
+    27
+  ],
+  "frozen_utc": "2027-01-02T05:10:58+00:00",
+  "protocol_sha256": "b7f4c6c6bf4ff2f29c43fd6c724bcd532fef12bb94091f9c1ad4def26f5ac085",
+  "stopped": 22,
+  "operations": 38,
+  "motion": "CLEARANCE",
+  "stop": "blind.motion.GuardStop: transfer crosses a joint limit or a wrist singularity",
+  "time_s": 958.7620000000001,
+  "status_sha256": "5fbb9587c8ab2922a7307818abee588b4217d8a6799e8366e151ee0ae86986af",
+  "telemetry_sha256": "2bd3b6eeded34a41599a646755e9695efa3008fd8131488f383d5a14703acfd4",
+  "last_q_goal_rad": [
+    -0.09402522316153725,
+    0.449934188527114,
+    0.0,
+    -1.308841870107717,
+    -7.954455718997116e-16,
+    1.3828165949549627,
+    -0.09402522316153797
+  ],
+  "high_position_mm": [
+    573.0715911725907,
+    -54.04253691025298,
+    377.44996536267314
+  ],
+  "predicted_mm": [
+    140.06675389875988,
+    26.30092581591603
+  ],
+  "analytic_reconstruction": {
+    "candidate_azimuth_deg": 225.0,
+    "tip_azimuth_deg": 45,
+    "angle_deg": 179.99999999999997,
+    "worst_fraction": 0.8650000000000001,
+    "worst_joint": 7,
+    "worst_degrees": -179.87345422251792,
+    "limit_deg": 175.0,
+    "preview_only": true,
+    "sampled_targets": 601,
+    "rotation_vector": [
+      -0.5010297905442299,
+      -0.5010297905442298,
+      3.06064416407131
+    ],
+    "start_xy_mm": [
+      573.0715911725908,
+      -54.04253691025299
+    ],
+    "min_margin_deg": -4.873454222517911
+  }
+}

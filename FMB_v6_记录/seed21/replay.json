@@ -1,8 +1,8 @@
 {
   "valid": true,
-  "frames": 177076,
-  "command_frames": 177076,
-  "compared_marker_frames": 177076,
+  "frames": 153064,
+  "command_frames": 153064,
+  "compared_marker_frames": 153064,
   "mismatched_marker_frames": 0,
   "max_errors": {
     "stamp_s": 0.0,
@@ -10,14 +10,14 @@
     "jaw_mm": 0.0
   },
   "pairs": [],
-  "held_part_points": 154651,
-  "wall_seconds": 6375.741697270998,
+  "held_part_points": 179876,
+  "wall_seconds": 4600.827004398001,
   "wire": {
-    "ticks": 177076,
+    "ticks": 153064,
     "command_bytes": 64,
     "frame_bytes": 19280,
-    "commands_sha256": "9a03fb66f23f42ee19dbbd86c9802887d31ffc4706eb5b396fb3f6e062cdea80",
-    "observations_sha256": "90b661b4deb943d466882de1db3f43d372a469a76523e7aadcb2710d3c03b31b"
+    "commands_sha256": "4a4c387fe523e34c0e8eb0d3acffdb49b8fae1ebb57abfbbfafbdbec368b011b",
+    "observations_sha256": "58a17309592ebfbbea7c06b605c465332c2ceea54035f0a563388aa4f385adf4"
   },
-  "markers_f64_sha256": "557149781e03346d299de6b409e5f4579b9ab5f3f2a59a2ab1cc560f5f5091c1"
+  "markers_f64_sha256": "974c601b9aabfc867a283e2fd7aa05bb63b98bbd963c97a7497c1e23bfb0cbda"
 }

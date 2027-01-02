@@ -15,11 +15,14 @@ import numpy as np
 from scipy.spatial.transform import Rotation
 
 from blind.contact import support_seed
+from blind.feature import feature
 from blind.frontend import MIN_FLANK_MM, round_cluster
 from blind.geometry import bounds
 from blind.kin import fk
 from blind.packet import POINTS, SIGN
 from blind.tactile import marker_fit
+from tools.directed_audit import Observer
+from tools.directed_audit import summary as directed_summary
 from tools.journal import save_json
 from tools.optical_tape import BLOCK, decode
 from tools.v6_evidence import rows
@@ -30,7 +33,7 @@ def telemetry(directory):
     with np.load(directory / "telemetry.npz") as f:
         data = {
             k: f[k]
-            for k in "stamp phase phases kind force moment p R slip rms squeeze patch_floor differential q aperture".split()
+            for k in "stamp phase phases kind force moment p R slip rms squeeze patch_floor differential q q_goal aperture".split()
         }
     data["phase"] = data.pop("phases")[data["phase"]]
     return data
@@ -112,6 +115,67 @@ def preload_geometry(tool, p, rotation, force, plane, direction):
     return seed["p"], reserve
 
 
+def height_evidence(seed, events, data, plane):
+    """Pair every accepted same-grasp reference with its recorded contact and release."""
+    for i, event in enumerate(events):
+        if event["event"] != "height_check":
+            continue
+        k, c = event["kind"], event["certificate"]
+        taps = []
+        # The controller records the certificate and then flushes all taps of this grasp.
+        for tap in events[i + 1 :]:
+            if tap["event"] != "probe" or tap["action"]["source"] != "height_check":
+                break
+            taps.append(tap)
+        require(
+            taps and events[i - 1]["event"] == "pickup" and events[i - 1]["kind"] == k,
+            "missing height check for the new grasp",
+        )
+        tap = taps[-1]
+        a, w = tap["action"], tap["withdrawal"]
+        last = index(data["stamp"], w["start_s"])
+        sl = slice(last - 2, last + 1)
+        z = data["p"][sl, 2] + np.min(data["R"][sl, 2] @ CAT[k].rim.T, axis=1)
+        fz = np.median(data["force"][sl, 2])
+        require(
+            c["valid"]
+            and c["reason"] == "same_grasp_height"
+            and c["global_mm"] == plane
+            and tap["decision"]["held"] == k
+            and a["cell"] == -1
+            and a["start"] == c["site"]
+            and a["direction"] == c["direction_xy"]
+            and a["plan"]["margin"] == c["clearance_mm"]
+            and tap["result"]["reason"] == "height_consistent"
+            and w["clear"]
+            and not w["alert"]
+            and (data["phase"][sl] == "N1").all()
+            and (data["kind"][sl] == k).all()
+            and np.ptp(z) < 0.08
+            and abs(np.median(z) - plane) < 0.145
+            and abs(np.median(z) - c["datum_mm"]) < 1e-8
+            and fz > 0.16
+            and abs(fz - c["load_N"]) < 1e-8,
+            "height reference lacks measured support",
+        )
+        yield dict(
+            seed=seed,
+            tool=CAT[k].stem,
+            event=event["num"],
+            probe=tap["num"],
+            taps=len(taps),
+            extended=c["extended_sites"],
+            site_mm=c["site"],
+            direction_xy=c["direction_xy"],
+            clearance_mm=c["clearance_mm"],
+            measured_mm=c["datum_mm"],
+            error_mm=c["error_mm"],
+            span_mm=np.ptp(z),
+            load_N=fz,
+            start_unload_s=w["start_s"],
+        )
+
+
 def action_evidence(seed, e, data, plane):
     a, r, w = e["action"], e["result"], e["withdrawal"]
     tr = e["decision"]
@@ -147,11 +211,28 @@ def action_evidence(seed, e, data, plane):
     br = e.get("braking", {})
     n4 = np.flatnonzero(ph[i:j] == "N4") + i
     rounded = round_cluster(CAT[k])
-    if rounded:
-        require(a["tilt"] in (0.255, 0.21, 0.175), "inclination of round cluster")
+    require(a["tilt"] == feature(k).tilt, "fixed inclination by tool")
     if br:
         require(br["round_cluster"] == rounded, "wrong velocity mode")
         require(br["max_step_mm"] <= (0.033 if rounded else 0.047) + 1e-8, "scan speed")
+    collapse = br.get("abort") == "preload_collapse"
+    require(collapse == ("bending_Nmm" in br), "missing bending history")
+    if collapse:
+        sample = slice(u - 3, u + 1)
+        torque = np.linalg.norm(data["moment"][sample], axis=1)
+        require(
+            rounded
+            and (ph[sample] == "N3").all()
+            and np.allclose(br["bending_Nmm"], torque, rtol=0, atol=1e-8)
+            and np.min(torque[:3]) > 1.8
+            and torque[3] < 0.5 * np.max(torque[:3])
+            and np.linalg.norm(data["force"][u]) < 0.085
+            and w["alert"]
+            and not len(n4)
+            and not e["support"]
+            and not e["added"],
+            "invalid preload release evidence",
+        )
     if rounded and len(n4):
         ix_hit = index(t, e["bracket"][-1])
         f_hit = data["force"][ix_hit]
@@ -246,7 +327,9 @@ def action_evidence(seed, e, data, plane):
         reason=r["reason"],
         accepted=r["accepted"],
         added=e["added"],
-        scan=bool(br),
+        scan=bool((ph[segment] == "N3").any()),
+        heading_deg=a["heading"]["deg"],
+        entry_qualified=bool(e["entry"] and e["entry"]["qualified"]),
         renewals=len(e.get("renewals", [])),
         reference_s=ref["stamp"],
         first_age_s=first,
@@ -255,6 +338,9 @@ def action_evidence(seed, e, data, plane):
         n3_frames=int((ph[segment] == "N3").sum()),
         n4_frames=len(n4),
         round_cluster=rounded,
+        preload_collapse=collapse,
+        bending_Nmm=br.get("bending_Nmm"),
+        collapse_load_N=np.linalg.norm(data["force"][u]) if collapse else None,
         tilt_rad=a["tilt"],
         flank_checked=bool(gate),
         flank_veto=skip,
@@ -405,6 +491,7 @@ def metrics(records):
     vetoed = [r for r in checked if r["flank_veto"]]
     tilted = [r for r in checked if r["n4_frames"]]
     curved = [r for r in records if r["round_cluster"]]
+    lost = [r for r in records if r["preload_collapse"]]
 
     def dist(data, keys):
         return {k: stats(r[k] for r in data) for k in keys.split()}
@@ -422,6 +509,10 @@ def metrics(records):
             pivots=sum(r["n4_frames"] > 0 for r in curved),
             admitted=sum(r["added"] for r in curved),
             alerts=sum(r["alert"] for r in curved),
+            collapse=len(lost),
+            collapse_seeds=sorted({r["seed"] for r in lost}),
+            collapse_n4_frames=sum(r["n4_frames"] for r in lost),
+            collapse_kept=sum(r["added"] for r in lost),
             stats=dist(curved, "max_step_mm scan_peak_N n4_frames"),
         ),
         flank=dict(
@@ -535,7 +626,10 @@ def main(root, out):
         [f["seed"] for f in failures] == [b["seed"] for b in boards if not b["complete"]], "missing stops"
     )
     evidence, summaries, tails, spatial, examples = [], [], [], [], []
+    directed = []
     finer = []
+    references = []
+    interruptions = []
     seen = set()
     for b in boards:
         seed = b["seed"]
@@ -543,8 +637,21 @@ def main(root, out):
         status = load(folder / "status.json")
         data = telemetry(folder)
         with (folder / "events.jsonl").open(encoding="utf-8") as f:
-            probes = [e for e in map(json.loads, f) if e["event"] == "probe" and e["action"]["cell"] >= 0]
+            events = list(map(json.loads, f))
+        probes = [e for e in events if e["event"] == "probe" and e["action"]["cell"] >= 0]
+        checks = list(height_evidence(seed, events, data, status["plane"]))
+        require(not b["complete"] or len(checks) == 8, "missing change of grasp")
+        references.extend(checks)
         batch = [action_evidence(seed, e, data, status["plane"]) for e in probes]
+        tail = [] if b["complete"] else list(terminal_trace(folder, data, seed, status["plane"]))
+        if probes or tail:
+            observer = Observer(folder, data, status["plane"])
+            directed.extend(observer.extract(seed, e) for e in probes)
+            if tail and status.get("last_decision") and b["explore_issued"] > len(batch):
+                interrupted = observer.open_entry(seed, status, tail)
+                if interrupted:
+                    interruptions.append(interrupted)
+            del observer
         finer.extend(coverage_audit(seed, probes))
         require(
             len(batch) == b["probes"]
@@ -561,7 +668,6 @@ def main(root, out):
         if b["complete"]:
             continue
         k = len(data["stamp"])
-        tail = list(terminal_trace(folder, data, seed, status["plane"]))
         tails.extend(tail)
         summaries.append(
             dict(
@@ -606,7 +712,17 @@ def main(root, out):
         ("marker_residuals", spatial, "seed frame stamp_s side marker x_mm z_mm valid residual_mm inlier"),
     ]:
         save_csv(out / f"{key}.csv", collection, empty=header.split())
+    save_csv(out / "directed.csv", directed)
+    save_csv(out / "height_checks.csv", references)
+    save_json(out / "directed.json", directed_summary(directed))
     report = metrics(evidence)
+    report["interrupted_entries"] = interruptions
+    report["height"] = dict(
+        verified=len(references),
+        extended=sum(r["extended"] for r in references),
+        extended_seeds=sorted({r["seed"] for r in references if r["extended"]}),
+        max_abs_error_mm=max((abs(r["error_mm"]) for r in references), default=None),
+    )
     report["coverage"] = dict(
         probes=len(finer),
         boards=sorted({r["seed"] for r in finer}),

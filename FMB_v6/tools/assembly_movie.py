@@ -20,7 +20,9 @@ import imageio_ffmpeg
 import numpy as np
 
 from tools.movie_graphics import SHORT, Graphics, H, W
+from tools.movie_panel import MapPanel
 from tools.movie_timeline import FPS, SEQUENCE, Record, check, split_runs
+from tools.v6_results import save_csv
 
 
 def digest(file):
@@ -37,7 +39,14 @@ def chosen(results):
     check([int(r["seed"]) for r in rows] == list(range(10, 30)), "requires complete 10–29 table")
     ranked = sorted((float(x["elapsed_s"]), int(x["seed"])) for x in rows if x["complete"] == "True")
     check(len(ranked) >= 5, "requires at least five complete boards")
-    return [ranked[int(np.floor(q * (len(ranked) - 1) + 0.5))][1] for q in (0.0, 0.25, 0.5, 0.75, 1.0)]
+    # Update the same five films in place whenever the board passed.
+    preferred = {11, 13, 14, 20, 28}
+    selected = preferred.intersection(s for t, s in ranked)
+    for t, s in reversed(ranked):
+        if len(selected) == 5:
+            break
+        selected.add(s)
+    return [s for t, s in ranked if s in selected]
 
 
 def chapter_file(r, filename):
@@ -55,6 +64,29 @@ def chapter_file(r, filename):
             f"title={j + 1:02d}  {SHORT[k]}",
         ]
     filename.write_text("\n".join(lines) + "\n", encoding="utf-8")
+
+
+def check_maps(cap, r):
+    """Compare decoded overviews and insets at the first fit and all nine physical attempts."""
+    first = next(x for x in r.board.rows if x["target"] and x["new_fit"])
+    samples = [first["display_frame"], first["score_frame"]]
+    samples.extend(x["score_frame"] for x in r.board.rows if x["target"] and x["update"] == "choice")
+    panel = MapPanel(r.board)
+    test = np.zeros((H, W, 3), "u1")
+    errors = []
+    for frame in samples:
+        source = int(r.display[frame])
+        check(cap.set(cv2.CAP_PROP_POS_FRAMES, frame), "panel seek failed")
+        ok, decoded = cap.read()
+        check(ok and abs(cap.get(cv2.CAP_PROP_POS_FRAMES) - frame - 1) < 0.1, "panel frame")
+        panel.paint(test, r, source)
+        # Compare *content*, allowing chroma subsampling and compression.
+        for box in (np.s_[510:962, 1308:], np.s_[160:590, 24:330]):
+            actual = decoded[box][:, :, ::-1]
+            err = float(cv2.absdiff(test[box], actual).mean())
+            check(err < 9.0, f"incorrect decoded map at frame {frame}, MAE={err:g}")
+            errors.append(err)
+    return dict(frames=samples, max_mean_absolute_channel_difference=max(errors))
 
 
 def validate(path, record):
@@ -105,11 +137,12 @@ def validate(path, record):
             chapter_errors.append(float(error_s) * 1000)
     # MP4 chapter timestamps are normally rounded to the nearest millisecond.
     check(max(chapter_errors) < 1000 / (2 * FPS), "chapter does not select its intended frame")
-    cap = cv2.VideoCapture(str(path))
+    cap = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG, [cv2.CAP_PROP_N_THREADS, 3])
     w = int(cap.get(cv2.CAP_PROP_FRAME_WIDTH))
     h = int(cap.get(cv2.CAP_PROP_FRAME_HEIGHT))
     fps = cap.get(cv2.CAP_PROP_FPS)
     check(decoded == len(record.display) and (w, h, fps) == (W, H, FPS), "decoded length or size")
+    panels = check_maps(cap, record)
     cap.release()
     return dict(
         decoded=decoded,
@@ -118,6 +151,7 @@ def validate(path, record):
         chapters=len(chapter_data),
         chapter_max_error_ms=max(chapter_errors),
         decode_errors=0,
+        decoded_panels=panels,
         seconds=decoded / FPS,
     )
 
@@ -146,10 +180,13 @@ def evidence(path, record, results, filename=None):
         np.isin(r.phase, ["ENTRY_TEST", "SEAT", "RESEAT", "VERIFY_UNLOAD", "RELAX", "RELEASE"])
     )
     check(np.all(np.isin(controls, idx)), "missing critical sample")
+    check(np.all(np.isin(r.wall_samples + r.collapse_samples, idx)), "missing measured preload")
     check(np.all(np.isin(r.acts + [p[0] for p in r.seats] + [p[0] for p in r.added], idx)), "missing event")
     out = results / "videos"
     out.mkdir(parents=True, exist_ok=True)
     index = out / f"seed{r.seed}.npz"
+    matches = out / f"seed{r.seed}_map.csv"
+    save_csv(matches, r.board.rows)
     np.savez_compressed(
         index,
         first=idx.astype("i4"),
@@ -164,6 +201,9 @@ def evidence(path, record, results, filename=None):
         finer_pitch_mm=r.finer_pitch[r.acts],
         chapter_output=np.array(r.chapters, "i4"),
         event_source=r.anchors.astype("i4"),
+        confirmation_source=np.asarray(r.check_samples, "i4"),
+        wall_hold_source=np.asarray(r.wall_samples, "i4"),
+        collapse_source=np.asarray(r.collapse_samples, "i4"),
     )
     outdata = dict(
         seed=r.seed,
@@ -186,11 +226,15 @@ def evidence(path, record, results, filename=None):
         critical_frames_kept=len(controls),
         event_frames_kept=len(r.anchors),
         marker_panel_frames=int(
-            ((r.cell[idx] >= 0) & np.isin(r.phase[idx], ["N1", "N3", "N4", "UNLOAD", "REFRESH"])).sum()
+            (
+                (r.cell[idx] >= 0)
+                & np.isin(r.phase[idx], ["N1", "ENTRY_SEARCH", "N3", "N4", "UNLOAD", "REFRESH"])
+            ).sum()
         ),
         max_bin_frames=int(max(end - idx)),
         chapter_frames=r.chapters,
         coverage_map="videos/" + index.name,
+        map_checks=dict(**r.board.summary, file="videos/" + matches.name, sha256=digest(matches)),
         inputs={
             k: digest(r.root / k)
             for k in [
@@ -338,7 +382,7 @@ def main():
             "media digest",
         )
         info = dict(
-            selection="Complete boards ordered by simulated duration, ascending seed breaks ties. Use nearest ranks at 0, 25, 50, 75, 100 percent of the zero-based span, halves up.",
+            selection="Refresh the existing five seeds (11, 13, 14, 20, 28) if complete. Fill any vacancy with the longest other successful board. Sort by simulated duration.",
             films=film,
         )
         with tempfile.NamedTemporaryFile(

@@ -1,192 +1,241 @@
-"""Static, print-sized diagnostic figures built only from the terminal records."""
+"""Losses by phase, and local support margin in the sealed blind runs."""
 
-import csv
-import io
-import zipfile
+from collections import Counter
 
 import numpy as np
 
-from report.charts import BLUE, RED, ROOT, draw_line, frame
-from report.diagrams import INK, LIGHT, ORANGE, SUB, TEAL, Canvas
-from tools.v6_evidence import parse
-from tools.v6_results import require
+from report.charts import BLUE, RED
+from report.diagrams import EDGE, INK, ORANGE, SUB, TEAL, Canvas
+
+LABELS = ["认证未通过", "未形成偏转窗口", "偏转或拟合失败", "合格但未入图", "已入图"]
+COLORS = [ORANGE, BLUE, "#886198", "#ac8b37", TEAL]
 
 
-def trace(archive, seed, start):
-    z = [r for r in archive if r["seed"] == seed and r["rel_ms"] >= start]
-    require(z[0]["rel_ms"] == start and z[-1]["rel_ms"] == 0, "bad plot range")
-    return {
-        k: np.array([p[k] for p in z], dtype=float)
-        for k in z[0]
-        if k not in ("tool", "phase", "source_phase", "gate_reconstructed")
-    }
+def stage(row):
+    if row["added"]:
+        return 4
+    if row["accepted"]:
+        return 3
+    if row["pivot"]:
+        return 2
+    if row["scan"]:
+        return 1
+    return 0
 
 
-def key(g, x, y, text, col, dash="none"):
-    g.path([(x, y), (x + 40, y)], col, 3.8, dash=dash)
-    g.txt(x + 50, y + 6, text, 19, INK, 500)
+def bending(trace):
+    """Keep the quiet onset leg visible without hiding the terminal spike."""
+    g = Canvas(990, 302)
+    g.rect(0, 0, 990, 302, "white")
+    x0, end = 77, 708
+    time = np.array([r["rel_ms"] for r in trace])
+    x = x0 + (time + 800) * (end - x0) / 800
+    h = 166
+    # Explicitly exclude the last sample from the small bending panel.
+    last = trace[-1]
+    y = np.array([r["moment_Nmm"] for r in trace[:-1]])
+    assert max(y) < 6 and time[-1] == 0
+    g.txt(x0, 26, "触觉力矩模 / N·mm　 ·　 至末拍前 20 ms", 19, INK, 600)
+    for j in (0, 2, 4, 6):
+        hh = 211 - h * j / 6
+        g.txt(56, hh + 6, j, 17, SUB, 400, "end")
+        g.path([(x0, hh), (end, hh)], EDGE, 1.0)
+    for t in range(-800, 1, 200):
+        xx = x[time == t][0]
+        g.txt(xx, 237, t, 17, SUB, 400, "middle")
+    ys = 211 - h * y / 6
+    g.path(np.c_[x[:-1], ys], TEAL, 3)
+    for xx, yy, ts in zip(x[:-1], ys, time[:-1]):
+        g.dot(xx, yy, 5 if ts == -580 else 2.7, ORANGE if ts == -580 else TEAL)
+    xx = x[time == -580][0]
+    g.path([(xx, 45), (xx, 211)], ORANGE, 1.8, "none", "4 5")
+    g.txt(xx + 13, 69, "−580 ms  预载骤降", 18, ORANGE, 600)
+    g.txt(388, 276, "相对最后一次观测的时间 / ms", 18, SUB, 400, "middle")
+    g.rect(745, 9, 238, 272, "#f8f1e9")
+    g.txt(764, 40, "0 ms  /  末拍另列", 19, ORANGE, 600)
+    for i, (label, number) in enumerate(
+        [
+            ("触觉力矩模", f"{last['moment_Nmm']:.2f} N·mm"),
+            ("触觉合力模", f"{last['norm_N']:.3f} N"),
+            ("重放姿态单拍变化", f"{last['audit_angle_step_deg']:.3f}°"),
+        ]
+    ):
+        g.txt(766, 76 + i * 71, label, 17, SUB)
+        g.txt(766, 106 + i * 71, number, 23, INK, 700)
+    g.save("preload_stop")
 
 
-def rise(archive):
-    g = Canvas(970, 364)
-    g.txt(7, 28, "指垫估计合力（N）", 20, INK, 600)
-    key(g, 290, 21, "横扫或保持", TEAL)
-    key(g, 529, 21, "进入卸载", ORANGE)
-    key(g, 752, 21, "2.6 N 保护线", RED, "8 5")
-    for i, seed in enumerate((18, 21, 28)):
-        v = trace(archive, seed, -160)
-        tt = v["rel_ms"]
-        ff = v["norm_N"]
-        mask = v["withdrawal_tick"] > 0
-        l = 59 + 315 * i
-        x, y = frame(g, l, 100, 253, 183, (-160, 0), (0, 5), [-160, -80, 0], [0, 2, 4], f"种子 {seed}")
-        g.path([(l, y(2.6)), (l + 253, y(2.6))], RED, 2, dash="8 5")
-        for j, t in enumerate(tt):
-            c = ORANGE if mask[j] else TEAL
-            if j:
-                g.path([(x(tt[j - 1]), y(ff[j - 1])), (x(t), y(ff[j]))], c, 3.5)
-            if mask[j]:
-                g.rect(x(t) - 4.5, y(ff[j]) - 4.5, 9, 9, c)
-            else:
-                g.dot(x(t), y(ff[j]), 4.1, c)
-        g.txt(x(0) - 15, y(ff[-1]) - 10, f"{ff[-1]:.3f}", 20, ORANGE, 700, "end")
-    g.txt(485, 352, "距停机的时间（ms）", 19, SUB, 500, "middle")
-    g.save("failure_n3")
-
-
-def lifting(archive):
-    v = trace(archive, 13, -600)
-    g = Canvas(970, 433)
-    key(g, 14, 20, "夹爪上升量", TEAL)
-    key(g, 299, 20, "触觉估计的尖端上升量", BLUE, "10 5")
-    key(g, 676, 20, "离线尖端上升量", ORANGE, "3 4")
-    t = v["rel_ms"]
-    x, y = frame(g, 99, 93, 820, 116, (-600, 0), (-0.035, 0.565), [], [0, 0.25, 0.5], "相对上升量（mm）")
-    draw_line(g, x, y, t, v["hand_lift_mm"], TEAL, 3.4)
-    for name, color, dash in [("depth_mm", BLUE, "10 5"), ("audit_max_depth_mm", ORANGE, "3 4")]:
-        z = v[name][0] - v[name]
-        draw_line(g, x, y, t, z, color, 3.1, dash)
-    x, y = frame(
-        g,
-        99,
-        275,
-        820,
-        100,
-        (-600, 0),
-        (-1, 0.3),
-        [-600, -500, -400, -300, -200, -100, 0],
-        [-1, -0.5, 0],
-        "估计轴向反力（N）",
-    )
-    g.path([(x(-600), y(-0.75)), (x(0), y(-0.75))], RED, 1.9, dash="8 5")
-    g.txt(x(-595), y(-0.75) - 8, "−0.75 N", 18, RED, 500)
-    draw_line(g, x, y, t, v["fz_N"], TEAL, 3.6)
-    for i in (-3, -2, -1):
-        g.dot(x(t[i]), y(v["fz_N"][i]), 4.2, RED)
-    for yy, yy2 in ((93, 209), (275, 375)):
-        g.path([(x(-40), yy), (x(-40), yy2)], SUB, 1.6, dash="4 4")
-    g.txt(960, 429, "距停机的时间（ms）", 18, SUB, 500, "end")
-    g.save("failure_lift")
-
-
-def returns(archive):
-    g = Canvas(970, 507)
-    key(g, 10, 20, "夹爪实退", TEAL)
-    key(g, 225, 20, "材料点沿退路位移", BLUE, "8 4")
-    key(g, 535, 20, "反力投影", ORANGE)
-    key(g, 753, 20, "0.145 N 保护线", RED, "7 5")
-    for i, seed in enumerate((14, 19)):
-        v = trace(archive, seed, -320)
-        t = v["rel_ms"]
-        l = 78 + i * 478
-        g.txt(l + 179, 77, f"种子 {seed}", 23, INK, 700, "middle")
-        x, y = frame(
-            g,
-            l,
-            131,
-            365,
-            111,
-            (-320, 0),
-            (-0.1, 1.0),
-            [],
-            [0, 0.5, 1],
-            "沿退路位移（mm）",
-            vlines=[(-80, "")],
-        )
-        for name, c, dash in [("hand_back_mm", TEAL, "none"), ("material_back_mm", BLUE, "8 4")]:
-            draw_line(g, x, y, t, v[name], c, 3.8, dash)
-            g.dot(x(0), y(v[name][-1]), 4.9, c)
-        x, y = frame(
-            g,
-            l,
-            318,
-            365,
-            119,
-            (-320, 0),
-            (-0.35, 0.24),
-            [-320, -240, -160, -80, 0],
-            [-0.3, 0, 0.2],
-            "扫掠方向反力投影（N）",
-            vlines=[(-80, "")],
-        )
-        g.path([(l, y(0.145)), (l + 365, y(0.145))], RED, 2, dash="7 5")
-        draw_line(g, x, y, t, v["projection_N"], ORANGE, 3.5)
-        for j in range(len(t)):
-            if t[j] >= -80:
-                g.dot(x(t[j]), y(v["projection_N"][j]), 4.3, ORANGE)
-    g.txt(485, 501, "距停机的时间（ms）", 19, SUB, 500, "middle")
-    g.save("failure_return")
-
-
-def markers(points):
-    g = Canvas(970, 362)
-    for x0, col, label in [
-        (9, TEAL, "配准内点"),
-        (252, ORANGE, "有效但残差超限"),
-        (592, "#a5b4be", "无效标记"),
-    ]:
-        g.rect(x0, 7, 18, 18, col)
-        g.txt(x0 + 26, 23, label, 19, INK, 500)
-    g.txt(960, 23, "每指 20 × 20", 18, SUB, 500, "end")
-    for j, f in enumerate(sorted(set(x["frame"] for x in points))):
-        left = 13 + j * 493
-        g.rect(left, 53, 452, 308, LIGHT)
-        g.txt(
-            left + 226,
-            82,
-            f"{'前一拍' if j == 0 else '停机拍'}　{points[800 * j]['stamp_s']:.3f} s",
-            21,
-            INK,
-            600,
-            "middle",
-        )
-        for i, k in enumerate(("left", "right")):
-            subset = [x for x in points if x["side"] == k and x["frame"] == f]
-            require(len(subset) == 400, "incomplete marker map")
-            x0 = left + 14 + i * 225
-            for a in subset:
-                x, y = a["marker"] % 20, 19 - a["marker"] // 20
-                col = TEAL if a["inlier"] else ORANGE if a["valid"] else "#a5b4be"
-                g.rect(x0 + x * 10, 101 + y * 10, 9, 9, col)
-            good = sum(a["inlier"] for a in subset)
-            tracked = sum(a["valid"] for a in subset)
+def recovery_path(guards):
+    """Compare the two four-sample marker histories and the four planned headings."""
+    g = Canvas(990, 294)
+    g.rect(0, 0, 990, 294, "white")
+    for i, event in enumerate(guards[:2]):
+        tau = np.array(event["bending_Nmm"])
+        assert len(tau) == 4 and max(tau) < 8
+        x0 = 51 + i * 318
+        x = x0 + np.arange(4) * 73
+        g.txt(x0 - 19, 21, f"第 {event['step']} 步   力矩模 / N·mm", 18, INK, 600)
+        for tick in range(0, 9, 2):
+            y = 221 - tick * 21
+            g.txt(x0 - 12, y + 6, tick, 16, SUB, 400, "end")
+            g.path([(x[0] - 3, y), (x[-1] + 16, y)], EDGE, 1)
+        xy = np.c_[x, 221 - tau * 21]
+        g.path(xy[:3], BLUE, 3.8)
+        g.path(xy[2:], ORANGE, 3.8)
+        for j, (xx, yy) in enumerate(xy):
+            color = BLUE if j < 3 else ORANGE
+            g.dot(xx, yy, 5, color)
             g.txt(
-                x0 + 100, 337, ("左" if i == 0 else "右") + f"　{good} / {tracked}", 20, INK, 500, "middle"
+                xx + (0, 0, -14, 18)[j],
+                118 if j < 3 else yy - 14,
+                f"{tau[j]:.2f}",
+                16.5,
+                color,
+                600,
+                "middle",
             )
-    g.save("failure_markers")
+            g.txt(xx, 246, (j - 3) * 20, 16, SUB, 400, "middle")
+        g.txt(x0 + 112, 278, "相对触发时刻 / ms", 17, SUB, 400, "middle")
+    g.rect(645, 1, 342, 290, "#f1f6f7")
+    g.txt(817, 28, "同一工位的四次横扫方向", 19, INK, 600, "middle")
+    mid = np.array([815.0, 141.0])
+    g.path([(676, 141), (948, 141)], EDGE, 1.2)
+    g.path([(815, 45), (815, 233)], EDGE, 1.2)
+    g.txt(963, 147, "+X", 15, SUB, 400, "middle")
+    g.txt(824, 55, "+Y", 15, SUB)
+    for r in guards:
+        theta = np.deg2rad(r["heading_deg"])
+        direction = np.array([np.cos(theta), -np.sin(theta)])
+        color = TEAL if r["added"] else ORANGE
+        g.arrow(*mid, *(mid + 91 * direction), color, 4)
+        x, y = mid + 117 * direction
+        g.txt(x, y + 7, f"{r['step']}", 21, color, 700, "middle")
+    g.dot(*mid, 4, INK)
+    for x, color, text in [(697, ORANGE, "触发保护"), (834, TEAL, "合格入图")]:
+        g.dot(x, 261, 6, color)
+        g.txt(x + 14, 268, text, 18, color, 600)
+    g.save("preload_recovery")
 
 
-def prior(name):
-    # Historical diagnostics have their own clock and frozen controller.
-    # None of these rows is included in the official measurements or score.
-    with zipfile.ZipFile(ROOT / "lineage.zip") as z:
-        f = io.StringIO(z.read("prior/" + name + ".csv").decode("utf-8-sig"))
-        return [{k: parse(v) for k, v in r.items()} for r in csv.DictReader(f)]
+def loaded_entry(trace, first_three_ms):
+    """Separate the slow buildup from the large change in the final two samples."""
+    early = [z for z in trace if z["phase"] == "ENTRY_SEARCH" and z["rel_ms"] <= -40]
+    t = np.array([z["rel_ms"] for z in early])
+    assert t[0] <= first_three_ms < t[-1] and t[-1] == -40
+    g = Canvas(990, 283)
+    g.rect(0, 0, 990, 283, "white")
+    for col, (name, label, cap, limit, color) in enumerate(
+        [
+            ("opposing_N", "反向水平分力 / N", 0.20, 0.080, BLUE),
+            ("moment_Nmm", "力矩模 / N·mm", 10.0, 1.8, TEAL),
+        ]
+    ):
+        x0, x1 = 73 + 487 * col, 471 + 487 * col
+        g.txt(x0 - 18, 23, label, 19, INK, 600)
+        g.txt(x1, 23, "认证段至 −40 ms", 16, SUB, 400, "end")
+        for tick in np.linspace(0, cap, 5):
+            y = 210 - 164 * tick / cap
+            g.txt(x0 - 12, y + 6, f"{tick:.2f}" if not col else f"{tick:g}", 16, SUB, 400, "end")
+            g.path([(x0, y), (x1, y)], EDGE, 1)
+
+        def loc(tm):
+            return x0 + (tm - t[0]) * (x1 - x0) / (t[-1] - t[0])
+
+        for tick in (-800, -600, -400, -200, -40):
+            g.txt(loc(tick), 235, tick, 16, SUB, 400, "middle")
+        y = 210 - 164 * limit / cap
+        g.path([(x0, y), (x1, y)], ORANGE, 1.6, "none", "6 4")
+        g.txt(x1 - 2, y + 20, f"{limit:g}", 16, ORANGE, 600, "end")
+        vals = np.array([a[name] for a in early])
+        assert np.min(vals) >= 0 and np.max(vals) <= cap
+        xy = np.c_[loc(t), 210 - 164 * vals / cap]
+        g.path(xy, color, 3.0)
+        for (x, y), tm in zip(xy, t):
+            g.dot(x, y, 2.35, color)
+            if tm == first_three_ms:
+                g.path([(x, 46), (x, 210)], ORANGE, 1.5, "none", "4 4")
+                g.dot(x, y, 5.4, ORANGE)
+                g.txt(x + 10, 66, f"−{abs(tm)} ms", 16, ORANGE, 600)
+    g.txt(495, 272, "相对最后一帧反馈的时间 / ms", 17.5, SUB, 400, "middle")
+    g.save("loaded_entry")
 
 
-if __name__ == "__main__":
-    archive = prior("failure_trace")
-    rise(archive)
-    lifting(archive)
-    returns(archive)
-    markers(prior("marker_residuals"))
+def waterfall(probes):
+    c = Canvas(990, 665)
+    c.rect(0, 0, 990, 665, "white")
+    for x, label, col in zip([10, 174, 388, 602, 827], LABELS, COLORS):
+        c.rect(x, 7, 16, 16, col)
+        c.txt(x + 24, 23, label, 18, INK, 500)
+    by = {}
+    for row in probes:
+        by.setdefault(row["seed"], Counter())[stage(row)] += 1
+    maximum = max(sum(group.values()) for group in by.values())
+    mark = 100 if maximum > 390 else 50
+    right = int(np.ceil(maximum / mark)) * mark
+    start = 87
+    scale = 731 / right
+    c.txt(11, 61, "种子", 17, SUB, 600)
+    c.txt(979, 61, "入图 / 探测", 17, SUB, 600, "end")
+    for t in range(0, right + 1, mark):
+        x = start + t * scale
+        c.txt(x, 61, t, 16, SUB, 500, "middle")
+        c.path([(x, 70), (x, 637)], EDGE, 0.8)
+    for j, (seed, b) in enumerate(sorted(by.items())):
+        y = 77 + j * 28
+        x = start
+        c.txt(31, y + 15, seed, 18, INK, 600, "middle")
+        for k, n in enumerate(COLORS):
+            c.rect(x, y, b[k] * scale, 19, n)
+            x += b[k] * scale
+        c.txt(979, y + 15, f"{b[4]} / {sum(b.values())}", 17, INK, 500, "end")
+    c.txt(451, 660, "闭合工位探测次数", 17, SUB, 500, "middle")
+    c.save("probe_exit")
+
+
+def flank(checks):
+    c = Canvas(990, 413)
+    c.rect(0, 0, 990, 413, "white")
+    c.txt(13, 24, "复核次数", 18, SUB, 600)
+    for j, (color, label) in enumerate([(RED, "支撑不足"), (BLUE, "其他未入图"), (TEAL, "入图")]):
+        x = 429 + 185 * j
+        c.rect(x, 8, 18, 18, color)
+        c.txt(x + 28, 24, label, 18, INK, 500)
+    bins = np.arange(0.20, 0.88, 0.04).round(4)
+    hist = np.array(
+        [
+            np.bincount(
+                np.searchsorted(bins, [r["flank_min_mm"] for r in checks if f(r)], side="right"),
+                minlength=len(bins) + 1,
+            )
+            for f in (
+                lambda x: x["flank_veto"],
+                lambda x: not x["added"] and not x["flank_veto"],
+                lambda x: x["added"],
+            )
+        ]
+    )
+    maxval = max(1, int(hist.sum(0).max()))
+    step = int(max(1, np.ceil(maxval / 5)))
+    for i in range(6):
+        y = 315 - 51 * i
+        c.txt(62, y + 6, i * step, 17, SUB, 500, "end")
+        c.path([(75, y), (974, y)], EDGE, 1)
+    width = 892 / hist.shape[1]
+    for j, column in enumerate(hist.T):
+        x = 76 + width * j
+        h = 315
+        for i, n in enumerate(column):
+            dh = 51 * n / step
+            c.rect(x + 2, h - dh, width - 4, dh, (RED, BLUE, TEAL)[i])
+            h -= dh
+        if column.sum():
+            c.txt(x + width / 2, h - 6, column.sum(), 15, INK, 500, "middle")
+    for j, edge in enumerate(bins):
+        x = 76 + width * (j + 1)
+        if edge == 0.48:
+            c.path([(x, 37), (x, 321)], RED, 2.4, dash="6 4")
+            c.txt(x, 365, "0.48", 18, RED, 700, "middle")
+        elif j % 2 == 0:
+            c.txt(x, 340, f"{edge:.2f}", 16, SUB, 500, "middle")
+    c.txt(501, 400, "候选支点在末三拍中的最小轴向余量（mm）", 19, INK, 500, "middle")
+    c.save("flank_hist")

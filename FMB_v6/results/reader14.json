@@ -2,21 +2,21 @@
   "record": "seed14",
   "method": "gravity",
   "precision": "float64",
-  "frames": 268122,
+  "frames": 161435,
   "n2": 3,
-  "n4": 90,
+  "n4": 88,
   "measured_height_mm": 288.3492098376062,
   "tool_changes": 8,
-  "from_controller": 76,
-  "from_reader": 76,
-  "common": 76,
+  "from_controller": 75,
+  "from_reader": 75,
+  "common": 75,
   "maximum_difference_mm": 0.0,
   "by_grasp": [
     {
       "kind": 7,
       "tool": "star",
       "qualified": true,
-      "n4": 27,
+      "n4": 26,
       "from_controller": 26,
       "from_reader": 26,
       "common": 26,
@@ -30,22 +30,22 @@
       "kind": 0,
       "tool": "ao",
       "qualified": true,
-      "n4": 33,
-      "from_controller": 30,
-      "from_reader": 30,
-      "common": 30,
-      "added": 28,
+      "n4": 11,
+      "from_controller": 7,
+      "from_reader": 7,
+      "common": 7,
+      "added": 7,
       "controller_only": [],
       "reader_only": [],
       "maximum_difference_mm": 0.0,
       "height_check": [
         {
-          "session": "43",
+          "session": "38",
           "valid": true,
-          "datum_mm": 288.34070567542807,
-          "error_mm": -0.008504162178155639,
-          "span_mm": 0.0015930839110183115,
-          "load_N": 0.4517063650089784,
+          "datum_mm": 288.3418672121154,
+          "error_mm": -0.0073426254908213195,
+          "span_mm": 0.0016389673648973258,
+          "load_N": 0.4586592518949,
           "clear": true
         }
       ]
@@ -54,22 +54,22 @@
       "kind": 5,
       "tool": "pentagon",
       "qualified": true,
-      "n4": 1,
-      "from_controller": 1,
-      "from_reader": 1,
-      "common": 1,
-      "added": 1,
+      "n4": 31,
+      "from_controller": 26,
+      "from_reader": 26,
+      "common": 26,
+      "added": 26,
       "controller_only": [],
       "reader_only": [],
       "maximum_difference_mm": 0.0,
       "height_check": [
         {
-          "session": "116",
+          "session": "60",
           "valid": true,
-          "datum_mm": 288.33220349384396,
-          "error_mm": -0.017006343762261622,
-          "span_mm": 0.004694218011138673,
-          "load_N": 0.553811556251976,
+          "datum_mm": 288.33158622737994,
+          "error_mm": -0.01762361022628056,
+          "span_mm": 0.004134848001569935,
+          "load_N": 0.5464582144040375,
           "clear": true
         }
       ]
@@ -78,22 +78,22 @@
       "kind": 8,
       "tool": "trible",
       "qualified": true,
-      "n4": 29,
-      "from_controller": 19,
-      "from_reader": 19,
-      "common": 19,
-      "added": 18,
+      "n4": 20,
+      "from_controller": 16,
+      "from_reader": 16,
+      "common": 16,
+      "added": 15,
       "controller_only": [],
       "reader_only": [],
       "maximum_difference_mm": 0.0,
       "height_check": [
         {
-          "session": "125",
+          "session": "107",
           "valid": true,
-          "datum_mm": 288.34424230645493,
-          "error_mm": -0.004967531151294224,
-          "span_mm": 0.0025624376951327577,
-          "load_N": 0.5157539960309854,
+          "datum_mm": 288.3535367282329,
+          "error_mm": 0.004326890626657587,
+          "span_mm": 0.00301755152605665,
+          "load_N": 0.5443226302149384,
           "clear": true
         }
       ]
@@ -112,12 +112,12 @@
       "maximum_difference_mm": null,
       "height_check": [
         {
-          "session": "357",
+          "session": "136",
           "valid": true,
-          "datum_mm": 288.4257591889862,
-          "error_mm": 0.07654935137998109,
-          "span_mm": 0.0016157163335037694,
-          "load_N": 0.5003583059247418,
+          "datum_mm": 288.3267078914446,
+          "error_mm": -0.022501946161639808,
+          "span_mm": 0.0034319781311751285,
+          "load_N": 0.44357163077805073,
           "clear": true
         }
       ]
@@ -136,12 +136,12 @@
       "maximum_difference_mm": null,
       "height_check": [
         {
-          "session": "364",
+          "session": "143",
           "valid": true,
-          "datum_mm": 288.38901750908633,
-          "error_mm": 0.039807671480105,
-          "span_mm": 0.0019060859821138365,
-          "load_N": 0.5579810564652328,
+          "datum_mm": 288.3883419894826,
+          "error_mm": 0.03913215187640162,
+          "span_mm": 0.0017037092833902534,
+          "load_N": 0.5421857292607416,
           "clear": true
         }
       ]
@@ -160,12 +160,12 @@
       "maximum_difference_mm": null,
       "height_check": [
         {
-          "session": "371",
+          "session": "150",
           "valid": true,
-          "datum_mm": 288.369711561303,
-          "error_mm": 0.020501723696781937,
-          "span_mm": 0.0026747728845748497,
-          "load_N": 0.5540849677872535,
+          "datum_mm": 288.37097470394724,
+          "error_mm": 0.02176486634101593,
+          "span_mm": 0.004527049142495798,
+          "load_N": 0.5567217094709376,
           "clear": true
         }
       ]
@@ -184,12 +184,12 @@
       "maximum_difference_mm": null,
       "height_check": [
         {
-          "session": "378",
+          "session": "157",
           "valid": true,
-          "datum_mm": 288.36733046765653,
-          "error_mm": 0.018120630050304953,
-          "span_mm": 0.00039521875208947677,
-          "load_N": 0.43916174605779607,
+          "datum_mm": 288.3729327556228,
+          "error_mm": 0.023722918016574113,
+          "span_mm": 0.006115182997007196,
+          "load_N": 0.44835922296138025,
           "clear": true
         }
       ]
@@ -208,12 +208,12 @@
       "maximum_difference_mm": null,
       "height_check": [
         {
-          "session": "385",
+          "session": "164",
           "valid": true,
-          "datum_mm": 288.3647181756261,
-          "error_mm": 0.015508338019856183,
-          "span_mm": 0.0017967579486821705,
-          "load_N": 0.5270552528781542,
+          "datum_mm": 288.37918505497066,
+          "error_mm": 0.029975217364437867,
+          "span_mm": 0.0034204086101112807,
+          "load_N": 0.5273927240682197,
           "clear": true
         }
       ]

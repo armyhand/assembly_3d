@@ -4,7 +4,7 @@ from collections import Counter
 
 import numpy as np
 
-from report.charts import DIR, NAME, NAMES, example_coverage, example_seed, example_trace
+from report.charts import DIR, NAME, NAMES, example_seed, example_trace
 from report.layout import HERE, table
 from report.video_index import make as video_index
 from tools.v6_evidence import rows
@@ -208,6 +208,8 @@ def failure_codes(boards, endpoints):
             if e["slip"] is not None and e["slip"] > 0.64:
                 flags.append("滑移")
             stage = "卸载指令发出前" if e["last_feedback_phase"] != "UNLOAD" else "卸载中"
+            if e["phase_counts"].get("UNLOAD") == 1 and e["phase_counts"].get("ENTRY_SEARCH"):
+                stage = "贴板转卸载时"
             s = stage + ("和".join(flags) + "越限" if flags else "保护停止")
         result.append((b["seed"], s))
     return result
@@ -287,10 +289,18 @@ def make():
         if ok
         else "本批没有一板通过九件十二轴的整板验收。"
     )
+    missed = [row for row in b if not row["complete"]]
+    if len(missed) == 1 and missed[0]["error"] and "probe binding" in missed[0]["error"]:
+        stop = missed[0]
+        v["headline"] += (
+            f"种子 {stop['seed']} 已装 {stop['accepted']} 件，第 {stop['operations']} 步触发载荷保护。"
+        )
     v["success_note"] = (
         "种子 10 至 29 均通过。"
         if ok == 20
-        else f"通过种子为 {numbers(sm['successful_seeds'])}。" if ok else "没有通过的种子。"
+        else f"通过种子为 {numbers(sm['successful_seeds'])}。"
+        if ok
+        else "没有通过的种子。"
     )
     why = failure_codes(b, ep)
     unfinished = tt["operations"] - len(c) - len(t)
@@ -310,7 +320,7 @@ def make():
     stages = [
         ("handling", "取件、提离、去皮与重力基准"),
         ("clearance", "净空转移与换向"),
-        ("probe", "参考采样、下探、偏转与撤回"),
+        ("probe", "空载参考、下探、认证、寻壁、偏转和卸载"),
         ("stationary", "规划、更新、拟合和测高等待"),
         ("gauging", "对位与孔口周围实料触高"),
         ("mating", "入孔、复座、松爪、撤回及终末静置"),
@@ -354,8 +364,13 @@ def make():
     )
     visited = [q["seed"] for q in b if q["first_release_visited"] == 9]
     unseen = [q["first_release_unseen"] for q in b if q["first_release_step"]]
+    visit_note = (
+        f"种子 {numbers(visited)} 在首次释放前访问了九格。"
+        if visited
+        else "每板首次释放前都还有未访问工位。"
+    )
     v["first_note"] = (
-        f"不需要。放下星形件前，访问过九格的只有种子 {numbers(visited)}。各板仍有 "
+        f"不需要。{visit_note}放下星形件时，各板仍有 "
         f"{min(unseen)}–{max(unseen)} 格没有入图点，"
         f"{sum(x['first_release_ready'] == 1 for x in b)} 板仅一格达标。"
         f"换件后 {sm['continued_search']} 板继续探索，{sm['continued_mapping']} 板有新增点。"
@@ -405,74 +420,6 @@ def make():
     )
     fine = rows(DIR / "coverage.csv")
     require(len(fine) == cov["probes"], "finer-site event count")
-    start = example_coverage(fine)
-    seed, site = start["seed"], start["station"]
-    group = [z for z in fine if z["seed"] == seed and z["station"] == site]
-    target = next(z for z in p if z["seed"] == seed and z["cell"] == site - 1)
-    saved = [z for z in inmap if z["seed"] == seed and z["cell"] == site - 1]
-    require(
-        target["released"] and len(target["support"]) == 3 and sum(target["support"]) == len(saved),
-        "three-shaft example no longer matches recorded release",
-    )
-    v["finer_example"] = seed
-    v["finer_station"] = site
-    v["finer_intro"] = (
-        f"种子 {seed} 的第 {site} 格在第 {group[0]['step'] - 1} 步结束时仍没有可供局部横扫的自由起点。"
-        f"第 {group[0]['step']} 步开始细分。第 {start['step']} 步首次取得有效自由段，"
-        f"该格补探共 {len(group)} 次，直接贡献 {sum(z['added'] for z in group)} 个孔缘点。"
-    )
-    v["finer_result"] = (
-        f"第 {saved[-1]['step']} 步取得第 {len(saved)} 个点。三根轴分别有 {numbers(target['support'])} 个支撑点。"
-        f"第 {target['match_step']} 步提交三圆件的最终匹配，共试装 {target['trials']} 次，随后释放。"
-    )
-    finer_rows = []
-    for n in cov["boards"]:
-        q = [z for z in fine if z["seed"] == n]
-        finer_rows.append(
-            [
-                n,
-                numbers(sorted({z["station"] for z in q})),
-                q[0]["step"],
-                len(q),
-                sum(z["near_descent"] for z in q),
-                sum(z["new_start"] for z in q),
-                sum(z["added"] for z in q),
-                sum(z["alert"] for z in q),
-                next(z["accepted"] for z in b if z["seed"] == n),
-            ]
-        )
-    v["finer_table"] = table(
-        ["种子", "工位", "首次步", "补探", "受阻邻域", "有自由段", "入图", "告警", "合格件"],
-        finer_rows,
-    )
-    # Show the distinction between local rim distances and the joint score.
-    # Use the first retained point satisfying all three support counts in seed 11.
-    w = next(
-        z
-        for z in inmap
-        if z["seed"] == 11
-        and z["cell"] == 7
-        and z["after_kind"] == 8
-        and z["after_n"] >= 8
-        and min(z["after_support"]) >= 2
-    )
-    require(not w["after_accepted"] and w["after_loss"] >= 2.2 * w["after_n"], "joint loss example")
-    passed = next(
-        z
-        for z in c
-        if z["seed"] == w["seed"]
-        and z["cell"] == w["cell"]
-        and z["step"] > w["step"]
-        and z["after_kind"] == w["after_kind"]
-        and z["after_accepted"]
-    )
-    v["loss_example"] = (
-        f"种子 11 第 {w['step']} 步，三轴已有 {numbers(w['after_support'])} 点支持，"
-        f"轮廓残差第 85 百分位为 {w['after_q85']:.3f} mm。计入受力方向、自由空间与实料观测后，"
-        f"每点平均损失为 {w['after_loss'] / w['after_n']:.2f}，超过 2.2。"
-        f"到第 {passed['step']} 步积累 {passed['after_n']} 点，平均损失降至 "
-        f"{passed['after_loss'] / passed['after_n']:.2f}，才通过匹配。"
-    )
     example = example_seed(b)
     v["example"] = example
     sample = next(q for q in b if q["seed"] == example)
@@ -537,11 +484,11 @@ def make():
     )
     labels = {
         "rim": "孔缘支撑",
-        "plane": "板面实料",
+        "plane": "触板后未转 N3",
         "no_wall": "未建立孔缘支撑",
-        "obstructed_descent": "下降受阻",
+        "obstructed_descent": "受阻后未转 N3",
         "support_line": "线支撑",
-        "shallow": "浅入深度不足",
+        "shallow": "过浅后未转 N3",
     }
     types = Counter(z["type"] for z in c)
     v["probe_table"] = table(
@@ -562,9 +509,9 @@ def make():
         if z["added"]:
             tag = "通过全部检查并写入地图"
         elif z["alert"]:
-            tag = "撤回告警，放弃该段"
+            tag = "有告警，撤销该段"
         elif z["type"] != "rim":
-            tag = "其余平面、受阻、浅入不足、扫空或线支撑"
+            tag = "到界空读、扫空或线支撑"
         elif not (z["accepted"] and z["model"] == "point" and z["rank"] == 3):
             tag = "孔缘候选未通过估计器或秩检查"
         else:
@@ -753,6 +700,13 @@ def make():
     v["risk_note"] = (
         f"{sum(q['alert_count'] > 0 for q in b)} 板出现探测告警。闭合工位探测中共 {guard['alerts']} 次触发告警，其中写入地图 {guard['alerted_admissions']} 次。{unfinished} 次发起的操作缺少完整结果，不能以之前成功的探测替代。"
     )
+    for x in guard["interrupted_entries"]:
+        end = next(z for z in ep if z["seed"] == x["seed"])
+        if x["last_goal_change_rad"] < 1e-12:
+            v["risk_note"] += (
+                f"种子 {x['seed']} 第 {x['step']} 步在 {x['station']} 号工位认证时出现载荷突增。"
+                f"卸载首拍仍保持原目标，合力估计 {end['norm_N']:.3f} N，超出 2.6 N 限值。详见附报告第 10 页。"
+            )
     v["threshold_note"] = f"整板通过 {ok}/20。" + (
         "本次达到固定二十组至少十九组完成的要求。" if ok >= 19 else f"距离 19 板目标还差 {19 - ok} 板。"
     )
@@ -815,25 +769,53 @@ def make():
     films = load(DIR / "videos.json")["films"]
     require(len(films) == 5 and all(x["seed"] in sm["successful_seeds"] for x in films), "movie membership")
     locations = video_index(films)
-    by_step = {(r["seed"], r["step"]): r for r in locations}
-    long_fine = [q for q in fine if q["seed"] == films[-1]["seed"]]
-    v["locator"] = f"`results/videos/actions.csv` 列出五段视频的 {len(locations):,} 次操作。"
-    if long_fine and any(q["new_start"] for q in long_fine):
-        first_fine = long_fine[0]
-        good = next(q for q in long_fine if q["new_start"])
-        begin = by_step[first_fine["seed"], first_fine["step"]]
-        found = by_step[good["seed"], good["step"]]
+    examples = [r for r in locations if r["seed"] == 28 and r["step"] in (3, 103, 127, 138, 142)]
+    require(len(examples) == 5 and all(x["new_fit"] for x in examples), "matching examples")
+    require(
+        examples[1]["support"] == [3, 0]
+        and examples[-2]["support"] == [5, 9, 1]
+        and examples[-1]["support"] == [5, 9, 2],
+        "axis support example changed",
+    )
+    v["map_table"] = table(
+        ["步骤", "孔区", "叠合时码", "出分时码", "拟合分", "分配分", "匹配分", "各轴支持", "匹配"],
+        [
+            [
+                q["step"],
+                q["station"],
+                q["map_view_tc"],
+                q["score_tc"],
+                f"{q['fit_100']:.1f}",
+                f"{q['assignment_100']:.1f}",
+                f"{q['match_100']:.1f}",
+                " / ".join(map(str, q["support"])),
+                "通过" if q["gate_pass"] else "待补证",
+            ]
+            for q in examples
+        ],
+    )
+    checks = [m["map_checks"] for m in films]
+    v["map_audit"] = (
+        f"五段合计核对 {sum(m['checked_probe_rows'] for m in checks)} 次探测与 {sum(m['checked_trial_rows'] for m in checks)} 次试装。"
+        f"由所绘轮廓独立计算的残差 P85 与对应匹配记录相差均小于 0.000001 mm。"
+        f"坐标转至 1/16 像素网格后，距离变化最大 {max(m['max_subpixel_distance_change_px'] for m in checks):.3f} 像素。"
+        "这两项衡量绘图一致性。实际触点相对物理孔缘的误差见第 12 页。"
+    )
+    recovered = [r for r in locations if r["certified"] and r["mapped_tc"]]
+    v["locator"] = (
+        f"`results/videos/actions.csv` 列出五段录像的 {len(locations):,} 次操作，共有 {len(recovered)} 次贴板认证后取得新点。"
+    )
+    if recovered:
+        r = recovered[0]
         v["locator"] += (
-            f"种子 {first_fine['seed']} 第 {begin['chapter']} 章，{begin['start_tc'][:5]} 开始第 "
-            f"{first_fine['step']} 步补探，{found['start_tc'][:5]} 开始第 {good['step']} 步，"
-            f"后者在第 {good['station']} 格取得有效自由段。"
+            f"例如种子 {r['seed']} 第 {r['chapter']} 章第 {r['step']} 步，{r['entry_search_tc']} 开始认证，{r['n3_tc']} 转入 N3，{r['pivot_tc']} 开始偏转，{r['mapped_tc']} 入图。"
         )
 
     def clock(s):
         return f"{int(s) // 60:02d}:{int(s) % 60:02d}"
 
     v["films_table"] = table(
-        ["仿真时长排序", "种子", "原时长", "视频时长", "操作", "探测", "试装", "入图点"],
+        ["选片序号", "种子", "原时长", "视频时长", "操作", "探测", "试装", "入图点"],
         [
             [
                 label,
@@ -845,7 +827,7 @@ def make():
                 x["trials"],
                 x["retained"],
             ]
-            for label, x in zip(["最短", "约 25%", "约 50%", "约 75%", "最长"], films)
+            for label, x in enumerate(films, 1)
         ],
     )
     v["sample_film"] = films[2]["seed"]
@@ -877,12 +859,21 @@ def make():
         "三维单点误差与整件定位误差的定义不同。单点可能沿孔缘偏移，工位拟合还会汇合多个方向的支撑和自由段证据。"
     )
     v["closing_cost"] = (
-        f"每板仿真用时中位数为 {np.median(elapsed):.1f} min。"
-        f"{len(cov['boards'])} 板耗尽常规候选，实际追加 {cov['probes']} 次网格补探。"
+        f"通过的 {ok} 板仿真用时中位数为 {np.median(elapsed):.1f} min。"
+        + (
+            f"{len(cov['boards'])} 板耗尽常规候选，实际追加 {cov['probes']} 次网格补探。"
+            if cov["boards"]
+            else "本批没有启用细网格补探。"
+        )
     )
     v["closing_seat"] = (
         f"合计 {len(ent)} 次入口声明和 {tt['seating_passes']} 次落座信号，离线分别判出 {tt['false_entries']} 和 {tt['false_seats']} 次明显误报。整板仍须满足释放后保持和干涉判据。"
     )
+    from report.direction_results import enrich
+
+    directed = enrich(DIR, b, scans)
+    require(not set(v).intersection(directed), "duplicate result fields")
+    v.update(directed)
     return v
 
 

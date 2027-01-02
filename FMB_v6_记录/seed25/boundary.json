@@ -1,18 +1,18 @@
 {
   "controller": {
-    "ticks": 155008,
+    "ticks": 174132,
     "command_bytes": 64,
     "frame_bytes": 19280,
-    "commands_sha256": "200979dd60cd60ec51b1e8535cc5543bc104cb95de096a725e2499ad6a89558a",
-    "observations_sha256": "c0c4aa8ae0fe93227425dca169f41c4c90d3097eb193b7c61ed3c139ac3b37f9"
+    "commands_sha256": "d145cfb6cad47f263b922385ef8bdd159670c4f18a2e52e2db6363ce8239a2cf",
+    "observations_sha256": "6bfc0388ebbb2902779df4dec269f5d8fab0329d38faf64cf9c871662dd21769"
   },
   "unexpected_modules": [],
   "plant": {
-    "ticks": 155008,
+    "ticks": 174132,
     "command_bytes": 64,
     "frame_bytes": 19280,
-    "commands_sha256": "200979dd60cd60ec51b1e8535cc5543bc104cb95de096a725e2499ad6a89558a",
-    "observations_sha256": "c0c4aa8ae0fe93227425dca169f41c4c90d3097eb193b7c61ed3c139ac3b37f9"
+    "commands_sha256": "d145cfb6cad47f263b922385ef8bdd159670c4f18a2e52e2db6363ce8239a2cf",
+    "observations_sha256": "6bfc0388ebbb2902779df4dec269f5d8fab0329d38faf64cf9c871662dd21769"
   },
   "controller_files": {
     "assets/catalogue.npz": "assets/catalogue.npz",
@@ -31,8 +31,11 @@
     "blind/contact.py": "blind/contact.py",
     "blind/contact_mechanics_v6.py": "blind/contact_mechanics_v6.py",
     "blind/corridor.py": "blind/corridor.py",
+    "blind/directed.py": "blind/directed.py",
+    "blind/feature.py": "blind/feature.py",
     "blind/frontend.py": "blind/frontend.py",
     "blind/geometry.py": "blind/geometry.py",
+    "blind/heading.py": "blind/heading.py",
     "blind/kin.py": "blind/kin.py",
     "blind/lookahead.py": "blind/lookahead.py",
     "blind/manifold_v6.py": "blind/manifold_v6.py",

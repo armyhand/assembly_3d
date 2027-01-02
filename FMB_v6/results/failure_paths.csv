@@ -1,1 +1,2 @@
 ﻿seed,phase,motion,error,reasons,accepted,released,located,step,frame,stamp_s,last_est_N,last_fz_N,last_feedback_phase,last_source_phase,last_contacts,terminal_phases
+20,explore,UNLOAD,blind.motion.GuardStop: probe binding on vertical withdrawal,"[""blind.motion.GuardStop: probe binding on vertical withdrawal""]",3,3,3,104,130501,2610.022,2.610810140655822,2.559762121366647,UNLOAD,ENTRY_SEARCH,"[124,125,126]","{""N1"":54,""ENTRY_SEARCH"":45,""UNLOAD"":1}"

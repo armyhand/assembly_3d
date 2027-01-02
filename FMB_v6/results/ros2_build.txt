@@ -1,7 +1,7 @@
 Starting >>> fmb_blind_contact
-Finished <<< fmb_blind_contact [1.67s]
+Finished <<< fmb_blind_contact [0.17s]
 
-Summary: 1 package finished [1.98s]
+Summary: 1 package finished [0.28s]
 usage: contact replay [-h] [--method {whitened,original,gravity}]
                       [--defer-fit] [--raw64] [--verify-unload] --out OUT
                       run

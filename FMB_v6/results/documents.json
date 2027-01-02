@@ -1,9 +1,9 @@
 [
   {
     "file": "FMB_v6_完整控制策略报告.pdf",
-    "pages": 24,
-    "formulae": 112,
-    "smallest_body_pt": 10.39,
+    "pages": 31,
+    "formulae": 157,
+    "smallest_body_pt": 10.21,
     "min_gap_mm": 3.5,
     "layout_issues": []
   },
@@ -11,24 +11,24 @@
     "file": "FMB_v6_代码运行报告.pdf",
     "pages": 13,
     "formulae": 0,
-    "smallest_body_pt": 11.05,
-    "min_gap_mm": 3.6,
-    "layout_issues": []
-  },
-  {
-    "file": "FMB_v6_实验结果分析报告_种子10-29.pdf",
-    "pages": 23,
-    "formulae": 0,
-    "smallest_body_pt": 10.21,
+    "smallest_body_pt": 10.81,
     "min_gap_mm": 3.7,
     "layout_issues": []
   },
   {
+    "file": "FMB_v6_实验结果分析报告_种子10-29.pdf",
+    "pages": 30,
+    "formulae": 0,
+    "smallest_body_pt": 9.73,
+    "min_gap_mm": 3.5,
+    "layout_issues": []
+  },
+  {
     "file": "FMB_v6_未完成种子原因与改进方案.pdf",
-    "pages": 14,
-    "formulae": 3,
-    "smallest_body_pt": 10.63,
-    "min_gap_mm": 4,
+    "pages": 11,
+    "formulae": 0,
+    "smallest_body_pt": 10.69,
+    "min_gap_mm": 3.5,
     "layout_issues": []
   }
 ]

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="380" viewBox="0 0 1000 380" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<rect x="0" y="0" width="1000" height="380" fill="#f1f5f7" stroke="none" stroke-width="1"/>
+<rect x="18" y="30" width="188" height="82" fill="#fff" stroke="#b8cbd3" stroke-width="1.6"/>
+<text x="112.0" y="61" text-anchor="middle" font-weight="600" font-size="20" fill="#122f40">N1 前选方向</text>
+<text x="112.0" y="92" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">对尖、倾斜、预检</text>
+<rect x="270" y="30" width="170" height="82" fill="#fff" stroke="#b8cbd3" stroke-width="1.6"/>
+<text x="355.0" y="61" text-anchor="middle" font-weight="600" font-size="20" fill="#122f40">N1 下探</text>
+<text x="355.0" y="92" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">保持四拍</text>
+<rect x="565" y="30" width="178" height="82" fill="#d7efea" stroke="#006c68" stroke-width="1.6"/>
+<text x="654.0" y="61" text-anchor="middle" font-weight="600" font-size="20" fill="#006c68">N3 寻壁</text>
+<text x="654.0" y="92" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">定高、横向柔顺</text>
+<rect x="811" y="30" width="170" height="82" fill="#fff" stroke="#b8cbd3" stroke-width="1.6"/>
+<text x="896.0" y="61" text-anchor="middle" font-weight="600" font-size="20" fill="#122f40">N4 偏转</text>
+<text x="896.0" y="92" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">验证并估计</text>
+<path d="M 206.00,71.00 270.00,71.00 " fill="none" stroke="#006c68" stroke-width="2.4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 270.00,71.00 260.00,66.00 260.00,76.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 440.00,71.00 565.00,71.00 " fill="none" stroke="#006c68" stroke-width="2.4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 565.00,71.00 555.00,66.00 555.00,76.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 743.00,71.00 811.00,71.00 " fill="none" stroke="#006c68" stroke-width="2.4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 811.00,71.00 801.00,66.00 801.00,76.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="502" y="59" text-anchor="middle" font-weight="600" font-size="17" fill="#006c68">直接浅入</text>
+<rect x="245" y="191" width="432" height="82" fill="#d7efea" stroke="#006c68" stroke-width="1.6"/>
+<text x="461.0" y="222" text-anchor="middle" font-weight="600" font-size="20" fill="#006c68">独立浅入认证  ·  ENTRY_SEARCH</text>
+<text x="461.0" y="253" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">沿原方向贴板搜索，停稳后连续确认四拍</text>
+<path d="M 350.00,112.00 350.00,191.00 " fill="none" stroke="#006c68" stroke-width="2.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 350.00,191.00 355.00,181.00 345.00,181.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="334" y="158" text-anchor="end" font-weight="500" font-size="18" fill="#122f40">触板、受阻、过浅</text>
+<path d="M 645.00,191.00 645.00,112.00 " fill="none" stroke="#006c68" stroke-width="2.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 645.00,112.00 640.00,122.00 650.00,122.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="628" y="156" text-anchor="end" font-weight="600" font-size="18" fill="#006c68">认证通过</text>
+<rect x="773" y="191" width="208" height="82" fill="#fff" stroke="#b8cbd3" stroke-width="1.6"/>
+<text x="877.0" y="222" text-anchor="middle" font-weight="600" font-size="20" fill="#122f40">受控卸载</text>
+<text x="877.0" y="253" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">核对回弹与净空</text>
+<path d="M 677.00,232.00 773.00,232.00 " fill="none" stroke="#b45727" stroke-width="2.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 773.00,232.00 763.00,227.00 763.00,237.00 Z" fill="#b45727" stroke="#b45727" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="725" y="218" text-anchor="middle" font-weight="600" font-size="17" fill="#b45727">边界</text>
+<path d="M 897.00,112.00 897.00,191.00 " fill="none" stroke="#006c68" stroke-width="2.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 897.00,191.00 902.00,181.00 892.00,181.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 738.00,112.00 738.00,154.00 801.00,154.00 " fill="none" stroke="#b45727" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 801.00,154.00 801.00,191.00 " fill="none" stroke="#b45727" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 801.00,191.00 806.00,181.00 796.00,181.00 Z" fill="#b45727" stroke="#b45727" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="750" y="143" text-anchor="start" font-weight="600" font-size="16" fill="#b45727">空扫</text>
+<rect x="18" y="307" width="963" height="53" fill="#e0e9ed" stroke="none" stroke-width="1"/>
+<text x="37" y="340" text-anchor="start" font-weight="500" font-size="18" fill="#122f40">过载、滑移、净空不足或参考过期会中断探测。无法安全卸载时停止整板，不提交可疑支点。</text>
+</svg>

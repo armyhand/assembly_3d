@@ -1,1 +1,2 @@
 ﻿seed,step,station,tool,preceding,unload_ticks,checked_before_first_target,last_feedback_phase,source_phase,stamp_s,last_source_goal_index,sweep_xy,sweep_mm,previous_norm_N,penultimate_norm_N,norm_N,fz_N,prev_projection_N,projection_N,last_goal_xy_mm,last_goal_z_mm,prior_goal_xy_mm,prior_goal_z_mm
+20,104,6,trible,ENTRY_SEARCH,1,False,UNLOAD,ENTRY_SEARCH,2610.022,130500,"[-0.3826834323650897,0.9238795325112867]",0.6539739922051289,2.533351289953714,2.533351289953714,2.610810140655822,2.559762121366647,0.38469620524311043,0.49467976352144466,0.0,0.0,0.0,0.0

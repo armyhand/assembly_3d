@@ -117,7 +117,7 @@ class ReleaseWatch:
 
 class GuardedProber(integrated.CautiousProber):
     def _leave(self, pr):
-        if pr.sweep:
+        if pr.sweep or getattr(pr, "entry_trace", None):
             from profiles.compliant import leave
 
             return leave(self, pr)

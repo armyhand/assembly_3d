@@ -3,7 +3,7 @@
 FMB_small　·　种子 10–29 的闭环、重放与数据归档
 20 板 · 同一套冻结配置 ｜ {frames_short} · 双指观测帧 ｜ {wall_h} h · 首次启动至末次核验
 
-本批在 Isaac Sim 内取得 **20 板盲操作闭环记录**。每次控制结束后，在新场景原样重放指令，核对反馈，再由独立程序评分。保护停止也进入统计，原动作重放不增加任务样本数。五次分批启动覆盖同一份名单，各板独立运行。
+本批在 Isaac Sim 内取得 **20 板盲操作闭环记录**。每次控制结束后，在新场景原样重放指令，核对反馈，再由独立程序评分。保护停止也进入统计，原动作重放不增加任务样本数。整份名单交给一次批处理，各板分别建场。
 
 ![控制闭环与事后核对](figures/boundary.svg)
 
@@ -31,20 +31,20 @@ FMB_small　·　种子 10–29 的闭环、重放与数据归档
 
 ### 如何理解启动日志
 
-本批显式隐藏 CUDA 设备，关闭 GPU 动力学和视口更新。Kit 仍会尝试初始化图形和 CUDA 插件。{log_note} 执行是否完整取决于物理时钟推进、记录闭合和三方测量一致性。日志保留了原始告警和返回值。
+本批显式隐藏 CUDA 设备，关闭 GPU 动力学和视口更新。Kit 仍会尝试初始化图形和 CUDA 插件。{log_note} 这些消息保存在日志。任务完整性取决于物理时钟推进、记录闭合和三方测量一致性。各阶段另记进程返回值。
 
 出处　`results/environment.json`、`sim/start.py`、`sim/scene.py`、`sim/plant.py`、`configs/resin.json` 与各板 `setup.json`。全部时间使用 UTC，仿真时刻用 s 标注。
 
 <!-- PAGE -->
 <!-- 调度与复现 / compact -->
-## 冻结名单后按可用内存分批启动
+## 冻结名单后由同一批处理依次调度
 导读　本批于 {start_utc} 启动。每个种子只分配一次，闭环、物理重放、评分与归档依次执行。不同种子可同时运行，启动先后不影响计分权重。
 
 {batches}
 
 ### 实际命令与参数
 
-以下给出首批调用。其余四批沿用同一工作目录、解释器、环境变量、并发数和记录根目录，依次替换 `--select` 参数。五条完整命令均在 `results/environment.json` 中。
+本批最多并行处理 {workers} 板。每条工作线程依次启动一板的四个阶段子进程，完成读档检查后再接手队列下一板。下列命令与 `results/environment.json` 中的调用对应。
 
 ```bash
 export PATH="$HOME/anaconda3/envs/env_isaaclab_2/bin:$PATH"
@@ -54,8 +54,8 @@ export NUMEXPR_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 export PYTHONDONTWRITEBYTECODE=1 CUDA_VISIBLE_DEVICES=''
 unset PYTHONPATH
 D='../FMB_v6_记录'
-python -u -m tools.v6_batch --root "$D" --workers 4 \
-  --select 11 24 18 22
+python -u -m tools.v6_batch --root "$D" --workers {workers} \
+  --select {selection}
 ```
 
 ### 冻结范围
@@ -66,7 +66,7 @@ python -u -m tools.v6_batch --root "$D" --workers 4 \
 {protocol}
 ```
 
-复现闭环时应指定新的空目录。只复核已有成绩可直接使用第 11 页的读取命令。核心物理、控制与评分文件受冻结约束。离线汇总、ROS 读取器、视频和文稿另由交付清单登记。
+以上路径按工程相对位置展示。复现闭环须将 D 指向新的空目录。只复核已有成绩可直接使用第 11 页的读取命令。核心物理、控制与评分文件受冻结约束。离线汇总、ROS 读取器、视频和文稿另由交付清单登记。
 
 出处　`tools/v6_batch.py`、`tools/v6_run.py`、`tools/guarded_run.py`、`results/protocol.json`。每板的分阶段日志保留当时的绝对路径与时间戳。
 
@@ -139,6 +139,8 @@ python -u -m tools.v6_batch --root "$D" --workers 4 \
 
 {schedule_note}
 
+{delays}
+
 出处　`results/stages.csv` 的 UTC 起止和 `storage.json` 的 `checked_utc`。核验完成时间为 {end_utc}。
 
 <!-- PAGE -->
@@ -172,7 +174,7 @@ python -u -m tools.v6_batch --root "$D" --workers 4 \
 ### 复算输入及核对顺序
 
 1. 节点读取原始标记位移、关节角、指间开度、时间、工具编号与控制阶段。由测得的夹爪姿态、标记和已知扫掠方向核查撤离，不使用关节目标代替实测运动。每次抓持单独去皮和估计重力基准。
-2. 从 N2 提取定高，从 N4 重建孔缘点。只有卸载通过才提交候选。先生成整份结果，之后另一个脚本再读取控制器原候选，按同一事件号和物料核对。
+2. 由 N2 恢复板高，按最后连续的 N1、可选贴板段、N3 及 N4 重建孔缘点。只有卸载通过才提交候选。先生成整份结果，之后另一个脚本再读取控制器原候选，按同一事件号和物料核对。
 3. 对比口径为估计器候选。地图还有距离去重和工位范围检查，最终写图数可能更少。相同代码路径的一致性不代表触点的物理准确度，后者见独立分析。
 
 ```bash
@@ -186,7 +188,7 @@ python -m tools.v6_estimates "$D/seed13" "$OUT/points.json" \
 
 ### 软件层检查
 
-18 项软件检查通过，覆盖隔离、仲裁、提前释放、几何包络、局部重建、夹爪几何、标记分区、换件、支点跳变、多轴件余量、圆轴提前停扫、反向受载、撤离以及网格耗尽后的细分与恢复。真实传感器和柜端安全链不在验证范围内。实物接口每次新抓持都需要复核板高，运动端仍负责退让指令与安全停止。
+{tests} 项软件检查通过。覆盖隔离、仲裁、定向排序、固定区、半周转腕、导纳限幅、板面与孔壁区分、预期触壁行程、测高点扩展和预载骤降等。真实传感器和柜端安全链不在验证范围内。实物接口每次新抓持都需要复核板高，运动端仍负责退让指令与安全停止。
 
 出处　`results/software_checks.txt`、`results/ros2_build.txt`、`results/reader*.json`。构建步骤、单位与握手协议见 `docs/接触点估计与ROS2.md`。
 
@@ -197,7 +199,7 @@ python -m tools.v6_estimates "$D/seed13" "$OUT/points.json" \
 
 {storage_table}
 
-原有两份测量容器均已压缩。本次进一步把二者合并到可逆数字档。按文件字节计算，测量数据净减 **{saved_gib} GiB**，减少 {saving_pct}。上述数值不含运行日志、遥测、源码、文稿和历史成果，也不等同于系统磁盘空闲量变动。
+两份临时测量容器均已压缩，核对后合并为可逆数字档。按文件字节计算，测量数据净减 **{saved_gib} GiB**，减少 {saving_pct}。上述数值不含运行日志、遥测、源码、文稿和历史成果，也不等同于系统磁盘空闲量变动。
 
 ### 删除条件和恢复记录
 
@@ -231,20 +233,21 @@ D='../FMB_v6_记录'
 OUT=$(mktemp -d)
 python -m tools.v6_results "$D" --out "$OUT"
 python -m tools.v6_evidence "$D" --out "$OUT"
-python -m tools.v6_recovery "$D" --out "$OUT"
 python -m tools.v6_failure_trace "$D" --out "$OUT"
+python -m tools.v6_recovery "$D" --out "$OUT"
 ```
 
 |要核对的事实|最短路径|
 |---|---|
 |整板是否通过|`boards.csv` → 该板 `score.json` 的 `complete`、`parts`、`trials` 和 `interferences`。|
 |动作如何选择|`decisions.csv` 按 `seed,step` 查效用和在手物料，`actions.csv` 查完整事件。无事件编号的最后决策见 `status.json`。|
+|是否在 N1 触板后继续|`directed.csv` 查初判、认证、主轴与侧向行程、N3 定高和非探测区净空。|
 |点是否真实入图|`contacts.csv` 看 `accepted,added,compact`，回到 `probe` 的支撑窗口和撤回记录。|
 |何时装入或停下|`attempts.csv`、`progress.csv`、`endpoints.csv`，再查同板 `status.json` 及 `telemetry.npz`。|
 |如何判断已分离|`probe_guards.csv` 查支撑时限、反向反力和低载拍，`unload_examples.csv` 查示例时序。停机末段见 `failure_trace.csv`。|
 |释放后是否保持|`parts.csv` 看首尾投影、全过程深度和漂移。核实 `replay.json` 的刚体接触对、`audit.npz` 的物理位姿。|
 
-### 复现的适用范围
+### 复算范围
 
 现有重放说明同一机器、版本和原始指令下能复现测量。更换软件栈、CPU、积分、调度、CAD 分片或设置均可能改变轨迹。重跑结果应单独留存，不能覆盖本批原始记录。没有新增对照组或消融实验。
 
@@ -261,7 +264,7 @@ python -m tools.v6_failure_trace "$D" --out "$OUT"
 
 ### 同号记录的用途
 
-上一版的九个保护停止用于定位问题。{age_note} 先前的记录和相关源码差异以压缩形式保存在 `lineage.zip` 中。历史诊断和本批的同号结果分开列在原停机分析附报告内。
+{age_note} 上一版已发布的逐板和分件计数仅保留必要的汇总与文件摘要，用来说明探测次数变化。原始视频、历史工程、未完成开发运行和重复测量副本不随本版保留。
 
 由于策略开发已经接触过这些种子，这二十板不构成独立的未知场景测试集。对同号回合的分析限于任务是否完成、保护是否遵守及失败现象是否仍可观测。
 
@@ -269,24 +272,26 @@ python -m tools.v6_failure_trace "$D" --out "$OUT"
 
 1. `tools.v6_results` 逐板检查协议和闭环证据，汇总主判据和加严判据。
 2. `tools.v6_evidence` 重算阶段时间、终止状态和逐工位证据。`tools.v6_failure_trace` 对照每个工位探测的原始测量、告警和入图资格。
-3. `tools.v6_recovery` 读取历史压缩档，核对版本变化、参考过期、偏转前轴向余量及停机次序。对曾用尽候选的回合，逐行比对正式记录中首次补探前的事件。它不改写主结果表。
+3. `tools.v6_recovery` 核对上一版统计的配置及程序摘要，按种子和工具计算探测次数与每点成本变化。它不改写主结果表。
 
-出处　`results/recovery.json`、`results/historical_stops.csv`、`results/recovery.csv` 和 `results/pivot_stops.csv`。上次正式交付的原始记录另存于历史压缩包。
+出处　`results/recovery.json`、`results/previous_summary.json`、`results/recovery.csv`、`results/development_stop.json` 与 `results/development_guards.json`。
 
 <!-- PAGE -->
 <!-- 录像与复核 / compact -->
 ## 从既有记录生成五段全过程视频
-导读　正式评分完成后，从通过板中按仿真用时的最短、四分位、中位、四分之三和最长位置各取一板。每段从起始反馈到末次静置，包含取件、探测、试装和换件。
+导读　正式评分完成后，优先更新原五个种子。若有未通过的板，由其余成功板中用时最长者递补。每段从起始反馈到末次静置，包含取件、探测、试装和换件。
 
 {movie_table}
 
-¹ 这里的关键帧数指入孔确认、肩面检查、验证卸载、复座、放松和开爪六类阶段保留的原始采样数。另保留每段边界及重要事件。编码器的视频压缩帧类型不参与这项统计。
+¹ 这里的关键帧数指入孔确认、肩面检查、验证卸载、复座、放松和开爪六类阶段保留的原始采样数。另保留阶段边界、认证末四拍、触壁持位、骤降历史及关键事件。编码器的视频压缩帧类型不参与这项统计。
 
 ### 离线绘制和编码
 
 从 `audit.npz` 读取七轴、双指和九件刚体状态，用 CAD 重绘场景。标记图、动作和地图依据同一时刻的测量与日志更新。渲染使用 EGL、ModernGL 5.13.0、glcontext 3.3.0、OpenCV 4.11.0、Pillow 11.3.0 与 FFmpeg 7.0.2，输出无声 H.264，1920 × 1080，30 fps。
 
-本次按 `--select` 并发编码，每段 8 线程。首次编码任务中断后，保留已完成的文件，用同一批封存记录重新生成未完成的影片。没有重跑闭环或改动计分。下列命令在空目录中依次生成五段和帧索引。
+触觉地图独立读取 `events.jsonl`，逐次恢复九格分配，并与每次记录的候选及试装位姿核对。触点和轮廓按同一比例绘制。新结果先叠合，9 帧后出分。再解码检查首个匹配与每次试装的局部图和九格表。
+
+本次按 `--select` 并发编码，每段 6 个编码线程。下列命令在空目录中依次生成五段和帧索引。
 
 ```bash
 unset CUDA_VISIBLE_DEVICES
@@ -294,9 +299,9 @@ export GL_PLATFORM=egl
 OUT=$(mktemp -d)
 cp results/boards.csv "$OUT/"
 python -m tools.assembly_movie --records ../FMB_v6_记录 \
-  --results "$OUT" --output "$OUT" --threads 8
+  --results "$OUT" --output "$OUT" --threads 6
 ```
 
 {video_note} 五段合计 {video_size} GiB，保存在报告同一目录。索引中的 `first` 与 `after` 定义每一显示帧覆盖的源半开区间。最后一个区间包含控制器未收到的最终物理采样。文件不重复装入源码压缩包。
 
-出处　`results/videos.json`、`results/videos/seed*.npz`、`tools/assembly_movie.py`。时码和画面示例见《实验结果分析报告》第 20–21 页。
+出处　`results/videos.json`、`results/videos/seed*_map.csv`、`tools/movie_map.py`、`tools/assembly_movie.py`。时码和读分实例见结果报告第 20、21、29 页。

@@ -1,0 +1,121 @@
+{
+  "frozen_utc": "2027-01-02T05:29:47+00:00",
+  "protocol_sha256": "dd1cb7d71ddd98cd70686d64dcc7f6f0a159ad9d684fc25868b487b057ecd08c",
+  "entered": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28,
+    29
+  ],
+  "interrupted": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    20,
+    21,
+    22,
+    23,
+    24,
+    25,
+    26,
+    27,
+    28
+  ],
+  "counted": false,
+  "controller_halts": [
+    {
+      "seed": 19,
+      "released": 3,
+      "last_pickup": 8,
+      "last_pickup_s": 2119.502,
+      "steps": 97,
+      "time_s": 2289.902,
+      "motion": "UNLOAD",
+      "phase": "explore",
+      "last_observed": "N3",
+      "stop": "blind.motion.GuardStop: probe binding on vertical withdrawal",
+      "sha256": {
+        "status.json": "58f1a8aac3f4af3514a86f0a14869212441558de445dd58bfc64f03456c3620f",
+        "telemetry.npz": "75d8bd2acd1c3df5304e0a7cb1a83bda260df0351753e593d0174ebcdab50ec0",
+        "events.jsonl": "887f3e0b77090161e307d720c1476b5ee85e6b3a85e0cceae62fef5e0f7bcf4a"
+      },
+      "replay_verified_frames": 114496,
+      "audit_sha256": "ec0abf2245435877b83828fcda2ab279ff38c528b228fa5b4bc39d0aaabdcf85",
+      "n3_last_s": 2289.902,
+      "last_F": [
+        -0.0037507449035619187,
+        -0.5659259269237094,
+        3.3912990632924767
+      ],
+      "last_est_N": 3.4381965562690304,
+      "preceding_F": [
+        0.07973323569436568,
+        -0.036364488128329625,
+        -0.027812894982917502
+      ],
+      "prior_three_plus_current_bending": [
+        2.39172772415995,
+        2.3190461631246744,
+        1.9979006455181973,
+        0.904871111856694
+      ],
+      "first_preload_collapse_ms": -580,
+      "post_change_check": "Detection on existing measurements only, no trajectory presumed after the new stop."
+    },
+    {
+      "seed": 29,
+      "released": 8,
+      "last_pickup": 4,
+      "last_pickup_s": 4393.402,
+      "steps": 167,
+      "time_s": 4393.402,
+      "motion": "CLEARANCE",
+      "phase": "height_check",
+      "last_observed": "CLEARANCE",
+      "stop": "blind.motion.GuardStop: no clear consistent same-grasp height reference",
+      "sha256": {
+        "status.json": "b441e165eb7f3f6692e2fe9e81b0e0f7672afc3dac47d21e482cca02ab0b0832",
+        "telemetry.npz": "8c2da1210c2ba53d7f3cb3e0bf709506aa14fe0f7851563605b03c28d0d7f0fa",
+        "events.jsonl": "9df57ec10b77975ad2133af0e3d39881d1f859a972d6d11ba8673d294609953b"
+      },
+      "replay_verified_frames": 219671,
+      "audit_sha256": "8ae74cb78271d803a7ae0cb9beada806a60fc8fd06d5fe6667a84309708191cb",
+      "initial_candidates": 16,
+      "admissible": 0,
+      "retained_obstacles": 8,
+      "extended_corner_mm": [
+        158.0,
+        6.0
+      ],
+      "extended_direction": [
+        0.38268343236508984,
+        0.9238795325112867
+      ],
+      "extended_margin_mm": 2.513917890017978,
+      "post_change_check": "Geometric prediction on the registered obstacles only. Physical height touch still obligatory."
+    }
+  ],
+  "reason": "Two controller stops. Further actions cannot meet the required 19/20. No event included in current results."
+}

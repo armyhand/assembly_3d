@@ -1,15 +1,15 @@
 <!-- 结果卷 · v6 -->
 # 机械臂触觉盲装配实验结果分析
-水平 FMB_small　·　种子 10–29　·　单一交替探索与装配方案
+水平 FMB_small　·　种子 10–29　·　固定区域与定向认证
 {ok} / 20 · 整板通过 ｜ {strict} / 20 · 加严口径通过 ｜ {pieces} / 180 · 通过物理验收的插销
 
-**{headline}** {finding}
+**{headline}** {saving_head}
 
 ![各板与各件的实际验收状态](figures/completion.svg)
 
 每列对应一块板，每行对应一种插销。绿色格内的数字表示用该插销探测工位的次数。数字 0 表示直接利用先前积累的地图完成试装，仍须检查抓持、入孔和落座。
 
-<div class="overview"><a href="#p03"><b>03</b>逐板成绩与停止位置</a><a href="#p06"><b>06</b>星形件何时首次装入</a><a href="#p10"><b>10</b>各件如何沿用此前触点</a><a href="#p12"><b>12</b>孔缘误差与三维支点误差</a><a href="#p14"><b>14</b>入孔、复座与留置</a><a href="#p17"><b>17</b>终态与保护核查</a></div>
+<div class="overview"><a href="#p03"><b>03</b>逐板验收与工作量</a><a href="#p06"><b>06</b>首次装配、换件与地图继承</a><a href="#p12"><b>12</b>孔缘误差及装配精度</a><a href="#p20"><b>20</b>全过程录像与时码</a><a href="#p22"><b>22</b>同号探测降幅与每点成本</a><a href="#p24"><b>24</b>浅入认证、定高和实际净空</a></div>
 
 <!-- PAGE -->
 <!-- 实验问题 -->
@@ -43,14 +43,14 @@
 
 定位仅计试装前提交且离线合格的匹配。释放后未通过验收的件不计入合格数。{table_note}
 
-出处　`results/boards.csv`、`results/parts.csv`、`results/failures.csv`。失败表只列本次未通过的种子，全部通过时仅含表头。上次停机记录另见《未完成种子原因与改进方案》。
+出处　`results/boards.csv`、`results/parts.csv`、`results/failures.csv`。失败表只列本次未通过的种子，全部通过时仅含表头。开发阶段停机记录另见《未完成种子原因与改进方案》。
 
 <!-- PAGE -->
 <!-- 动作轨迹 -->
 ## 当前手持件承担了哪些操作
 导读　每一段颜色对应拿着这件插销时发起的工位探测和试装。短竖线标出登记释放的位置，横轴使用高层操作次数，抓取、标定和静置不单独占一格。
 
-![图 1　每段长度表示该次握持的操作量。种子 11 最长的一段由三圆件完成，见第 21 页视频第 4 章和第 22 页匹配记录。](figures/action_path.svg)
+![图 1　每段长度表示该次握持的操作量。持件的颜色按上方标注，释放后切换到下一件。](figures/action_path.svg)
 
 {path_note}
 
@@ -113,7 +113,7 @@
 
 > 可以核实当前件、顺序、候选效用及最终动作之间的关系。由于探测要靠实际触碰形成证据，不能据此宣称物理动作序列与原数值程序逐步相同。
 
-出处　`results/decisions.csv`、`results/actions.csv`、`status.last_decision`，对应 `blind/policy.py` 的 `arbitration` 和 `next`。公式与候选筛选顺序见控制策略报告第 15–19 页。
+出处　`results/decisions.csv`、`results/actions.csv`、`status.last_decision`，对应 `blind/policy.py` 的 `arbitration` 和 `next`。公式与候选筛选顺序见控制策略报告第 21–25 页。
 
 <!-- PAGE -->
 <!-- 局部地图实例 -->
@@ -173,7 +173,7 @@
 
 {probe_table}
 
-一次探测可能只给出实料上表面、下降受阻或孔内自由段。它们能约束下一次探测，即使不能生成三维支点。下表从工位探测总数通过互斥分组追到最终写图数。
+按最终阶段统计，已认证并进入 N3 的动作归在孔缘或未建立支撑中。初判和认证去向另见第 24 页。下表从工位探测总数通过互斥分组追到最终写图数。
 
 {gates_table}
 
@@ -314,7 +314,7 @@
 
 {proof_note} 低载拍数按最后一次通过检查的连续区间统计。相对运动用估计的插销材料点计算，不能只用关节目标的位移。
 
-出处　`results/guards.json`、`results/probe_guards.csv`、`tools/v6_failure_trace.py`。分布按完成横扫的探测汇总，每段只计一次。
+出处　`results/guards.json`、`results/probe_guards.csv`、`tools/v6_failure_trace.py`。横扫与卸载分别按参与该阶段的动作统计。
 
 <!-- PAGE -->
 <!-- 减载实例 -->
@@ -327,12 +327,12 @@
 
 {guard_note}
 
-出处　`results/unload_examples.csv` 记录逐拍信号，`results/probe_guards.csv` 记录整段检查结果。优先展示按种子和事件排序的第一段退路跟随停滞预警。
+出处　`results/unload_examples.csv` 记录逐拍信号，`results/probe_guards.csv` 记录整段检查结果。优先展示首次退路跟随停滞预警，若没有则展示首个入图点。
 
 <!-- PAGE -->
 <!-- 视频索引 / compact -->
 ## 五段录像如何选取
-导读　先对全部二十板独立验收，再把通过的板按仿真用时从短到长排序。取首尾和三个四分位位置，时长相同时按种子号排序。选择只影响展示。
+导读　先对全部二十板独立验收，再把通过的板按仿真用时从短到长排序。优先更新原有 11、13、14、20、28 号视频。未通过的板才用其他成功板中耗时最长者递补。选择只影响展示。
 
 {films_table}
 
@@ -340,7 +340,7 @@
 
 {coverage}
 
-出处　`results/videos.json`、`results/videos/` 以及同目录下的五个 MP4 文件。时长以分和秒表示，表中整数秒向下取整。
+出处　`results/videos.json`、`results/videos/` 及与本报告放在一起的五个 MP4 文件。时长以分和秒表示，表中整数秒向下取整。
 
 <!-- PAGE -->
 <!-- 章节与帧覆盖 / compact -->
@@ -353,7 +353,7 @@
 
 ### 变速如何处理短动作
 
-从第一条反馈到末次静置的最后时刻，按阶段和物料分段。每段保留首尾，额外保留偏转转折、制动、参考重采和分离等关键时刻。入孔确认、肩面检查、卸载复座、放松与释放阶段保留各拍。长距离移动和标定加速播放。
+从第一条反馈到末次静置的最后时刻，按阶段和物料分段。每段保留首尾，额外保留贴板认证末四拍、触壁持位、预载骤降的四拍历史、偏转转折、制动、参考重采及分离时刻。入孔确认、肩面检查、卸载复座、放松与释放阶段保留各拍。长距离移动和标定加速播放。
 
 压缩区间用其首个采样的画面代表。相邻区间首尾相接，所有源采样都有归属。并非每个 1 ms 物理步都各自显示一帧。每段视频按 30 帧每秒编码，可在播放器中逐帧查看。
 
@@ -361,37 +361,168 @@
 
 触觉曲线、标记图和已接纳的孔缘点来自记录。当本次探测已有本地空载参考时，两指各显示 20 × 20 个标记相对参考的三维位移模。色阶在 0.12 mm 饱和，灰格表示缺失。多轴件在预载结束后显示三拍最小轴端余量，橙色表示取消偏转。全景、特写和物理姿态只供观看及事后审核。
 
-右上角的本拍最浅深度以统一板高为参考。确认入孔后另显示当时连续四拍按保守参考高度计算的最小深度。该数值在低速插入中保持不变，便于核对入孔判据。
+探测画面标出预选区域、方向、预倾角和尖端深度。贴板进度条表示沿主轴的已指令行程与上限。本拍最浅深度以统一板高为参考。确认入孔后另显示当时连续四拍按保守参考高度计算的最小深度。该数值在低速插入中保持不变，便于核对入孔判据。
 
-出处　`tools/movie_timeline.py`、`tools/movie_graphics.py`、`tools/assembly_movie.py`。时间映射保存在每板同名索引中，可核对源区间、阶段边界及关键采样。
+出处　`tools/movie_timeline.py`、`tools/movie_graphics.py`、`tools/assembly_movie.py`。第 29 页列出从轮廓叠合到匹配打分的画面与时码。
 
 <!-- PAGE -->
-<!-- 探测恢复 / compact -->
-## 从粗网格耗尽到三根轴都有证据
-导读　{finer_intro}
+<!-- 探测效率 / compact -->
+## 逐板比较探测次数和每个入图点的成本
+导读　{comparison_lead}
 
-![图 7　种子 {finer_example} 的第 {finer_station} 格。方块和橙点为探测起始位置，空心圈标出首个有效起点。右图仅画通过检查并写入地图的孔缘点。孔轮廓由事后重放提供。](figures/finer_sites.svg)
+{paired_table}
 
-{finer_result}每次补探后恢复 8 mm 网格，重新比较探索和装配效用。
+{comparison_scope}
 
-### 哪些回合实际用到了补探
+{success_change}第 20 号板提前停止，该板的探测降幅不代表完成全板所需的成本降幅。历史数取自上一版发布时的统计摘要，本轮未另行运行对照组。
 
-{finer_table}
+出处　`results/previous_summary.json`、`results/recovery.csv`、`results/boards.csv`。表中百分比按每板各自的原探测数计算。时间使用模拟时钟。
 
-受阻邻域只影响采样顺序。自由段至少含四个自由样本。入图还需通过支点、几何和撤离检查。
+<!-- PAGE -->
+<!-- 成本分解 -->
+## 减少的探测发生在哪些插销上
+导读　{tool_lead}
 
-{loss_example}
+![图 7　分件对照。两端数量来自同一组种子在两次发布中的总计，按取料顺序列出。](figures/cost_by_tool.svg)
 
-出处　`results/coverage.csv`、`actions.csv`、`contacts.csv`、`parts.csv` 和种子 {finer_example} 的 `audit.npz`。
+{trible_result}
+
+### 计数与运动时间同时看
+
+{n1_saving}
+
+{paired_time}
+
+> 换件时机和候选位置也会随先前测量而变化。这些差值描述整个方案的变化，无法分离某一刚度、角度或认证动作的独立贡献。
+
+出处　`results/recovery_tools.csv` 按当时手持件计数，目标工位可能对应其他件。`results/phase_budget.csv` 按仿真时钟分摊时间。
+
+<!-- PAGE -->
+<!-- 首次下降与继续搜索 -->
+## N1 触板后继续搜索，实际多取得了哪些点
+导读　{entry_lead}
+
+{n1_routes}
+
+`直接` 只含首次 N1 无触停且深度合格的动作。其余三种初判都转入认证。本轮没有出现单纯过浅的完整动作。N4 数含中断的偏转，入图已剔除失稳和重复点。外缘定高与试装触高另计。
+
+### 认证段的退出原因
+
+{certification_table}
+
+{entry_body}
+
+### 方向选择
+
+{direction_body}
+
+> {entry_limit}
+
+出处　`results/directed.csv` 的 `initial`、`entry_reason`、`scan`、`pivot`、`added` 和 `slide_rank`。保留实际触发的保护出口，零次出口见控制报告。
+
+<!-- PAGE -->
+<!-- 贴板认证实测轨迹 -->
+## 触板、进入开口、定高寻壁是三个时刻
+导读　{example_lead}
+
+![图 8　上图为向下为正的尖端深度，下图为从标记估算的轴向反力和水平反力。虚线为重放核对量或阈值。](figures/entry_episode.svg)
+
+{example_trace}
+
+{example_post}
+
+出处　{example_source}。下探与寻壁共用一个动作号，实测轨迹取自控制器，物理轨迹仅供事后对齐。
+
+<!-- PAGE -->
+<!-- 方向导纳与孔壁支持 -->
+## 定高指令能否形成稳定孔壁接触
+导读　{scan_lead}
+
+{scan_table}
+
+### 预载能否稳定保持
+
+{preload_table}
+
+{preload_note}
+
+### 该如何理解被剔除的触碰
+
+{preload_veto}
+
+出处　`results/directed.json`、`results/directed.csv` 和 `results/probe_guards.csv`。前四项按一次有 N3 的动作统计。预载按入图窗口末三拍统计。力的单位为 N。
+
+<!-- PAGE -->
+<!-- 固定区与多轴余量 / compact -->
+## 预选接触区之外的材料有没有碰板
+导读　{cap_lead}
+
+{cap_table}
+
+表内长度均为 mm。下界由静态 CAD 和误差预算计算。重放列按 N1、认证、N3 与 N4 中每个采样的插销姿态和实际板高计算。未被用于工位探索的插销仍列出设计值，实测栏记作横线。其余轴单独计，覆盖完整端面。
+
+### 用接触位置复核
+
+{physical_contacts}
+
+### 两种余量分开判断
+
+{flank_effect}
+
+{cap_limit}
+
+出处　`tools/directed_audit.py`、`results/directed.csv`、`results/guards.json`。肩部与手柄使用各自公开包络，夹爪以实测关节正解及闭爪包络计算。
+
+<!-- PAGE -->
+<!-- 候选与实测 / compact -->
+## 截面预测与触觉观测有多大差别
+导读　下表仅拆分本轮实际执行的探测。按产生动作的路径互斥归类，既不重算备选动作的结局，也不把落选的候选计作一次探测。表中“经认证”是转入贴板认证的次数，含未通过的动作。
+
+{forecast_table}
+
+{forecast_note}
+
+### 从预计出界位置到实际触发
+
+{forecast_accuracy}
+
+{forecast_compare}
+
+预计出界是探测截面的极值点第一次越过拟合孔缘。触发则由指垫运动反演出的水平反力或合力达到阈值决定。若偏转前不能维持预载、支点过于靠近轴端或出现滑移，仍要放弃该点。
+
+### 需要实际动作才能确认的两项保护
+
+{collapse_summary} {height_summary} 每次复核都要在抓持当前件的条件下实触并撤回。外缘测高未计入工位探测数。
+
+出处　`results/directed.csv`、`results/directed.json`、`results/height_checks.csv` 及 `results/guards.json`。截面筛选方法与实例见控制策略报告第 31 页。
+
+<!-- PAGE -->
+<!-- 触觉地图与匹配分 / compact -->
+## 同样是 100 分，为什么还要再探一次
+导读　种子 28 的第 138 步和第 142 步都把 8 号区判为三圆轴候选。先看绿色触点覆盖了哪些孔缘，再看各轴支持数和匹配分。
+
+![图 9　从视频直接裁取的局部图，从左到右为第 103、138、142 步。浅色是插销截面，蓝线为拟合孔缘。各轴使用同一个平面位姿，未移动触点来消除残差。](figures/match_examples.png)
+
+{map_table}
+
+### 读分和决策
+
+拟合分来自格内候选的相对损失。分配分反映整板一一分配对这个候选的支持。匹配分取拟合分与 0.98 倍分配分中较高者，保留一位小数。新配准先显示轮廓，9 个播放帧后再出分。表内时码均为分、秒和毫秒。
+
+第 103 步方圆双轴已有 4 点，只有 3 点距拟合边缘小于 0.46 mm，均在同一轴上。第 127 步总数达到 8 点且两轴都有支持。第 138 步三圆轴虽显示满分，第三轴只有 1 个支持点。第 142 步才达到每轴至少 2 点，且其余门槛均通过。匹配分不能解释成装配成功率。
+
+{map_audit}
+
+出处　`results/videos/matches.csv` 保留每次变化的板面坐标、位姿、支持数和未舍入分值。`tools/movie_map.py` 只从已发生的触觉与动作日志恢复地图。
 
 <!-- PAGE -->
 <!-- 结论与适用范围 -->
 ## 固定二十板的结果支持哪些判断
 导读　{closing}
 
-### 星形件不需要完成全部探索
+### 探测成本和换件时机
 
-{closing_map}高层根据有效地图和候选效用交替选择探测与装配。{closing_cost}
+{success_change}{saving_head} {closing_map}{closing_cost}
 
 ### 孔缘位置和三维支撑分别核查
 

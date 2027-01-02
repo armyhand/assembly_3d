@@ -16,7 +16,9 @@ from pathlib import Path
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from blind.geometry import catalogue
+from blind.feature import feature
+from blind.geometry import catalogue, rz
+from blind.heading import DIRECTIONS, HEADINGS
 from blind.kin import fk
 from blind.packet import POINTS, SIGN
 from blind.tactile import REGIONS, marker_fit, marker_quality
@@ -140,8 +142,8 @@ def marker_evidence(d, seed, info):
 def withdrawal_evidence(d, seed, info):
     """Use the last sweep command and the actual one-packet lag to describe a stop.
 
-    A terminal probe has no closed event. For this straight, fixed-orientation
-    N3 segment the commanded XY excursion recovers the original unit ray.
+    A terminal probe has no closed event. Reconstruct the intended ray from
+    the fixed wrist target. Lateral compliance changes the XY excursion.
     The final received measurement precedes the last target's physical effect.
     """
     if info["motion"] != "UNLOAD" or info["phase"] != "explore":
@@ -156,16 +158,18 @@ def withdrawal_evidence(d, seed, info):
     # or an interrupted resurvey must not inherit an older probe heading.
     heading = None
     length = None
-    if phase[pre] in ("N3", "N4"):
-        indices = np.flatnonzero(phase[: pre + 1] == "N3")
-        if len(indices):
-            ray_end = int(indices[-1])
-            previous = np.flatnonzero(phase[:ray_end] != "N3")
-            start = int(previous[-1]) + 1 if len(previous) else 0
-            delta = fk(goal[ray_end])[0][:2] - fk(goal[start])[0][:2]
-            length = float(np.linalg.norm(delta))
-            if length > 1.0e-6:
-                heading = delta / length
+    if phase[pre] in ("ENTRY_SEARCH", "N3", "N4"):
+        seek = "ENTRY_SEARCH" if phase[pre] == "ENTRY_SEARCH" else "N3"
+        ray_end = int(np.flatnonzero(phase[: pre + 1] == seek)[-1])
+        start = int(np.flatnonzero(phase[:ray_end] != seek)[-1])
+        require(phase[start] in ("N1", "ENTRY_SEARCH"), "missing entry before terminal seek")
+        p, rot = fk(goal[ray_end])
+        q = feature(info["last_decision"]["held"]).Q
+        expected = np.array([rz(np.deg2rad(v)) @ q for v in HEADINGS])
+        m = int(np.argmin(np.linalg.norm(expected - rot, axis=(1, 2))))
+        require(np.allclose(expected[m], rot, rtol=0, atol=2e-8), "invalid terminal orientation")
+        heading = DIRECTIONS[m]
+        length = float((p - fk(goal[start])[0])[:2] @ heading)
     # The state can be set to UNLOAD before the existing N4 measurement
     # is checked. A stop on this check has zero issued withdrawal targets.
     ticks = len(goal) - pre - 1
@@ -372,7 +376,7 @@ def phase_budget(boards, timing):
     groups = {
         "handling": "PICK LIFT TARE GRAVITY_HOLD",
         "clearance": "CLEARANCE",
-        "probe": "N1 N2 N3 N4 FREE_HOLD REFRESH UNLOAD",
+        "probe": "N1 N2 ENTRY_SEARCH N3 N4 FREE_HOLD REFRESH UNLOAD",
         "stationary": "DESIGN_WAIT MAP_WAIT FIT_WAIT GAUGE_WAIT VOTE_WAIT",
         "gauging": "ALIGN GAUGE_ALIGN GAUGE_TOUCH GAUGE_WITHDRAW GAUGE_RETURN",
         "mating": "SPIRAL ENTRY_TEST INSERT SEAT VERIFY_UNLOAD RESEAT REJECT_RETRACT RELAX RELEASE RETREAT SETTLE",

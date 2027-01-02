@@ -3,7 +3,7 @@
 import numpy as np
 from scipy.spatial.transform import Rotation
 
-from blind.geometry import ASSETS, BOARD, X_CUTS, Y_CUTS, bounds, catalogue
+from blind.geometry import ASSETS, BOARD, X_CUTS, Y_CUTS, catalogue
 from report.diagrams import EDGE, INK, LIGHT, ORANGE, SUB, TEAL, Canvas
 from report.layout import HERE
 from tools.v6_evidence import rows
@@ -216,84 +216,6 @@ def support_errors(cc):
     g.save("contact_error")
 
 
-def example_coverage(fine):
-    """Illustrate recovery on a previously empty cell, irrespective of board score."""
-    starts = [a for a in fine if not a["prior_starts"] and a["new_start"]]
-    return next((a for a in starts if a["seed"] == 22), starts[0])
-
-
-def finer_sites(contact):
-    fine = rows(DIR / "coverage.csv")
-    start = example_coverage(fine)
-    seed, cell = start["seed"], start["station"] - 1
-    before = [
-        a for a in fine if a["seed"] == seed and a["station"] == cell + 1 and a["step"] <= start["step"]
-    ]
-    actions = [
-        a
-        for a in rows(DIR / "actions.csv")
-        if a["seed"] == seed and a["cell"] == cell and a["scope"] != "assembly"
-    ]
-    coarse = [a for a in actions if a["step"] < before[0]["step"] and a["scope"] == "global"]
-    added = [p for p in contact if p["seed"] == seed and p["cell"] == cell and p["added"]]
-    lo, hi = bounds(cell)
-    with np.load(ROOT / f"seed{seed}/audit.npz") as audit, np.load(ASSETS / "plant.npz") as data:
-        U = audit["R"]
-        k = next(k for k in range(9) if int(data[f"{k}_cell"]) == cell)
-        R = U @ data[f"{k}_rotation"]
-        ctr = audit["origin"][:2] - BOARD[:2] + U[:2, :2] @ data[f"{k}_centre"]
-        loops = [p @ R[:2, :2].T + ctr for p in CAT[k].holes]
-    g = Canvas(970, 440)
-    scale = 283.0 / max(hi - lo)
-    for i, caption in enumerate(
-        (f"原网格　{len(coarse)} 次", f"补探至第 {start['step']} 步", f"最终入图　{len(added)} 点")
-    ):
-        cx = 162 + i * 323
-        g.txt(cx, 30, caption, 22, INK, 600, "middle")
-
-        def place(xy):
-            return (np.asarray(xy) - (lo + hi) / 2) * [scale, -scale] + [cx, 199.0]
-
-        x0, y0 = place([lo[0], hi[1]])
-        g.rect(x0, y0, scale * (hi[0] - lo[0]), scale * (hi[1] - lo[1]), LIGHT, EDGE, 1.7)
-        for loop in loops:
-            g.path(place(loop), SUB, 1.8, PNG, close=True)
-        if i < 2:
-            for a in coarse:
-                x, y = place([a["x_mm"], a["y_mm"]])
-                g.rect(x - 4.1, y - 4.1, 8.2, 8.2, BLUE)
-        if i == 1:
-            for a in before:
-                x, y = place(a["xy_mm"])
-                g.dot(x, y, 4.7, ORANGE)
-            x, y = place(start["xy_mm"])
-            g.dot(x, y, 10.1, TEAL)
-            g.dot(x, y, 4.0, PNG)
-        if i == 2:
-            for p in added:
-                x, y = place(np.asarray(p["estimate_mm"])[:2] - BOARD[:2])
-                g.dot(x, y, 5.9, TEAL)
-    g.rect(35, 367, 11, 11, BLUE)
-    g.txt(59, 381, "原全局起点", 18)
-    g.dot(244, 373, 6, ORANGE)
-    g.txt(262, 381, "新增起点", 18)
-    g.dot(454, 373, 10, TEAL)
-    g.dot(454, 373, 4, PNG)
-    g.txt(475, 381, "首次取得自由采样", 18)
-    g.dot(765, 373, 6, TEAL)
-    g.txt(783, 381, "合格孔缘点", 18)
-    g.txt(
-        485,
-        423,
-        f"第 {cell + 1} 工位　/　视野 {hi[0] - lo[0]:g} × {hi[1] - lo[1]:g} mm　/　灰色孔轮廓仅供离线复核",
-        18,
-        SUB,
-        400,
-        "middle",
-    )
-    g.save("finer_sites")
-
-
 def frame(g, x0, y0, w, h, tlim, ylim, xgrid, ygrid, ylabel, xlabel="", vlines=(), unit=""):
     def xf(x):
         return x0 + w * (x - tlim[0]) / (tlim[1] - tlim[0])
@@ -466,7 +388,6 @@ def main():
     seed = example_seed(boards)
     map_pair(seed, contact, next(b["first_release_step"] for b in boards if b["seed"] == seed))
     support_errors(contact)
-    finer_sites(contact)
     withdrawal()
     seating(attempts, seed)
 

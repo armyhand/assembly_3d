@@ -12,7 +12,8 @@ import numpy as np
 from scipy.spatial import ConvexHull
 from scipy.spatial.transform import Rotation
 
-from .geometry import BOARD, catalogue, ry, rz, wrap
+from .feature import DEPTH, PIVOT, SIDE_LIMIT, feature, lower_bound
+from .geometry import BOARD, catalogue, rz
 from .kin import LIMIT, ik
 from .motion import GuardStop
 
@@ -28,7 +29,6 @@ DIR = np.vstack(
 )
 EYE = np.eye(3)
 CAT = catalogue()
-PIVOT = 2 * np.sin(np.deg2rad(1.30) / 2)
 
 
 def prism(q, z0, z1):
@@ -167,63 +167,18 @@ def tap_clearance(tool, base, R, placed, v, plane):
     )
 
 
-@lru_cache(None)
-def faces(kind, tilt, depth):
-    """v6 azimuth search on a 5 degree grid with physical support checks."""
-    t = CAT[kind]
-    pts = t.rim
-    entries = []
-    for i in range(72):
-        local = i * np.pi / 36
-        Q = ry(tilt) @ rz(-local)
-        v = pts @ Q.T
-        j = int(np.argmin(v[:, 2]))
-        dz = v[:, 2] - v[j, 2]
-        # Require a single connected low feature, even through tracking error.
-        bands = 0
-        for segment in np.split(dz, np.cumsum([len(x) for x in t.tips])[:-1]):
-            mask = segment < depth + 0.34
-            bands += int(np.sum((~mask) & np.roll(mask, -1))) + int(mask.all())
-        if bands != 1:
-            continue
-        # Account for crossings *along* long edges, not just the vertices.
-        near = v[dz <= depth + 0.12, 1].tolist()
-        idx = 0
-        for seq in t.tips:
-            n = len(seq)
-            a = dz[idx : idx + n] - (depth + 0.12)
-            b = np.roll(a, -1)
-            cross = (a <= 0) != (b <= 0)
-            sy = v[idx : idx + n, 1]
-            near.extend(
-                (
-                    sy[cross] + (np.roll(sy, -1)[cross] - sy[cross]) * a[cross] / (a[cross] - b[cross])
-                ).tolist()
-            )
-            idx += n
-        w = max(abs(np.asarray(near) - v[j, 1]))
-        if w > 11.5:
-            continue
-        e = np.linalg.norm(v[j, :2])
-        entries.append((float(w + 0.10 * e), i, Q, pts[j], float(w)))
-    # Keep narrow, spatially distinct candidates. A second handle direction
-    # can be essential even if the lowest local feature is slightly wider.
-    result = []
-    for s, i, Q, p, w in sorted(entries, key=lambda a: a[0]):
-        if all(min(abs(i - h[1]), 72 - abs(i - h[1])) >= 6 for h in result):
-            result.append((s, i, Q, p, w))
-    return tuple(result)
-
-
 def reachable(start, R, d, length, safe_z, plane):
     """Axial, sweep and high neutral-wrist paths, with a pivot reserve."""
     from profiles.retiming import inverse_batch
 
+    # At exactly pi the choice of a principal rotation axis is ambiguous.
+    # Even roundoff in the neutral pose can reverse the chosen wrist turn.
+    # Reserve room for pivot return, without changing joint protection.
+    rotvec = Rotation.from_matrix(R).as_rotvec()
+    if np.linalg.norm(rotvec) > np.pi - 0.08:
+        return False
     start = start.copy()
     start[2] += plane
-    end = start + np.r_[length * d, 0.0]
-    high = np.array([start, end])
-    high[:, 2] = safe_z + plane
     f = np.linspace(0, 1, 7)
     offsets = f[:, None] * np.r_[length * d, 0.0]
     above = start + offsets
@@ -236,10 +191,13 @@ def reachable(start, R, d, length, safe_z, plane):
         return False
     if np.any(np.ptp(q, axis=0) > np.pi):
         return False
-    rotations = Rotation.from_rotvec(f[:, None] * Rotation.from_matrix(R).as_rotvec()).as_matrix()
-    u = inverse_batch(np.repeat(high, len(f), axis=0), np.tile(rotations, (2, 1, 1)))
+    # Check start, middle and end of the possible exit corridor throughout
+    # the complete wrist arc. The servo still checks every transfer sample.
+    theta = np.linspace(0.0, 1.0, 65)
+    rotations = Rotation.from_rotvec(theta[:, None] * rotvec).as_matrix()
+    u = inverse_batch(np.repeat(above[::3], len(theta), axis=0), np.tile(rotations, (3, 1, 1)))
     return bool(
-        np.max(np.abs(np.diff(u.reshape(2, -1, 7), axis=1))) < np.pi and np.min(LIMIT - np.abs(u)) > 0.016
+        np.max(np.abs(np.diff(u.reshape(3, -1, 7), axis=1))) < np.pi and np.min(LIMIT - np.abs(u)) > 0.055
     )
 
 
@@ -255,74 +213,73 @@ class Pose:
     travel: float
     azimuth_id: int
 
+    vertex: int
+    shaft: int
+    outside_clearance_mm: float
+    partner_clearance_mm: float | None
+    certified_clearance_mm: float
+    lateral_limit_mm: float
+
+
+@lru_cache(None)
+def vertical_certificate(kind):
+    f = feature(kind)
+    high = np.vstack(solid(kind)[len(CAT[kind].tips) :] + jaws(False))
+    return min(f.protected, lower_bound(high, f.tip, f.Q))
+
 
 def pose_options(tool, action, placed, plane, min_travel, fast=False):
-    """Find an executable support, with default offsets on the v6 azimuth grid."""
-    from .frontend import round_cluster
+    """Plan one fixed support. An infeasible direction goes back to v6."""
     from .probe import bound_ray
 
     limit = bound_ray(action)
     if limit < min_travel:
         return None, 0
+    f = feature(tool.kind)
     phi = np.arctan2(action.direction[1], action.direction[0])
+    R = rz(phi) @ f.Q
     top = height(tool, placed)
-    trials = 0
-    opts = []
-    # Robot reach and shallow single-feature contact restrict the original
-    # abstract tilt set. Larger angles are tried when a broad cap needs them.
-    tilts = (action.tilt, 0.525, 0.415, 0.36, 0.30, 0.255, 0.21, 0.175)
-    if action.cell >= 0 and round_cluster(tool):
-        # Reduce the vertical component of the normal to a tilted shaft.
-        # Only existing shallow poses remain, with the *same* connected-cut,
-        # clearance and kinematic tests, also in release look-ahead.
-        tilts = (0.255, 0.21, 0.175)
-    for tilt in dict.fromkeys(tilts):
-        angles = (action.offset, -0.12, 0.12) if not fast else (action.offset,)
-        variants = []
-        for offset in dict.fromkeys(angles):
-            g = phi + offset
-            for s, i, Q, tip, width in faces(tool.kind, tilt, action.depth):
-                wrist = abs(wrap(g - i * np.pi / 36))
-                if wrist > 2.42:
-                    continue
-                score = s + 0.57 * wrist + 1.5 * abs(offset)
-                variants.append((score, offset, i, rz(g) @ Q, tip, width))
-        for score, offset, i, R, tip, width in sorted(variants, key=lambda x: x[0]):
-            if opts and score >= opts[0][0]:
-                break
-            base = np.r_[BOARD[:2] + action.start, -action.depth] - R @ tip
-            trials += 1
-            try:
-                # Cheap endpoint rejection before evaluating the swept support.
-                q = ik(base + [0.0, 0.0, plane], R)
-                if np.min(LIMIT - abs(q)) < 0.066:
-                    continue
-                travel, gap = separates(
-                    solid(tool.kind) + jaws(False),
-                    base,
-                    R,
-                    placed,
-                    action.direction,
-                    limit,
-                    pivot_tip=tip,
-                    lateral=1.03,
-                    zreserve=0.75,
-                )
-                if travel < min_travel or gap < 0.0:
-                    continue
-                if not reachable(base, R, action.direction, travel, top, plane):
-                    continue
-            except (ValueError, GuardStop):
-                continue
-            pose = Pose(R, tip, tilt, offset, width, top, gap, travel, i)
-            if fast or travel >= limit - 0.01:
-                return pose, trials
-            opts.append((score + 0.12 * (limit - travel), pose))
-            opts.sort(key=lambda x: x[0])
-            opts = opts[:1]
-        if opts:
-            return opts[0][1], trials
-    return None, trials
+    guard = vertical_certificate(tool.kind) - action.depth
+    if guard < 2 * action.depth:
+        return None, 1
+    base = np.r_[BOARD[:2] + action.start, -action.depth] - R @ f.tip
+    try:
+        q = ik(base + [0.0, 0.0, plane], R)
+        if np.min(LIMIT - abs(q)) < 0.066:
+            return None, 1
+        travel, gap = separates(
+            solid(tool.kind) + jaws(False),
+            base,
+            R,
+            placed,
+            action.direction,
+            limit,
+            pivot_tip=f.tip,
+            lateral=1.03 + SIDE_LIMIT,
+            zreserve=0.75,
+        )
+        if travel < min_travel or gap < 0.0 or not reachable(base, R, action.direction, travel, top, plane):
+            return None, 1
+    except (ValueError, GuardStop):
+        return None, 1
+    partner = None if f.other_shaft is None else f.other_shaft - action.depth
+    return Pose(
+        R,
+        f.tip,
+        f.tilt,
+        0.0,
+        f.width,
+        top,
+        gap,
+        travel,
+        (f.angle % 360) // 5,
+        f.index,
+        f.shaft,
+        f.gap - action.depth,
+        partner,
+        guard,
+        SIDE_LIMIT,
+    ), 1
 
 
 def plan_probe(tool, a, placed, plane, required, fast=False):
@@ -330,7 +287,7 @@ def plan_probe(tool, a, placed, plane, required, fast=False):
     # same cap before posture selection and every release look-ahead check.
     # Keep datum taps and the v6 utility comparisons independent of this cap.
     if a.cell >= 0:
-        a.depth = min(a.depth, 0.64)
+        a.depth = min(a.depth, DEPTH)
     pose, count = pose_options(tool, a, placed, plane, required, fast)
     if pose is None:
         return False, count

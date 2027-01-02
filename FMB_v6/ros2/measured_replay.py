@@ -14,12 +14,12 @@ from pathlib import Path
 
 import numpy as np
 
-from blind.frontend import Segment
 from blind.geometry import BOARD, catalogue
 from blind.packet import Frame
 from blind.tactile import Decoder, InvalidTactile
 from profiles import gravity_fit as gf
 from profiles.qualification import qualify
+from ros2.entry import EntryWatch, MeasuredSegment
 from ros2.gravity import LOCAL_SAMPLES, ORIENTATION_SAMPLES, Reference
 from ros2.grip_height import height_evidence
 from ros2.withdrawal import Withdrawal
@@ -171,15 +171,18 @@ def free_basis(dec, phase, read, start, stop):
     return gf.identify(holds, dec.gravity)
 
 
-def local_zero(dec, phase, read, stop, plane, gains):
-    # Only a single N1 is allowed between the reference and this N3.
+def local_zero(dec, phase, read, stop, plane, gains, heading):
+    # One physical N1, optionally followed by contiguous compliant entry.
     # No local reference is shared with a preceding probe.
-    i = stop
+    end_n1 = stop
+    while end_n1 > 0 and phase[end_n1 - 1] == "ENTRY_SEARCH":
+        end_n1 -= 1
+    i = end_n1
     while i > 0 and phase[i - 1] == "N1":
         i -= 1
     start = i - LOCAL_SAMPLES
     if (
-        i == stop
+        i == end_n1
         or start < 1
         or phase[start - 1] == "FREE_HOLD"
         or not np.all(phase[start:i] == "FREE_HOLD")
@@ -191,7 +194,12 @@ def local_zero(dec, phase, read, stop, plane, gains):
         raise InvalidTactile("insufficient_free_clearance")
     normal = [gf.marker_normal(y, f) for y, f in zip(ys, samples)]
     ref = gf.baseline(ys, normal, gains, dec.gravity, dec.tool.com)
-    return Reference(gains, ref, dec.gravity, dec.tool.com)
+    check = EntryWatch(dec.tool, plane, heading, ref.stamp)
+    for k in range(i, stop):
+        if k == end_n1:
+            check.search()
+        check.sample(dec.read(read(k)))
+    return Reference(gains, ref, dec.gravity, dec.tool.com), check.proof(heading)
 
 
 def estimate(sid, seg, indices, phase, read, dec, solve, method):
@@ -303,11 +311,15 @@ def replay_after_clear(folder, out, solve, method="gravity", full=True):
                     raise InvalidTactile("unexpected renewal of fixture datum")
                 if stage == "N4" and (plane is None or not grip["qualified"]):
                     raise InvalidTactile("unqualified fixture or unverified regrasp before N4")
-                seg = Segment(tool, stage, BOARD[2] if stage == "N2" else plane, heading)
+                seg = MeasuredSegment(tool, stage, BOARD[2] if stage == "N2" else plane, heading)
                 if method == "gravity" and stage == "N4":
-                    seg.gravity_reference = local_zero(dec, phase, read, inds[0], plane, gains)
+                    seg.gravity_reference, seg.entry_proof = local_zero(
+                        dec, phase, read, inds[0], plane, gains, heading
+                    )
                 z = estimate(sid, seg, inds, phase, read, dec, solve, method)
-                z.update(grasp=index + 1, kind=k, tool=tool.stem)
+                z.update(
+                    grasp=index + 1, kind=k, tool=tool.stem, entry_proof=getattr(seg, "entry_proof", None)
+                )
                 if (
                     stage == "N2"
                     and z["valid"]

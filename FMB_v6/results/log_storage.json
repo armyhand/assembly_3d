@@ -1,6 +1,488 @@
 {
   "files": 80,
-  "original_bytes": 3077591,
-  "stored_bytes": 650178,
-  "equal_on_read": true
+  "original_bytes": 2794704,
+  "stored_bytes": 604567,
+  "equal_on_read": true,
+  "details": [
+    {
+      "name": "seed10.control.log.gz",
+      "raw": 120931,
+      "stored": 25125,
+      "sha256": "33c2f9d0286502ccd571f7a07b30161413971cbc527b57207e44a32ccd998858"
+    },
+    {
+      "name": "seed10.replay.log.gz",
+      "raw": 20233,
+      "stored": 3973,
+      "sha256": "425e988eb881942113ec0f0a9e4b120c11d82d84dc1d5d3b1c0ff10216f620e4"
+    },
+    {
+      "name": "seed10.score.log.gz",
+      "raw": 801,
+      "stored": 459,
+      "sha256": "314c9a6d68e16a6c4761c2b663f0b797a96ea84671ecb96090abb549d8396519"
+    },
+    {
+      "name": "seed10.pack.log.gz",
+      "raw": 372,
+      "stored": 311,
+      "sha256": "36d2e266350cbc81a03cbcd32c6554e9cbbb19514f2f07f484f0c270c8fa6226"
+    },
+    {
+      "name": "seed11.control.log.gz",
+      "raw": 121028,
+      "stored": 25784,
+      "sha256": "1f863c6c67986b3df68d969c952b2ef99c6b31bb613ddff1f3807201269b2afe"
+    },
+    {
+      "name": "seed11.replay.log.gz",
+      "raw": 20231,
+      "stored": 4008,
+      "sha256": "031e63264bc31bee2a1df572d3f33946ef06ad6c46b188529151da5c2fb7aecf"
+    },
+    {
+      "name": "seed11.score.log.gz",
+      "raw": 802,
+      "stored": 460,
+      "sha256": "16a76d8c6650a48bc73d65f567efacc19b1469c7a25453f52ef5e1b265e8efcd"
+    },
+    {
+      "name": "seed11.pack.log.gz",
+      "raw": 372,
+      "stored": 310,
+      "sha256": "7f2ac311c00f2bfb8578fa57976b10d08fe21425b02b82cf9cb3683eb294dfff"
+    },
+    {
+      "name": "seed12.control.log.gz",
+      "raw": 121317,
+      "stored": 25334,
+      "sha256": "653a57acfe149c144f79820c68f51b74684e5f5585fc60284558bfe84a27d3c5"
+    },
+    {
+      "name": "seed12.replay.log.gz",
+      "raw": 20350,
+      "stored": 3991,
+      "sha256": "d2b5b9358ab021c259947639df73bd27d784399413c2d09b48dca01caa5d1f6a"
+    },
+    {
+      "name": "seed12.score.log.gz",
+      "raw": 795,
+      "stored": 458,
+      "sha256": "981853da10aaadfee8049798dc39b965d2156b9df1d026ff88a3c4a6b184ced1"
+    },
+    {
+      "name": "seed12.pack.log.gz",
+      "raw": 372,
+      "stored": 310,
+      "sha256": "76c1709c6498fd8d171e8344d0f499197ef8e7c9a7ae8876e323bfcbdc2fbaff"
+    },
+    {
+      "name": "seed13.control.log.gz",
+      "raw": 121961,
+      "stored": 28521,
+      "sha256": "577e56a3d30206f9f0ff047d28afc98605b0dd601e369d55a947f7f9b2fb59a7"
+    },
+    {
+      "name": "seed13.replay.log.gz",
+      "raw": 20350,
+      "stored": 3993,
+      "sha256": "c582f98ed5d7248da651ae11a83f2371e92c534da0682823a3e31363c4fdcb51"
+    },
+    {
+      "name": "seed13.score.log.gz",
+      "raw": 803,
+      "stored": 459,
+      "sha256": "aba8ea3461bfcbe97b85253b7a56a418aa6a0acc71f78f6d024ff5f766691131"
+    },
+    {
+      "name": "seed13.pack.log.gz",
+      "raw": 372,
+      "stored": 309,
+      "sha256": "983549f99d16b3da639c8c4897f8fdad75d0349fec5fe9f638184322f2ddf8cf"
+    },
+    {
+      "name": "seed14.control.log.gz",
+      "raw": 121782,
+      "stored": 25450,
+      "sha256": "be1d80044dcf67fe0d0b48f57b9a7d36f358d3966e43048971f483614134650a"
+    },
+    {
+      "name": "seed14.replay.log.gz",
+      "raw": 20350,
+      "stored": 3984,
+      "sha256": "67ce2bc225c4172395bd8446fe240d190f40adf39353d496f829fe3fd31cae2e"
+    },
+    {
+      "name": "seed14.score.log.gz",
+      "raw": 802,
+      "stored": 461,
+      "sha256": "d35dad808ba1d4df7135315f2ffe674bbe9286d569df3e4c4a939dc203dfd695"
+    },
+    {
+      "name": "seed14.pack.log.gz",
+      "raw": 372,
+      "stored": 307,
+      "sha256": "b38c4070d1491b773a1d82ca3dc2d7e55989aebfb7b8e036460c31f3d65ff9c4"
+    },
+    {
+      "name": "seed15.control.log.gz",
+      "raw": 118649,
+      "stored": 26866,
+      "sha256": "3c123a7b675c9645e4777e6db5018cd38c0d9fb3e5d7680d06937a59bc5a5531"
+    },
+    {
+      "name": "seed15.replay.log.gz",
+      "raw": 20176,
+      "stored": 3971,
+      "sha256": "c21b2f8f7407a6a00b42c69f32c01176022c03c3de8832502721262cf395dc3e"
+    },
+    {
+      "name": "seed15.score.log.gz",
+      "raw": 798,
+      "stored": 453,
+      "sha256": "dfc2a89c558819cf811202881ca7078a1166da6eeae8efa58e372bff89d8723d"
+    },
+    {
+      "name": "seed15.pack.log.gz",
+      "raw": 372,
+      "stored": 309,
+      "sha256": "29e092273a5108f73260451a6597dbc85ef09fca093e16b01e7b23b583807717"
+    },
+    {
+      "name": "seed16.control.log.gz",
+      "raw": 121375,
+      "stored": 25497,
+      "sha256": "80610899b2c1aa96f5d664132727088bfd76f6ece6ddc1093ed0dc0feabca39b"
+    },
+    {
+      "name": "seed16.replay.log.gz",
+      "raw": 20230,
+      "stored": 3987,
+      "sha256": "6fbfdc4424b6c7e441da2b921b3a3edf49351ad941a30c2dd6833c6e442e42f1"
+    },
+    {
+      "name": "seed16.score.log.gz",
+      "raw": 804,
+      "stored": 465,
+      "sha256": "1d910d8829c270397a0ee33d4622298833a40ed4ab59dfb9f578f5cef79ac464"
+    },
+    {
+      "name": "seed16.pack.log.gz",
+      "raw": 372,
+      "stored": 311,
+      "sha256": "7fe83287f1e278bbfc3c849f6f9cbf9395ac206d59e45eeadb63a03758a096f9"
+    },
+    {
+      "name": "seed17.control.log.gz",
+      "raw": 121899,
+      "stored": 25849,
+      "sha256": "9a08b196b81c3739821c0304594237e8397c97e757fe74229672392cb58fa1a1"
+    },
+    {
+      "name": "seed17.replay.log.gz",
+      "raw": 20408,
+      "stored": 4014,
+      "sha256": "5065e740f766fb89a5bb17181a7f9ae80c31e924a927462cb0e084b921bae16a"
+    },
+    {
+      "name": "seed17.score.log.gz",
+      "raw": 802,
+      "stored": 459,
+      "sha256": "8dafe1b9934dbb28f893a290bb916916403f2e07c845ef5bfd91c2f36755175e"
+    },
+    {
+      "name": "seed17.pack.log.gz",
+      "raw": 372,
+      "stored": 310,
+      "sha256": "0bd8ec6fc23d32da6e7034e1ce081fa1d178f464ea087fd0f90d890ce7e5bdb4"
+    },
+    {
+      "name": "seed18.control.log.gz",
+      "raw": 120837,
+      "stored": 24853,
+      "sha256": "b3b9b9daec0182bea68cf58042281518d8b5ab05a17a76b8f1c3c91dc7843608"
+    },
+    {
+      "name": "seed18.replay.log.gz",
+      "raw": 20116,
+      "stored": 3970,
+      "sha256": "1f99be0309765f434bd1207c0f3dbd917d3fbf0ceb692252a0e009f7e76b0f5a"
+    },
+    {
+      "name": "seed18.score.log.gz",
+      "raw": 801,
+      "stored": 458,
+      "sha256": "5bec745197c0367a2a536ccb2d5c2e289c3e052ced2862284e429332b9f1e43d"
+    },
+    {
+      "name": "seed18.pack.log.gz",
+      "raw": 372,
+      "stored": 311,
+      "sha256": "46e6a57aa1dc933e3f5f57ba96bd5624d1c6bfcede1752e4e67d82efe9c38fa6"
+    },
+    {
+      "name": "seed19.control.log.gz",
+      "raw": 123211,
+      "stored": 25647,
+      "sha256": "c2751b881a4ebd6389893356c83f49cf6bcee44e72230deb1f7e11e3a2bd1b98"
+    },
+    {
+      "name": "seed19.replay.log.gz",
+      "raw": 20485,
+      "stored": 4014,
+      "sha256": "3962919ff685e3c53702993e6586913213a98f1a1ca48638476b0799bf56ccf3"
+    },
+    {
+      "name": "seed19.score.log.gz",
+      "raw": 798,
+      "stored": 460,
+      "sha256": "e44d84e540fe72e320eb94b871e9676fe15c44ca5803c8007c0cecca70de4907"
+    },
+    {
+      "name": "seed19.pack.log.gz",
+      "raw": 372,
+      "stored": 311,
+      "sha256": "f50c1e7091196767db4fa60401bd53e7f51bae94f17df035bda5fb32c098e1a0"
+    },
+    {
+      "name": "seed20.control.log.gz",
+      "raw": 62946,
+      "stored": 15364,
+      "sha256": "e3ba08c49c584a3ebcb5df656efa8bc11c01c5f6ccc7e15d05a0295142c35804"
+    },
+    {
+      "name": "seed20.replay.log.gz",
+      "raw": 19991,
+      "stored": 3959,
+      "sha256": "5ddc6a5a68d35dcd2cff1b14e11f0add92394564723fb255309612d74d31e866"
+    },
+    {
+      "name": "seed20.score.log.gz",
+      "raw": 800,
+      "stored": 462,
+      "sha256": "103d018cf0e0b13338f13add5217652a8eb782c173c901c3437652a4a5c03e05"
+    },
+    {
+      "name": "seed20.pack.log.gz",
+      "raw": 372,
+      "stored": 308,
+      "sha256": "d6b138cc168e62aabf4b5f73bb70ded1ea7a83459c1bd930119cc85e4c1573fa"
+    },
+    {
+      "name": "seed21.control.log.gz",
+      "raw": 121693,
+      "stored": 25660,
+      "sha256": "bbb7658131c652dfb2887f29a1537d668361a0fa9158a4c21f5e3636c36bfae3"
+    },
+    {
+      "name": "seed21.replay.log.gz",
+      "raw": 20233,
+      "stored": 3999,
+      "sha256": "db2a6810277f69b25de598c2aa0fd7510cbc41d72cf4f2231715f4c432dbc366"
+    },
+    {
+      "name": "seed21.score.log.gz",
+      "raw": 798,
+      "stored": 454,
+      "sha256": "3171d0561dbefc2e839b6da99f07a2faa72d3ef88fb86fbbe0ffb40d153e2769"
+    },
+    {
+      "name": "seed21.pack.log.gz",
+      "raw": 372,
+      "stored": 311,
+      "sha256": "2da7a64dca70d2b5148f8d343f575d68c77410fb70ea60fb7b70e5b6d387631a"
+    },
+    {
+      "name": "seed22.control.log.gz",
+      "raw": 122437,
+      "stored": 28886,
+      "sha256": "f5b9836078910e910852647a130bb69627fc9b63f7730ddd08dd63ee472f73f2"
+    },
+    {
+      "name": "seed22.replay.log.gz",
+      "raw": 20413,
+      "stored": 4008,
+      "sha256": "cf30ce49aeb9f590991153ef7fe773f2cbe0ae02b3786796d6d4f6642d3cb9b8"
+    },
+    {
+      "name": "seed22.score.log.gz",
+      "raw": 796,
+      "stored": 460,
+      "sha256": "68838740f0c40e4fdbe401a4f88b1f77b36d3dc07320050e2037091075f2da89"
+    },
+    {
+      "name": "seed22.pack.log.gz",
+      "raw": 372,
+      "stored": 311,
+      "sha256": "c1ad5dab150000441bc932e445a4dc51df8f57957f5b59c4210dafe91f45b05d"
+    },
+    {
+      "name": "seed23.control.log.gz",
+      "raw": 119416,
+      "stored": 25873,
+      "sha256": "dd3fe680b30f4d78859a7226e062b8049a032351d4e5afff2bf42f744c0e5144"
+    },
+    {
+      "name": "seed23.replay.log.gz",
+      "raw": 20114,
+      "stored": 3963,
+      "sha256": "6530939e86758f6fc84a3d8a12298dec219443cc05a8d254a4076dffde5b6a0b"
+    },
+    {
+      "name": "seed23.score.log.gz",
+      "raw": 800,
+      "stored": 460,
+      "sha256": "531fa648558869d590ae86e241f636337801caa43e132e8f1930f23d63011914"
+    },
+    {
+      "name": "seed23.pack.log.gz",
+      "raw": 372,
+      "stored": 310,
+      "sha256": "1efcf65c91e4de06210eb625503d6466694ae4eaa847d5ebb239f616f727b24f"
+    },
+    {
+      "name": "seed24.control.log.gz",
+      "raw": 119708,
+      "stored": 24980,
+      "sha256": "09ed3ca54c784dd4db670831697cd2aa7ad3bfaad51d1b8beeb5020c72059f0b"
+    },
+    {
+      "name": "seed24.replay.log.gz",
+      "raw": 19863,
+      "stored": 3882,
+      "sha256": "ad352296a95d6def7e6090f0be940a1b2da42104d17a1af63772dc8b4dae11df"
+    },
+    {
+      "name": "seed24.score.log.gz",
+      "raw": 800,
+      "stored": 462,
+      "sha256": "55712af4efe487236722254eaf34434928f9b92fff3d5e8ab2b3efb89d790227"
+    },
+    {
+      "name": "seed24.pack.log.gz",
+      "raw": 372,
+      "stored": 308,
+      "sha256": "fd01f0e363e234ac781b9b3d141fafc0de4dc03cbda17703bbd550c920ac677c"
+    },
+    {
+      "name": "seed25.control.log.gz",
+      "raw": 121880,
+      "stored": 25724,
+      "sha256": "a3e172676aeb41d9048229d897007c29256337b09338eb500d242d75b9c39cb9"
+    },
+    {
+      "name": "seed25.replay.log.gz",
+      "raw": 20494,
+      "stored": 4010,
+      "sha256": "99628a61c64d66828bdf77c76b6b501374d3cc760c91a327b23bedfdd597332e"
+    },
+    {
+      "name": "seed25.score.log.gz",
+      "raw": 802,
+      "stored": 457,
+      "sha256": "80328cad144f3d5d91a29e74a3c212a288bc9dce184c4de085ea26c7655c0b62"
+    },
+    {
+      "name": "seed25.pack.log.gz",
+      "raw": 371,
+      "stored": 310,
+      "sha256": "f56ee597af3c23b6c5d0d2f0b1038c6c7d1d70b0aa25aa7d4f93ba0637457ae7"
+    },
+    {
+      "name": "seed26.control.log.gz",
+      "raw": 120740,
+      "stored": 27721,
+      "sha256": "43026d56a94c7bea11f15470f5a9b6729e13395ab4a5d71e75988fbc5d0c3a17"
+    },
+    {
+      "name": "seed26.replay.log.gz",
+      "raw": 20053,
+      "stored": 3966,
+      "sha256": "8dff7b596e1dcb08be230f872a0d41b9306ad37e665a3686aedfcec0ed193ce8"
+    },
+    {
+      "name": "seed26.score.log.gz",
+      "raw": 799,
+      "stored": 456,
+      "sha256": "38a9704d102e248edb906b4a95f9bd27265419a2ce01097756201a3cfa7850bf"
+    },
+    {
+      "name": "seed26.pack.log.gz",
+      "raw": 372,
+      "stored": 314,
+      "sha256": "943a3c7ceb257be3b1e5582787f655d5eacb69f6aba9a5e81bc592770b6af8cd"
+    },
+    {
+      "name": "seed27.control.log.gz",
+      "raw": 119812,
+      "stored": 25077,
+      "sha256": "3cbdc4cddc777b9126447b11cee29d850f6163fa45fe66ff199bb9d928e45542"
+    },
+    {
+      "name": "seed27.replay.log.gz",
+      "raw": 19995,
+      "stored": 3946,
+      "sha256": "efe95c411221faf15665aa32c2c726c62a34fb36f43387166ad09f27001ef5a5"
+    },
+    {
+      "name": "seed27.score.log.gz",
+      "raw": 802,
+      "stored": 457,
+      "sha256": "acfaee002aa44e2bd4c5342086fe4537c905c53b20cd933645be528d55bcd238"
+    },
+    {
+      "name": "seed27.pack.log.gz",
+      "raw": 372,
+      "stored": 309,
+      "sha256": "ec69b0ea980c8a8120d00a2330417faa9da39190bb89600164ef53cb77d202ed"
+    },
+    {
+      "name": "seed28.control.log.gz",
+      "raw": 123850,
+      "stored": 26287,
+      "sha256": "8300d6b30e708962210b055d2fff502fa08cb3b0310a53b8e4c661d677938df2"
+    },
+    {
+      "name": "seed28.replay.log.gz",
+      "raw": 20754,
+      "stored": 4016,
+      "sha256": "f2315a75a0f125b5468421d02d08e1bf03a50a7aaad5ba0f6c0cfc897169ec4a"
+    },
+    {
+      "name": "seed28.score.log.gz",
+      "raw": 797,
+      "stored": 458,
+      "sha256": "dc85197f357ad26a5f4899cd9df0907b732f37635fb5ce98318e50003dd60488"
+    },
+    {
+      "name": "seed28.pack.log.gz",
+      "raw": 373,
+      "stored": 310,
+      "sha256": "040cd4d5d17ddf6252c0c98ab68f8af2fe98b61f81128c2ea8e426604d2d8652"
+    },
+    {
+      "name": "seed29.control.log.gz",
+      "raw": 120904,
+      "stored": 25129,
+      "sha256": "4e65c73528ba1bd57ed8fefe0584d4751fa14d3a81582810367084f78a1abafc"
+    },
+    {
+      "name": "seed29.replay.log.gz",
+      "raw": 20041,
+      "stored": 3907,
+      "sha256": "bac1d12af27b98ef4cfab2d2f75be21a2c874b3853eaa3321f8e2153a09e6236"
+    },
+    {
+      "name": "seed29.score.log.gz",
+      "raw": 808,
+      "stored": 461,
+      "sha256": "8690666210f55bc64ec736262a9272ad800e3d14071cceef3d4db0eae7ebf4f0"
+    },
+    {
+      "name": "seed29.pack.log.gz",
+      "raw": 372,
+      "stored": 310,
+      "sha256": "b784b3bc7a691205c766aaa7db4995624d51aa0fe87c8141588c6b7bcac4ad7a"
+    }
+  ]
 }

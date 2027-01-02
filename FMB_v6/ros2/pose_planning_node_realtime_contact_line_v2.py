@@ -11,6 +11,7 @@ python -m ros2.pose_planning_node_realtime_contact_line_v2 listen --calibration 
 在 listen 的 gravity 模式，收到 clear 后发 prepare_fit，持续发送测量，
 收到 fit_ready 后再 commit。N4 必须先通过低载下的材料点跟随检查，再验证净空。
 同板换件时可用 park、regrasp、四次 gravity_hold、height_seek、height_return 复核定高。
+free_hold 须携带预定 direction_xy。遇阻转入认证时发 entry_search。seek 在 N3 开始前发，触面不能触发 N4。
 长射线在未接触且退回净空后，以新 session 发 free_hold，切断旧测量段。回放按时间顺序重建每个工具的基准，定高后逐握持复核。
 """
 
@@ -24,11 +25,11 @@ if __package__ in ("", None):
     sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import numpy as np
 
-from blind.frontend import Segment
 from blind.geometry import catalogue
 from blind.tactile import InvalidTactile
 from profiles.contact_refit import refit
 from profiles.qualification import qualify
+from ros2.entry import EntryWatch, MeasuredSegment
 from ros2.gravity import CalibrationSequence, measured
 from ros2.grip_height import HeightCheck
 from ros2.tac3d import CHANNELS, Calibration, Synchronizer, Tac3DDecoder, cloud_xyz, pose_array
@@ -72,6 +73,7 @@ def estimate_message(session, seg, finish, method="whitened"):
             samples=seg.frames,
             support_stamps_s=stamps,
             bracket=seg.bracket,
+            entry_proof=getattr(seg, "entry_proof", None),
             plane_mm=seg.plane,
             frame="lbr_base",
             units=["mm", "N", "N mm"],
@@ -104,6 +106,7 @@ class Estimator:
         self.session = None
         self.decoder = None
         self.calibration_sequence = None
+        self.entry_watch = self.entry_dir = None
         self.seg = None
         self.zero = []
         self.last_seen = None
@@ -130,6 +133,7 @@ class Estimator:
         self.zero = []
         self.decoder = None
         self.calibration_sequence = None
+        self.entry_watch = self.entry_dir = None
         self.last_seen = None
         self.waiting_since = None
         return self.status("invalid", reason=reason)
@@ -185,6 +189,7 @@ class Estimator:
                 CalibrationSequence(self.decoder) if self.method == "gravity" else None
             )
             self.zero = []
+            self.entry_watch = self.entry_dir = None
             self.last_seen = None
             self.waiting_since = now
             self.session = None
@@ -224,8 +229,31 @@ class Estimator:
             self.session = sid
             self.height = HeightCheck(self.decoder.tool, self.survey["datum_mm"])
             return self.status("height_seeking")
+        if op == "end_search":
+            # A normal empty search yields no point, no residual local tare,
+            # and no authority to move. A fault still requires cancel/abort.
+            if (
+                not calibration
+                or sid != self.session
+                or not sid
+                or not (self.entry_watch or self.seg)
+                or (self.seg and (self.seg.ep or self.seg.phase != "N4" or self.seg.reason))
+            ):
+                return self.abort("invalid_empty_search")
+            if self.seg:
+                self.seg.invalidate("empty_search")
+            self.seg = self.entry_watch = self.entry_dir = None
+            self.used.add(sid)
+            calibration.reference = calibration.session = None
+            return self.status("search_closed")
         if op == "park":
-            if self.method != "gravity" or self.seg or not self.survey or not self.survey["valid"]:
+            if (
+                self.entry_watch
+                or self.method != "gravity"
+                or self.seg
+                or not self.survey
+                or not self.survey["valid"]
+            ):
                 return self.abort("unqualified_fixture")
             self.parked = (self.survey, self.datums.copy())
             self.survey = self.decoder = self.calibration_sequence = None
@@ -243,10 +271,20 @@ class Estimator:
             # seek loses all observations, including its candidate history.
             self.seg.invalidate("superseded_free_seek")
             self.seg = None
+        if op == "entry_search":
+            if not self.entry_watch or self.seg or sid != self.session:
+                return self.abort("missing_N1_descent")
+            self.entry_watch.search()
+            return self.status("checking_entry", required=4)
         if op in ("gravity_hold", "free_hold"):
-            if not calibration or self.seg or (op == "free_hold" and sid in self.used):
+            if not calibration or self.entry_watch or self.seg or (op == "free_hold" and sid in self.used):
                 return self.abort("unexpected_reference")
             event, data = calibration.begin(msg, self.survey)
+            self.entry_watch = None
+            self.entry_dir = msg.get("direction_xy")
+            if op == "free_hold":
+                # Reject a malformed heading before collecting a baseline.
+                EntryWatch(self.decoder.tool, self.survey["datum_mm"], self.entry_dir, self.last_seen)
             self.session = sid if op == "free_hold" else None
             return self.status(event, **data)
         if op == "commit":
@@ -302,8 +340,13 @@ class Estimator:
                 if self.require_level and self.survey is not None:
                     return self.abort("tare_before_new_survey")
                 plane = msg["plane_mm"]
-            self.seg = Segment(self.decoder.tool, msg["stage"], plane, msg.get("direction_xy"))
+            self.seg = MeasuredSegment(self.decoder.tool, msg["stage"], plane, msg.get("direction_xy"))
             if calibration:
+                if self.seg.phase == "N4":
+                    if not self.entry_watch:
+                        return self.abort("missing_entry_window")
+                    self.seg.entry_proof = self.entry_watch.proof(self.seg.d)
+                    self.entry_watch = None
                 calibration.attach(self.seg, sid, self.last_seen)
             return self.status("seeking", stage=self.seg.phase, plane_mm=float(plane))
         if not self.seg or sid != self.session:
@@ -374,6 +417,10 @@ class Estimator:
             response = calibration.sample(*measured(self.decoder, batch, y))
             if response:
                 event, data = response
+                if event == "local_ready":
+                    self.entry_watch = EntryWatch(
+                        self.decoder.tool, self.survey["datum_mm"], self.entry_dir, y.stamp
+                    )
                 return clean(self.status(event, **data))
             return None
         if self.pending:
@@ -382,6 +429,8 @@ class Estimator:
                 return self.abort(fail)
             return self.after_withdrawal_sample(y)
         if not self.seg:
+            if self.entry_watch and self.entry_watch.sample(y):
+                return self.status("entry_ready", evidence=self.entry_watch.proof(self.entry_dir))
             return None
         if calibration and self.seg.phase == "N4":
             y, normal = measured(self.decoder, batch, y)
@@ -463,6 +512,8 @@ def listen(calibration, method="whitened", verify_unload=False, defer_fit=False,
                     return self.fail("split_bundle_at_command")
                 if cmd.get("op") in (
                     "seek",
+                    "entry_search",
+                    "end_search",
                     "tare",
                     "regrasp",
                     "park",

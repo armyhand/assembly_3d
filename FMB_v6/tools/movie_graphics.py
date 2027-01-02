@@ -4,73 +4,36 @@ from functools import lru_cache
 
 import cv2
 import numpy as np
-from PIL import ImageFont
 
-from blind.geometry import BOARD, bounds
+from blind.feature import feature
+from blind.geometry import rz
+from tools.movie_paint import (
+    BOLD,
+    DEEP,
+    INK,
+    MINT,
+    MONO,
+    NUM,
+    PAPER,
+    REGULAR,
+    SHORT,
+    SUB,
+    TEAL,
+    WARM,
+    WHITE,
+    WIRE,
+    H,
+    W,
+    checkmark,
+    clock,
+    digits,
+    line,
+    text,
+)
+from tools.movie_panel import MapPanel
 from tools.movie_timeline import CAT, PHASES, SEQUENCE, check
 from tools.optical_tape import blocks
 from tools.replay_scene import Scene
-
-W, H = 1920, 1080
-PAPER = (247, 249, 248)
-INK = (15, 36, 49)
-SUB = (73, 99, 110)
-TEAL = (0, 120, 111)
-MINT = (108, 229, 199)
-WARM = (244, 142, 58)
-DEEP = (25, 51, 65)
-WHITE = (255, 255, 255)
-WIRE = (207, 220, 224)
-ORANGE = (188, 76, 9)
-BOLD = "/usr/share/fonts/opentype/noto/NotoSansCJK-Bold.ttc"
-REGULAR = "/usr/share/fonts/opentype/noto/NotoSansCJK-Regular.ttc"
-MONO = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf"
-NUM = "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf"
-SHORT = ("AO 异形", "方圆双轴", "六边形", "L 形", "椭圆", "五边形", "圆角矩形", "五角星", "三圆轴")
-
-
-@lru_cache(maxsize=80)
-def font(size, path):
-    return ImageFont.truetype(path, size=size, index=2 if path.endswith(".ttc") else 0)
-
-
-@lru_cache(maxsize=4096)
-def raster(text, size, path):
-    f = font(size, path)
-    tile = f.getmask(text, mode="L")
-    w, h = tile.size
-    a = np.asarray(tile, dtype="u1").reshape(h, w)
-    return a[:, :, None].astype("f4") / 255.0
-
-
-def text(a, word, x, cy, size=24, col=INK, face=REGULAR, align="left"):
-    if not str(word):
-        return 0
-    mask = raster(str(word), size, face)
-    h, w = mask.shape[:2]
-    x = int(x - (w if align == "right" else w / 2 if align == "center" else 0))
-    y = round(cy - h / 2)
-    if x < 0 or y < 0 or x + w > a.shape[1] or y + h > a.shape[0]:
-        raise ValueError(f"outside {word} {x} {y} {w} {h}")
-    region = a[y : y + h, x : x + w]
-    region[:] = (1.0 - mask) * region + mask * np.asarray(col, np.float32)
-    return w
-
-
-def digits(a, s, x, y, size, col=INK, face=MONO):
-    # Constant baseline for rapidly changing timecodes.
-    width = raster("0", size, face).shape[1]
-    for i, k in enumerate(s):
-        text(a, k, x + i * width, y + (int(size * 0.3) if k == "." else 0), size, col, face)
-
-
-def clock(t):
-    n = int(t * 10 + 0.00001)
-    return f"{n // 36000:02d}:{n // 600 % 60:02d}:{n // 10 % 60:02d}.{n % 10}"
-
-
-def line(a, x, y, x1, y1, c, w=1):
-    cv2.line(a, (int(x), int(y)), (int(x1), int(y1)), c, w, cv2.LINE_AA)
 
 
 def symbol(a, k, x, y, size, c):
@@ -80,76 +43,6 @@ def symbol(a, k, x, y, size, c):
     for q in CAT[k].tips:
         xy = np.rint(((q - mid) * [scale, -scale] + [x, y]) * 16.0).astype("i4")
         cv2.fillPoly(a, [xy], c, cv2.LINE_AA, shift=4)
-
-
-def checkmark(a, x, y, col):
-    line(a, x - 6, y, x - 1, y + 5, col, 3)
-    line(a, x - 1, y + 5, x + 8, y - 5, col, 3)
-
-
-def mapxy(p):
-    return np.rint([1343, 922] + np.asarray(p) * [2.08, -2.08]).astype(int)
-
-
-def grid(a, r, i):
-    spot = int(r.cell[i])
-    n = int(r.commits[i])
-    complete = int(r.completed[i])
-    placed = {int(c): k for _, c, k in r.seats[:complete]}
-    for c in range(9):
-        p, q = mapxy(bounds(c))
-        mid = (p + q) // 2
-        color = (220, 241, 236) if c in placed else (255, 236, 214) if c == spot else (240, 244, 245)
-        cv2.rectangle(a, (p[0] + 1, q[1] + 1), (q[0] - 1, p[1] - 1), color, -1)
-        if c in placed:
-            symbol(a, placed[c], *mid, 36, TEAL)
-        else:
-            text(a, str(c + 1), mid[0], mid[1], 24, ORANGE if c == spot else (151, 170, 178), NUM, "center")
-    for u in [0, 57, 106, 164.5]:
-        v = mapxy([u, 0])
-        line(a, v[0], 580, v[0], 922, WIRE)
-    for u in [0, 56, 111, 164.5]:
-        v = mapxy([0, u])
-        line(a, 1343, v[1], 1685, v[1], WIRE)
-    for j, pt, cell in r.added[:n]:
-        x, y = mapxy(pt)
-        cv2.circle(a, (x, y), 4, WHITE, -1, cv2.LINE_AA)
-        cv2.circle(a, (x, y), 3, TEAL, -1, cv2.LINE_AA)
-        if (i - j) < 110:
-            cv2.circle(a, (x, y), 8, TEAL, 2, cv2.LINE_AA)
-    if i < len(r.force) and r.phase[i] in ("N1", "N3", "N4", "UNLOAD", "REFRESH") and spot >= 0:
-        # Current search location below comes from the planner's ray plus the
-        # decoded tool pose. It is not a contact or an observed hole outline.
-        if np.isfinite(r.measured[i]).all():
-            k = r.kind[i]
-            M = r.rotation[i]
-            rim = CAT[k].rim
-            tip = r.measured[i] + M @ rim[np.argmin(rim @ M[2])]
-            x, y = mapxy(tip[:2] - BOARD[:2])
-            d = r.direction[i] * [1, -1]
-            if 1331 <= x <= 1697 and 568 <= y <= 934:
-                cv2.circle(a, (x, y), 7, WHITE, -1, cv2.LINE_AA)
-                cv2.circle(a, (x, y), 5, ORANGE, -1, cv2.LINE_AA)
-                if abs(d).sum() > 0.2:
-                    cv2.arrowedLine(
-                        a,
-                        (x, y),
-                        tuple(np.rint(d * 22 + [x, y]).astype(int)),
-                        ORANGE,
-                        2,
-                        cv2.LINE_AA,
-                        tipLength=0.40,
-                    )
-    u = 1722
-    text(a, "已完成探测", u, 609, 22, SUB)
-    text(a, f"{r.closed_probes[i]:03d}", u - 2, 652, 43, INK, NUM)
-    line(a, u, 690, 1881, 690, WIRE)
-    text(a, "入图点数", u, 718, 22, SUB)
-    text(a, f"{n:03d}", u - 2, 760, 43, TEAL, NUM)
-    line(a, u, 798, 1881, 798, WIRE)
-    text(a, "已装件数", u, 828, 22, SUB)
-    text(a, f"{complete}", u - 2, 873, 43, TEAL, NUM)
-    text(a, "/ 9", u + 34, 877, 25, SUB, MONO)
 
 
 def strip(r, complete, current):
@@ -211,12 +104,6 @@ def header(r):
     text(a, "仿真时钟", 1453, 42, 24, (206, 222, 228))
     a[84:962, 1296:1308] = PAPER
     a[510:962, 1308:] = WHITE
-    text(a, "触觉地图", 1341, 546, 27, INK, BOLD)
-    text(a, "格内编号为孔区", 1882, 548, 19, SUB, REGULAR, "right")
-    cv2.circle(a, (1348, 943), 5, TEAL, -1, cv2.LINE_AA)
-    text(a, "已入图接触点", 1362, 943, 18, SUB)
-    cv2.circle(a, (1512, 943), 5, ORANGE, -1, cv2.LINE_AA)
-    text(a, "尖端估计与探测方向", 1526, 943, 18, SUB)
     a[822:962, 0:1296] = WHITE
     line(a, 595, 848, 595, 939, WIRE)
     return a
@@ -231,7 +118,7 @@ PAD_LIMIT = 0.12
 def pad_maps(r):
     mask = np.zeros(r.n, bool)
     mask[r.display] = True
-    mask &= (r.cell >= 0) & np.isin(r.phase, ["N1", "N3", "N4", "UNLOAD", "REFRESH"])
+    mask &= (r.cell >= 0) & np.isin(r.phase, ["N1", "ENTRY_SEARCH", "N3", "N4", "UNLOAD", "REFRESH"])
     needed = mask | (r.phase == "FREE_HOLD")
     maps = {}
     ref = None
@@ -303,8 +190,20 @@ def probe_note(r, i):
         return None
     if added:
         label = "孔缘点已入图"
+    elif reason == "entry_boundary":
+        label = "到达边界，未确认浅入"
     elif reason == "short_flank":
         label = "轴端余量不足，取消偏转"
+    elif reason == "preload_collapse":
+        label = "预载骤降，停止寻壁"
+    elif reason in ("entry_overload", "entry_guard", "entry_grip_or_clearance"):
+        label = "浅入认证触发保护"
+    elif reason in ("compressive_contact", "axial_contact", "load_ceiling", "rapid_loading"):
+        label = "受载保护，本次未取点"
+    elif reason in ("return_stall", "reverse_load"):
+        label = "退让异常，本次未取点"
+    elif reason.startswith("pivot_"):
+        label = "偏转异常，撤销候选"
     elif reason == "withdrawal_alert":
         label = "撤回预警，丢弃观测"
     elif reason == "accepted":
@@ -317,7 +216,78 @@ def probe_note(r, i):
             "rim": "支撑未通过复核",
             "shallow": "下探深度不足",
         }.get(kind, "本次未新增点")
-    return f"{cell + 1} 号区    /    {label}", added
+    return f"第 {r.decision[time]} 步    /    {cell + 1} 号区    /    {label}", added
+
+
+@lru_cache(maxsize=160)
+def cap_panel(k, heading):
+    """Plan view of known peg in its command orientation. No hole or contact truth."""
+    t, f = CAT[k], feature(k)
+    y = np.deg2rad(heading)
+    R = rz(y) @ f.Q
+    v = t.rim @ R.T
+    local = v[:, :2]
+    shift = (np.min(local, axis=0) + np.max(local, axis=0)) * 0.5
+    xy = np.rint((local - shift) * [1.95, -1.95] + [71, 72]).astype("i4")
+    panel = np.full((145, 306, 3), DEEP, dtype="u1")
+    for part in np.split(xy, np.cumsum([len(x) for x in t.tips])[:-1]):
+        cv2.fillPoly(panel, [part], (62, 104, 119), cv2.LINE_AA)
+        cv2.polylines(panel, [part], True, MINT, 2, cv2.LINE_AA)
+    tip = xy[f.index]
+    d = np.array([np.cos(y), -np.sin(y)])
+    cv2.circle(panel, tip, 6, WARM, -1, cv2.LINE_AA)
+    cv2.arrowedLine(
+        panel,
+        tuple(np.rint(tip - d * 23).astype(int)),
+        tuple(np.rint(tip + d * 17).astype(int)),
+        (255, 196, 104),
+        2,
+        cv2.LINE_AA,
+        tipLength=0.23,
+    )
+    text(panel, "固定探测区", 150, 33, 22, WHITE, BOLD)
+    text(panel, f"倾角  {np.rad2deg(f.tilt):.1f}°", 150, 77, 20, MINT)
+    text(panel, f"方向  {heading:.1f}°", 150, 112, 20, MINT)
+    return panel
+
+
+def probe_panel(a, r, i):
+    stage = r.phase[i]
+    if r.cell[i] < 0 or stage not in ("FREE_HOLD", "N1", "ENTRY_SEARCH", "N3", "N4"):
+        return
+    k = int(r.kind[i])
+    if r.contact_zone[i] != feature(k).index:
+        raise ValueError("mismatched feature label")
+    a[160:305, 24:330] = cap_panel(k, r.heading[i])
+    if stage not in ("N1", "ENTRY_SEARCH", "N3") or np.isfinite(r.flank[i]):
+        return
+    delta = r.plane - r.measured[i, 2] - np.min(CAT[k].rim @ r.rotation[i, 2])
+    a[105:198, 901:1272] = DEEP
+    text(a, "尖端深度估计", 918, 131, 22, WHITE, BOLD)
+    text(a, f"{delta:.3f} mm", 1251, 131, 22, MINT, NUM, "right")
+    if stage == "N1":
+        msg = "竖直下探　目标 0.64 mm"
+    elif stage == "ENTRY_SEARCH":
+        msg = "前进刚度高　侧向与高度柔顺"
+        if r.entry_result[i] == "entry_boundary":
+            msg = "已到探测边界，停止滑动"
+        elif r.entry_result[i] in ("entry_overload", "entry_guard", "entry_grip_or_clearance"):
+            msg = "保护中止，撤销本次观测"
+        elif r.confirmation[i]:
+            msg = f"浅入与低载复核　{int(r.confirmation[i])} / 4 拍"
+        a[198:279, 901:1272] = DEEP
+        trigger = {"plane": "触板", "obstructed_descent": "受阻", "shallow": "深度不足"}[r.origin_reason[i]]
+        text(a, f"{trigger}后贴板", 918, 218, 19, WHITE)
+        value = max(0.0, r.progress[i])
+        text(a, f"{value:.2f} / {r.search_limit[i]:.2f} mm", 1251, 218, 18, MINT, NUM, "right")
+        a[249:257, 918:1251] = (71, 100, 115)
+        right = 918 + round(np.clip(value / r.search_limit[i], 0.0, 1.0) * 333)
+        a[249:257, 918:right] = MINT
+    else:
+        msg = ("认证通过" if r.recovered[i] else "直接浅入") + "　定高与侧向柔顺"
+        if r.hold[i]:
+            msg = f"孔壁预载复核　{int(r.hold[i])} / 5 拍"
+    text(a, msg, 918, 172, 20, MINT)
 
 
 class Graphics:
@@ -327,6 +297,7 @@ class Graphics:
         self.pads = pad_maps(r)
         self.legend, self.lut = pad_legend()
         self.static = header(r)
+        self.map_panel = MapPanel(r.board)
         self.working = self.static.copy()
         self.strips = [strip(r, j, k) for j, k in enumerate((*SEQUENCE, -1))]
         self.r.mag = np.linalg.norm(r.force, axis=1)
@@ -357,10 +328,11 @@ class Graphics:
         text(a, "离线三维回放   /   连续变速", 43, 127, 22, WHITE, BOLD)
         text(a, "整臂视角", 1335, 116, 23, SUB, BOLD)
         pad_panel(a, self, i)
+        probe_panel(a, r, i)
         note = probe_note(r, i)
         if note:
-            a[747:799, 24:421] = INK
-            text(a, note[0], 43, 773, 23, MINT if note[1] else WHITE, BOLD)
+            a[747:799, 24:530] = INK
+            text(a, note[0], 43, 773, 21, MINT if note[1] else WHITE, BOLD)
         if r.phase[i] in ("ENTRY_TEST", "INSERT", "SEAT", "RESEAT", "RELAX", "VERIFY_UNLOAD"):
             delta = r.plane - r.measured[i, 2] - np.max(CAT[r.kind[i]].rim @ r.rotation[i, 2])
             a[105:150, 919:1272] = DEEP
@@ -387,10 +359,31 @@ class Graphics:
         k = r.held[i]
         if stage == "N1" and r.cell[i] < 0:
             label = "触面定高" if r.completed[i] == 0 else "换件后复核板高"
+            if r.extended[i]:
+                label = "换件后在扩展位置测高"
+        if stage == "UNLOAD" and r.entry_result[i] == "entry_boundary":
+            label = "触及边界后卸载"
         if stage == "UNLOAD" and r.cell[i] < 0:
             label = "抬升与净空确认"
         if stage == "UNLOAD" and r.flank_veto[i]:
             label = "取消偏转并卸载"
+        if stage == "UNLOAD" and r.unload_reason[i] == "preload_collapse":
+            label = "预载骤降，停止并卸载"
+            values = r.collapse_history[i]
+            a[105:252, 901:1272] = DEEP
+            text(a, "触发时末四拍力矩模", 919, 130, 22, WHITE, BOLD)
+            text(a, "N·mm", 1251, 130, 20, MINT, REGULAR, "right")
+            for j, tau in enumerate(values):
+                x = 957 + j * 86
+                text(a, f"{tau:.2f}", x, 171, 23, MINT if j < 3 else WARM, NUM, "center")
+                text(a, ("−60", "−40", "−20", "0 ms")[j], x, 201, 17, WHITE, REGULAR, "center")
+            text(a, "末拍低于前三拍峰值的一半", 919, 232, 18, WHITE)
+        if stage == "UNLOAD" and r.unload_reason[i] in (
+            "entry_overload",
+            "entry_guard",
+            "entry_grip_or_clearance",
+        ):
+            label = "浅入保护，停止并卸载"
         if stage == "ENTRY_TEST" and r.entry[i]:
             label = "各轴入孔已确认"
         if stage == "INSERT" and r.entry[i]:
@@ -415,11 +408,13 @@ class Graphics:
         elif stage in ("N1", "N2", "UNLOAD", "FIT_WAIT"):
             detail = f"{SHORT[k]}    /    水平板面参考"
         elif stage == "CLEARANCE":
-            detail = f"{SHORT[k]}    /    保持净空并调整姿态" if r.kind[i] >= 0 else "空爪    /    转移至料盘"
+            detail = (
+                f"{SHORT[k]}    /    保持净空并调整姿态" if r.kind[i] >= 0 else "空爪    /    转移至料盘"
+            )
         else:
             detail = f"{SHORT[k]}    /    取件与空载标定"
         text(a, detail, 35, 921, 23, SUB)
-        grid(a, r, i)
+        self.map_panel.paint(a, r, i)
         trend(a, r, i)
         a[962:970] = WIRE
         a[962:970, : int(W * i / (r.n - 1))] = TEAL

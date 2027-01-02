@@ -1,4 +1,4 @@
-"""Read an actual deflection frame from the middle-ranked, verified film."""
+"""Extract a deflection frame and matching insets from the verified films."""
 
 import argparse
 from pathlib import Path
@@ -8,7 +8,32 @@ import numpy as np
 
 from report.charts import DIR, HERE
 from tools.movie_timeline import half_arc
+from tools.v6_evidence import rows
 from tools.v6_results import digest, load, require
+
+
+def matching(directory, films):
+    movie = next(m for m in films if m["seed"] == 28)
+    path = directory / movie["filename"]
+    require(digest(path) == movie["sha256"], "match video and record differ")
+    updates = rows(DIR / movie["map_checks"]["file"])
+    cap = cv2.VideoCapture(str(path), cv2.CAP_FFMPEG, [cv2.CAP_PROP_N_THREADS, 3])
+    tiles = []
+    try:
+        for step in (103, 138, 142):
+            e = next(m for m in updates if m["target"] and m["step"] == step and m["new_fit"])
+            frame = e["score_frame"]
+            require(cap.set(cv2.CAP_PROP_POS_FRAMES, frame), "cannot seek match panel")
+            ok, image = cap.read()
+            require(ok and abs(cap.get(cv2.CAP_PROP_POS_FRAMES) - frame - 1) < 0.01, "wrong panel")
+            tiles.append(image[160:590, 24:330])
+    finally:
+        cap.release()
+    gap = np.full((430, 12, 3), 255, dtype=np.uint8)
+    cases = np.hstack((tiles[0], gap, tiles[1], gap, tiles[2]))
+    target = HERE / "figures" / "match_examples.png"
+    require(cv2.imwrite(str(target), cases), "cannot save match examples")
+    print(movie["seed"], target.name)
 
 
 def still(directory, frame=None):
@@ -40,6 +65,7 @@ def still(directory, frame=None):
     target = HERE / "figures" / "replay.jpg"
     require(cv2.imwrite(str(target), image, [cv2.IMWRITE_JPEG_QUALITY, 96]), "cannot save still")
     print(movie["seed"], frame, source, stamp, target.name)
+    matching(directory, films)
 
 
 if __name__ == "__main__":

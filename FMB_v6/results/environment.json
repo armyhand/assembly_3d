@@ -27,21 +27,21 @@
     "CUDA_VISIBLE_DEVICES": "",
     "PYTHONPATH": null
   },
-  "protocol_sha256": "b9b89330dda433125fe18a339ca5a88168a976775af638348b30267fd75dbeb2",
-  "locked_file_count": 106,
+  "protocol_sha256": "44245404f6e4c130e1f83e12ba0071d97a272a21f99b66233c17aa04886ce31f",
+  "locked_file_count": 109,
   "batch_start_commands": [
-    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 11 24 18 22",
-    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 13 14 21 27",
-    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 10 12 15 16",
-    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 17 19 20 23",
-    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 25 26 28 29"
+    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 10 --select 19 29 22 11 13 14 20 28 23 27 10 12 15 16 17 18 21 24 25 26"
   ],
-  "frozen_utc": "2027-01-01T20:04:51+00:00",
+  "frozen_utc": "2027-01-02T06:35:28+00:00",
   "batch_start_utc": [
-    "2027-01-01T20:04:51+00:00",
-    "2027-01-01T20:15:29+00:00",
-    "2027-01-01T20:22:36+00:00",
-    "2027-01-01T20:45:42+00:00",
-    "2027-01-01T21:47:10+00:00"
-  ]
+    "2027-01-02T06:35:28+00:00"
+  ],
+  "captured_utc": "2027-01-02T06:36:07+00:00",
+  "scheduling": {
+    "intervals": 0,
+    "affected_count": 0,
+    "total_seconds": 0,
+    "max_seconds": 0,
+    "effect": "No manual suspension of synchronous physics processes."
+  }
 }

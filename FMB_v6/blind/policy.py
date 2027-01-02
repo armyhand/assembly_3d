@@ -17,7 +17,10 @@ from . import manifold_v6 as mf
 from . import stl_registration_v5 as registration
 from .contact import unit
 from .corridor import plan_probe
+from .feature import DEPTH, feature
 from .geometry import BOARD, bounds, rz, wrap
+from .heading import DIRECTIONS, snap, supported, wall_window
+from .heading import directions as heading_options
 from .lookahead import release_plan
 from .motion import GuardStop
 from .probe import Probe
@@ -155,10 +158,13 @@ class Track:
         self.grid = None
         self.blocked = []
         self.pockets = []
+        self.traversed = []
         self.partial = []
 
     def add(self, r):
         self.actions.append(r.action)
+        if not r.withdrawal.get("alert"):
+            self.traversed.extend(getattr(r, "entry_trace", [])[::10])
         self.top.extend(r.top)
         self.free.extend(r.free)
         if len(r.free) >= 4:
@@ -305,8 +311,7 @@ class Track:
             anchors = anchors[inside]
         if n < 6 or self.stale > 1 or p is None:
             for centre in anchors:
-                for angle in self.phase + np.arange(16) * np.pi / 8:
-                    d = direction(angle)
+                for d in DIRECTIONS:
                     ray = centre + np.arange(2.0, 28.0, 1.5)[:, None] * d
                     stay = np.all((ray >= lo - 1.0) & (ray <= hi + 1.0), axis=1)
                     ray = ray[stay]
@@ -330,7 +335,8 @@ class Track:
                 if np.linalg.norm(d) < 0.99:
                     continue
                 # Starting inside the inferred cavity makes a lateral first-contact test possible.
-                a = r - d * 6.4
+                d = snap(d)
+                a = r - d * 5.4
                 if not (np.all(a > lo + 1.0) and np.all(a < hi - 1.0)):
                     continue
                 candidates.append((a, d, r, prop["gain"], prop["unvisited"], "local"))
@@ -346,19 +352,28 @@ class Track:
                 missing = int(best.support[idx] < 2)
                 sites = prof.sites[prof.indices == idx] @ R.T + u[:2]
                 normals = prof.normals[prof.indices == idx] @ R.T
-                for j in np.argsort(-nearest(sites, self.points))[:6]:
-                    a = sites[j] + 6.2 * normals[j]
-                    if np.all(a > lo + 0.75) and np.all(a < hi - 0.75):
-                        candidates.append(
-                            (
-                                a,
-                                -normals[j],
-                                sites[j],
-                                0.64 + missing * 0.8,
-                                missing,
-                                "axis" if missing else "refine",
+                # A narrow passage can cut off a long approach after a release.
+                # Offer a second origin on the SAME inward normal, and spread
+                # the sites over the corresponding loop if a first attempt failed.
+                ids = np.argsort(-nearest(sites, self.points))[:6]
+                if self.stale:
+                    extra = np.arange(0, len(sites), max(1, len(sites) // 20))
+                    ids = np.unique(np.r_[ids, extra])
+                for j in ids:
+                    heading = snap(-normals[j])
+                    for back in (5.4, 3.3) if self.stale else (5.4,):
+                        a = sites[j] - back * heading
+                        if np.all(a > lo + 0.75) and np.all(a < hi - 0.75):
+                            candidates.append(
+                                (
+                                    a,
+                                    heading,
+                                    sites[j],
+                                    0.64 + missing * 0.8,
+                                    missing,
+                                    "axis" if missing else "refine",
+                                )
                             )
-                        )
         if not candidates:
             return None, {}
         loc = np.stack([v[2] for v in candidates])
@@ -399,8 +414,14 @@ class Track:
         sweep_gain = np.zeros(len(x))
         if p is not None:
             side = np.stack([-d[:, 1], d[:, 0]], axis=1)
+            # The same fixed physical section is used in the feasibility
+            # estimate and the actual reach test. Include both clipped ends.
+            cap = feature(probe.kind)
+            tail = DEPTH / np.tan(cap.tilt)
+            half = cap.width * 0.93
             stencil = np.stack(
-                [x, x - 2.6 * d, x + 0.7 * d, x - 1.6 * d + side * 2.0, x - 1.6 * d - side * 2.0], axis=1
+                [x, x - tail * d, x + 0.55 * d, x - tail * d + side * half, x - tail * d - side * half],
+                axis=1,
             )
             routes = x[:, None, :] + (loc - x)[:, None, :] * np.linspace(0.0, 1.15, 10)[None, :, None]
             measurements = np.concatenate((stencil, routes), axis=1)
@@ -466,11 +487,27 @@ class Track:
             top = max(score[batch])
             proposals.sort(key=lambda t: -t[1] * (score[t[0]] / top) ** 1.25)
             for index, value, mi, proposal in proposals:
+                j = base + int(np.flatnonzero(batch == index)[0])
                 a, vec, rim, _, _, source = candidates[index]
-                travel = min(32.0, np.linalg.norm(rim - a) + 9.5) if source != "ray" else 30.0
+                travel = min(32.0, np.linalg.norm(rim - a) + 12.0) if source != "ray" else 30.0
+                accepted, forecast = wall_window(self, probe, a, vec, travel)
+                if not accepted:
+                    continue
+                # v6's directed proposal is evaluated at the actual heading.
+                # A proposed first hit may be wrong: retain room for recovery.
+                choice = next(heading_options(self, a, vec, locked=True), None)
+                if choice is None:
+                    continue
+                vec, heading = choice
+                heading["footprint"] = forecast
                 depth = probe_depth(probe, self.stale)
                 cmd = Probe(self.cell, a, vec, 0.47, depth, float(travel), source, value)
+                cmd.heading = heading
                 needed = 2.2 if source == "ray" else max(2.0, float(np.linalg.norm(rim - a)) - 0.95)
+                if forecast:
+                    needed = max(2.0, forecast["first_exit_mm"] + 0.45)
+                elif source == "ray" and fields is not None and fields["hit"][j] >= 0.40:
+                    needed = max(needed, np.linalg.norm(rim - a) - 0.95)
                 ok, count = plan_probe(probe, cmd, placed, plane, needed)
                 attempts += count
                 if not ok:
@@ -493,13 +530,7 @@ class Track:
 
 
 def probe_depth(tool, stale):
-    # Broad, multi-shaft and rounded tools need shallow cuts to avoid two
-    # simultaneous features. Keep the 0.48 mm free-depth precondition.
-    if tool.stem == "star":
-        return 1.30 if stale < 2 else 0.96
-    if tool.stem in ("oval", "trible", "hexagonal", "double"):
-        return 0.88 if stale < 2 else 0.76
-    return 1.04 if stale < 2 else 0.84
+    return DEPTH
 
 
 def arbitration(global_score, local_score, priority, probability, information, confirmed, retries):
@@ -625,8 +656,10 @@ class Policy:
         eligible = np.flatnonzero(np.isin(self.gridcell, list(byid)))
         grid = self.grid[eligible]
         owners = self.gridcell[eligible]
-        history = [a.start for t in self.tracks for a in t.actions]
-        swept = [p for t in self.tracks for p in (t.free + t.top + t.points + t.blocked)]
+        history = [a.start for t in self.tracks for a in t.actions] + [
+            x for t in self.tracks for x in t.traversed
+        ]
+        swept = [p for t in self.tracks for p in (t.free + t.top + t.points + t.blocked + t.traversed)]
         distance = nearest(grid, history, 12.0)
         position = distance / (distance + 4.0)
         # Evaluate a near-plane strip, including its sides, in the intended
@@ -651,6 +684,14 @@ class Policy:
                 scores[ix[r > r.min() + 1.0e-7]] = -1.0
             else:
                 scores[ix[np.any((grid[ix] < lo + 5.0) | (grid[ix] > hi - 5.0), axis=1)]] = -1.0
+            # An opening more than the whole entry budget away cannot
+            # receive this cap. This cheap bound avoids forecasting 16
+            # expensive sweeps at a site on a well-supported solid region.
+            m = supported(t)
+            if m is not None and not getattr(self, "unrestricted_forecast", False):
+                profile = t.profiles[m.kind]
+                sdf = mf._project(m.pose[None, :], grid[ix], profile.segments)[0, :, 0]
+                scores[ix[sdf > 9.0]] = -1.0
         scores[distance < 1.6] = -1.0
         ranked = np.argsort(-scores, kind="stable")
         trials = 0
@@ -658,8 +699,13 @@ class Policy:
             if scores[index] <= 0.0:
                 break
             t = byid[owners[index]]
-            for turn in (0, 1, -1, 2, -2, 3):
-                vec = direction(angles[index] + turn * np.pi / 3)
+            for vec, heading in heading_options(t, grid[index], directions[index]):
+                forecast = None
+                if not getattr(self, "unrestricted_forecast", False):
+                    valid, forecast = wall_window(t, tool, grid[index], vec, 29.0)
+                    if not valid:
+                        continue
+                heading["footprint"] = forecast
                 a = Probe(
                     t.cell,
                     grid[index],
@@ -670,7 +716,9 @@ class Policy:
                     "global",
                     float(scores[index]),
                 )
-                ok, num = plan_probe(tool, a, self.placed, self.plane, 3.0)
+                a.heading = heading
+                needed = max(3.0, forecast["first_exit_mm"] + 0.45) if forecast else 3.0
+                ok, num = plan_probe(tool, a, self.placed, self.plane, needed)
                 trials += num
                 if ok:
                     return a, dict(

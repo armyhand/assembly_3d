@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="990" height="294" viewBox="0 0 990 294" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<rect x="0" y="0" width="990" height="294" fill="white" stroke="none" stroke-width="1"/>
+<text x="32" y="21" text-anchor="start" font-weight="600" font-size="18" fill="#122f40">第 57 步   力矩模 / N·mm</text>
+<text x="39" y="227" text-anchor="end" font-weight="400" font-size="16" fill="#496677">0</text>
+<path d="M 48.00,221.00 286.00,221.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="39" y="185" text-anchor="end" font-weight="400" font-size="16" fill="#496677">2</text>
+<path d="M 48.00,179.00 286.00,179.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="39" y="143" text-anchor="end" font-weight="400" font-size="16" fill="#496677">4</text>
+<path d="M 48.00,137.00 286.00,137.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="39" y="101" text-anchor="end" font-weight="400" font-size="16" fill="#496677">6</text>
+<path d="M 48.00,95.00 286.00,95.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="39" y="59" text-anchor="end" font-weight="400" font-size="16" fill="#496677">8</text>
+<path d="M 48.00,53.00 286.00,53.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 51.00,84.77 124.00,76.47 197.00,78.00 " fill="none" stroke="#3c6998" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 197.00,78.00 270.00,207.23 " fill="none" stroke="#b45727" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="51.0" cy="84.76879613536053" r="5" fill="#3c6998"/>
+<text x="51.0" y="118" text-anchor="middle" font-weight="600" font-size="16.5" fill="#3c6998">6.49</text>
+<text x="51.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">-60</text>
+<circle cx="124.0" cy="76.4698423977959" r="5" fill="#3c6998"/>
+<text x="124.0" y="118" text-anchor="middle" font-weight="600" font-size="16.5" fill="#3c6998">6.88</text>
+<text x="124.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">-40</text>
+<circle cx="197.0" cy="77.9991481851861" r="5" fill="#3c6998"/>
+<text x="183.0" y="118" text-anchor="middle" font-weight="600" font-size="16.5" fill="#3c6998">6.81</text>
+<text x="197.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">-20</text>
+<circle cx="270.0" cy="207.22705497111616" r="5" fill="#b45727"/>
+<text x="288.0" y="193.22705497111616" text-anchor="middle" font-weight="600" font-size="16.5" fill="#b45727">0.66</text>
+<text x="270.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">0</text>
+<text x="163" y="278" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">相对触发时刻 / ms</text>
+<text x="350" y="21" text-anchor="start" font-weight="600" font-size="18" fill="#122f40">第 58 步   力矩模 / N·mm</text>
+<text x="357" y="227" text-anchor="end" font-weight="400" font-size="16" fill="#496677">0</text>
+<path d="M 366.00,221.00 604.00,221.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="357" y="185" text-anchor="end" font-weight="400" font-size="16" fill="#496677">2</text>
+<path d="M 366.00,179.00 604.00,179.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="357" y="143" text-anchor="end" font-weight="400" font-size="16" fill="#496677">4</text>
+<path d="M 366.00,137.00 604.00,137.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="357" y="101" text-anchor="end" font-weight="400" font-size="16" fill="#496677">6</text>
+<path d="M 366.00,95.00 604.00,95.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="357" y="59" text-anchor="end" font-weight="400" font-size="16" fill="#496677">8</text>
+<path d="M 366.00,53.00 604.00,53.00 " fill="none" stroke="#b8cbd3" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 369.00,76.07 442.00,75.47 515.00,68.72 " fill="none" stroke="#3c6998" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 515.00,68.72 588.00,205.86 " fill="none" stroke="#b45727" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="369.0" cy="76.06856356417774" r="5" fill="#3c6998"/>
+<text x="369.0" y="118" text-anchor="middle" font-weight="600" font-size="16.5" fill="#3c6998">6.90</text>
+<text x="369.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">-60</text>
+<circle cx="442.0" cy="75.47045181444548" r="5" fill="#3c6998"/>
+<text x="442.0" y="118" text-anchor="middle" font-weight="600" font-size="16.5" fill="#3c6998">6.93</text>
+<text x="442.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">-40</text>
+<circle cx="515.0" cy="68.72323003817047" r="5" fill="#3c6998"/>
+<text x="501.0" y="118" text-anchor="middle" font-weight="600" font-size="16.5" fill="#3c6998">7.25</text>
+<text x="515.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">-20</text>
+<circle cx="588.0" cy="205.8612121039523" r="5" fill="#b45727"/>
+<text x="606.0" y="191.8612121039523" text-anchor="middle" font-weight="600" font-size="16.5" fill="#b45727">0.72</text>
+<text x="588.0" y="246" text-anchor="middle" font-weight="400" font-size="16" fill="#496677">0</text>
+<text x="481" y="278" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">相对触发时刻 / ms</text>
+<rect x="645" y="1" width="342" height="290" fill="#f1f6f7" stroke="none" stroke-width="1"/>
+<text x="817" y="28" text-anchor="middle" font-weight="600" font-size="19" fill="#122f40">同一工位的四次横扫方向</text>
+<path d="M 676.00,141.00 948.00,141.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 815.00,45.00 815.00,233.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="963" y="147" text-anchor="middle" font-weight="400" font-size="15" fill="#496677">+X</text>
+<text x="824" y="55" text-anchor="start" font-weight="400" font-size="15" fill="#496677">+Y</text>
+<path d="M 815.00,141.00 899.07,175.82 " fill="none" stroke="#b45727" stroke-width="4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 899.07,175.82 891.75,167.38 887.92,176.62 Z" fill="#b45727" stroke="#b45727" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="923.0939053038205" y="192.77396158671547" text-anchor="middle" font-weight="700" font-size="21" fill="#b45727">57</text>
+<path d="M 815.00,141.00 730.93,106.18 " fill="none" stroke="#b45727" stroke-width="4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 730.93,106.18 738.25,114.62 742.08,105.38 Z" fill="#b45727" stroke="#b45727" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="706.9060946961795" y="103.22603841328448" text-anchor="middle" font-weight="700" font-size="21" fill="#b45727">58</text>
+<path d="M 815.00,141.00 750.65,205.35 " fill="none" stroke="#006c68" stroke-width="4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 750.65,205.35 761.26,201.81 754.19,194.74 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="732.268506601174" y="230.73149339882605" text-anchor="middle" font-weight="700" font-size="21" fill="#006c68">59</text>
+<path d="M 815.00,141.00 879.35,76.65 " fill="none" stroke="#006c68" stroke-width="4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 879.35,76.65 868.74,80.19 875.81,87.26 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="897.731493398826" y="65.26850660117395" text-anchor="middle" font-weight="700" font-size="21" fill="#006c68">60</text>
+<circle cx="815.0" cy="141.0" r="4" fill="#122f40"/>
+<circle cx="697" cy="261" r="6" fill="#b45727"/>
+<text x="711" y="268" text-anchor="start" font-weight="600" font-size="18" fill="#b45727">触发保护</text>
+<circle cx="834" cy="261" r="6" fill="#006c68"/>
+<text x="848" y="268" text-anchor="start" font-weight="600" font-size="18" fill="#006c68">合格入图</text>
+</svg>

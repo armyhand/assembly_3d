@@ -1,19 +1,19 @@
 {
-  "checked_utc": "2027-01-02T00:23:14+00:00",
-  "digest": "b7f1038ab5e00fdab4474581b23e93d2b73f07c9f0a356afedbb4da757a26fa0",
-  "frames": 260757,
+  "checked_utc": "2027-01-02T09:48:57+00:00",
+  "digest": "e405e0f3d51b856546546f50dce7d6748da508b3d63b59a44743a7e002da9d60",
+  "frames": 147189,
   "tapes": {
     "markers.npz": {
-      "bytes": 1237833990,
-      "sha256": "4caed71df5248c5401e2523e36fe9e668c7a5a46ceaea61ecd4dd128086e10fa"
+      "bytes": 733725450,
+      "sha256": "0864a9c9b56f8f563c62051633f3779bbe10080cabd0b0a335f2fbd2cc6d13de"
     },
     "markers_f64.npz": {
-      "bytes": 2019763441,
-      "sha256": "88ab3b36fb27dc794768960223a9970f24c0baca7649e170b3d8a8d52cf54cf8"
+      "bytes": 1205437375,
+      "sha256": "80b7aa1465b74f28778b31e6041c692415b1f1e34206054207fbf99cfabad312"
     },
     "markers_digital.npz": {
-      "bytes": 775469979,
-      "sha256": "8f18a6fb25cc81cd75476bd2d77870a9c18a94a6539fdf2cff551e15819c6f16"
+      "bytes": 438313808,
+      "sha256": "40778d5d4860767edadcc68f89d05d3e0720064d04c45882cd2db3e466402dec"
     }
   }
 }

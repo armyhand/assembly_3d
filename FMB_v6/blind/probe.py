@@ -9,8 +9,7 @@ from scipy.spatial.transform import Rotation
 
 from .contact import Result, section
 from .frontend import start_window
-from .geometry import BOARD, bounds, ry, rz
-from .kin import LIMIT, ik
+from .geometry import BOARD, bounds
 from .motion import GuardStop, smooth5
 from .tactile import InvalidTactile
 
@@ -28,6 +27,7 @@ class Probe:
     offset: float = 0.0
     second: bool = True
     plan: object = None
+    heading: dict | None = None
 
 
 @dataclass
@@ -58,27 +58,6 @@ def bound_ray(action):
         if abs(d) > 1e-8:
             reach = min(reach, ((h if d > 0 else l) - a) / d)
     return max(0.0, float(reach))
-
-
-def orientation(tool, action):
-    # Symmetric lobes are equivalent for contact; choose a wrist branch near home.
-    g = np.arctan2(action.direction[1], action.direction[0]) + action.offset
-    g0 = np.round(g / tool.period) * tool.period
-    for tilt in (action.tilt, min(action.tilt, 0.42), min(action.tilt, 0.35), 0.29, 0.24, 0.205, 0.168):
-        R = rz(g) @ ry(tilt) @ rz(-g0)
-        tip = tool.rim[np.argmin(tool.rim @ R[2])]
-        at = BOARD + np.r_[action.start, 0.0] - R @ tip
-        try:
-            qs = [
-                ik(at + np.r_[action.direction * s, z], R)
-                for s in (0.0, bound_ray(action) + 0.25)
-                for z in (-2.5, 10.0)
-            ]
-        except ValueError:
-            continue
-        if np.min(LIMIT - np.abs(qs)) > 0.066:
-            return R, tip, tilt
-    raise GuardStop("no safe tilted wrist configuration")
 
 
 def pivot(m, episode, axes, angle=1.3, *, rate_deg_s=4.0):

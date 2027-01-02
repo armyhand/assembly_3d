@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="356" viewBox="0 0 1000 356" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<rect x="0" y="0" width="1000" height="356" fill="#f1f5f7" stroke="none" stroke-width="1"/>
+<text x="24" y="36" text-anchor="start" font-weight="700" font-size="22" fill="#122f40">三圆轴  /  沿运动方向剖视</text>
+<text x="974" y="35" text-anchor="end" font-weight="500" font-size="18" fill="#496677">单位 mm  ·  轴体上段截短</text>
+<rect x="12" y="293" width="522" height="53" fill="#bfced7" stroke="none" stroke-width="1"/>
+<rect x="711" y="293" width="277" height="53" fill="#bfced7" stroke="none" stroke-width="1"/>
+<path d="M 20.00,293.00 980.00,293.00 " fill="none" stroke="#496677" stroke-width="1.5" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 243.87,106.84 266.96,55.82 451.68,139.42 428.59,190.44 Z" fill="#d7efea" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 243.81,106.81 266.90,55.79 451.74,139.45 428.65,190.47 Z" fill="#d7efea" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 490.16,218.30 513.25,167.29 698.09,250.94 675.00,301.96 Z" fill="#d7efea" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 675.00,301.96 698.09,250.94 602.43,207.65 579.34,258.67 Z" fill="#ffdebc" stroke="#b45727" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="675.0" cy="301.96" r="5" fill="#b45727"/>
+<path d="M 654.00,117.00 775.00,117.00 " fill="none" stroke="#006c68" stroke-width="4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 775.00,117.00 765.00,112.00 765.00,122.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="714" y="100" text-anchor="middle" font-weight="600" font-size="18" fill="#006c68">寻壁方向</text>
+<text x="33" y="258" text-anchor="start" font-weight="600" font-size="19" fill="#122f40">其余两轴的最低点</text>
+<text x="33" y="282" text-anchor="start" font-weight="400" font-size="18" fill="#496677">名义净空 7.32 mm</text>
+<text x="780" y="211" text-anchor="start" font-weight="700" font-size="19" fill="#b45727">预选探测区</text>
+<path d="M 770.00,204.00 722.00,204.00 662.00,253.00 " fill="none" stroke="#b45727" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="780" y="248" text-anchor="start" font-weight="400" font-size="18" fill="#122f40">下探 0.64 mm</text>
+<path d="M 770.00,243.00 740.00,243.00 680.00,304.00 " fill="none" stroke="#122f40" stroke-width="1.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="889" y="327" text-anchor="middle" font-weight="500" font-size="18" fill="#122f40">板面</text>
+<text x="620" y="338" text-anchor="middle" font-weight="500" font-size="18" fill="#496677">开口</text>
+</svg>
