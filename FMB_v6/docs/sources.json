@@ -1,0 +1,60 @@
+{
+  "assembly_3d": {
+    "url": "https://github.com/armyhand/assembly_3d.git",
+    "commit": "0a09292faf6e334abc07deb0e2b3bd74d915dd0c",
+    "sha256": {
+      "current_IG_assembly_sweep/cad_axes_v5.py": "ee00bb9879d7689e4589b39f82a1fd9560734ce4d3c7be58f536d4ae15c88432",
+      "current_IG_assembly_sweep/contact_mechanics_v6.py": "f6bea42abeeb81e588a632e9d1ce0ae29d7154440920af447018a5b0009ee2f1",
+      "current_IG_assembly_sweep/current_IG_assembly_sweep_v6.py": "a860941631e451719e8ccc04513d9076351bdc3523304cb772899a221a0a9c28",
+      "current_IG_assembly_sweep/fmb_small_v6.py": "b919a55bb0a900be85353cd30d18f262626f9bb0a8d0b859763d3398ce7fac7d",
+      "current_IG_assembly_sweep/local_supplement_v6.py": "92303a37bad0972f0b2cbde608f64ad90852eb8fc53cddcc588e30d5fda1c5b0",
+      "current_IG_assembly_sweep/manifold_v6.py": "c9fbeca091d9d3669230b572545fbe0298c17490ef02d2178c98ce8119c022aa",
+      "current_IG_assembly_sweep/stl_registration_v5.py": "ddd33b7a3d5c52c664a400654fbb4c6b7f38a6d37a74e57cd23aacbcdd092683",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_L_shaped-pin.stl": "0339b21af0057cfa25c025c89da6f90bffa7ddde6c57b0d376d61bdb43d5af80",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_ao-pin.stl": "7fe5bba71153770e596d6f6e60c115f215d699edaf4a4e607d77a12eb51738d7",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_board_small.stl": "46e3ac5b7488d10856da7c31b1c3d6da88e0557171037dbb7bd43df49b07a7dd",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_double-pin.stl": "470c47fe77394fe4c4073c4925d8781d1bcfaa4eb8548483d39d5f577a99728c",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_hexagonal-pin.stl": "6ad99d5ed55e6e2af0a6a0289eab0ed582efd2716ace0a3660b26f6178d538d2",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_oval-pin.stl": "b4ed1720b61a5d76ee428c9ecc4b63a70d95c651644f7983d09de6d894737758",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_pentagon-pin.stl": "a8eac74952a0cca0d742386aee6449c4006d3ecfc523c477d683a159fdf5c549",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_rectangular-pin.stl": "6d69f384946989328594429ad451f334a95c64766586f7e5f22aace30f52ba64",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_star-pin.stl": "1a4ba40b95ed3ea2f1bf010ff1bd22cdb1c474584a3a4d425ea551a17338a083",
+      "current_IG_assembly_sweep/v6_inputs/fmb_small/peg_trible-pin.stl": "80d3e007ceda992179f5f0f9748a6a7033102c3ba1cc1d6eb87648eb706aafac"
+    }
+  },
+  "manipulation-SLAM": {
+    "url": "https://github.com/armyhand/manipulation-SLAM.git",
+    "commit": "dd7669acf71fed9cd8a2abd4c84c3adab0d15a29",
+    "sha256": {
+      "lbr_demos/lbr_demos_advanced_py/lbr_demos_advanced_py/pose_planning_node_realtime_contact_line_v2.py": "a139f4cee10abcb84a6f058f53365c891778dd5faeec066addb6d0ae3e6840ba",
+      "lbr_demos/lbr_demos_advanced_py/lbr_demos_advanced_py/n3_contact_refinement.py": "7513319f2c186d4ab9e856e0abf7c2885e32d8f3f2465279eb0279ff8d27f8bf",
+      "lbr_demos/lbr_demos_advanced_py/lbr_demos_advanced_py/robot_pivoring_estimate_copy/contact_line_factor_graph_horizontal.py": "646f17744642953ad66b2a95066028ed0008e3425a979dc85e93d0c085cba04b",
+      "lbr_description/urdf/iiwa14/iiwa14_description.xacro": "e0476df318d3f4ea7619c462b1671bc48f67c90b5524d83dd96149704ffdf08a",
+      "lbr_description/urdf/iiwa14/iiwa14.xacro": "521db437043c4674e55d09a1eb84b99d28524833f49f5fad34c720bcec9a7347",
+      "lbr_description/urdf/iiwa14/joint_limits.yaml": "a461cf71c0a07186060e583c43ffea039b52445f65d178b445afb00fb9ee9b55",
+      "lbr_description/meshes/iiwa14/visual/link_4.dae": "2970981bb180c640d23500d01ede31ec4580deaf7fbac4b1db8c2dc8f65f334e",
+      "lbr_description/meshes/iiwa14/visual/link_3.dae": "8acb7e677d6f255c4c2e002f3073ef64828414ba1110ff46f9f305e5387ecc97",
+      "lbr_description/meshes/iiwa14/visual/link_1.dae": "086bf491071049f1019951b4c6b1f6009cdc7ed1e2d50ba84b1737167e098c96",
+      "lbr_description/meshes/iiwa14/visual/link_2.dae": "c8cbcf6c7ef2b36b39e48e0df8bc76c3f6e016e763baee6ff0098f98dbff6e24",
+      "lbr_description/meshes/iiwa14/visual/link_5.dae": "3270a7565e705d80567fcb99ae4db00f7fe699adbfbaaddd9d6ace4bee2b9081",
+      "lbr_description/meshes/iiwa14/visual/link_7.dae": "792dfaf13c1da7881f713a75b3071304395f60ade516d2b38ee4797b147c52dc",
+      "lbr_description/meshes/iiwa14/visual/link_6.dae": "4ddaa4b7c4da6a53d26f76b9439d530c28743b809d137ea8b0b38d5ee1457c20",
+      "lbr_description/meshes/iiwa14/collision/link_6.stl": "0861aa076478d78032e60ce52661e9abc064283ddb9c0432f4b6305feaf780a8",
+      "lbr_description/meshes/iiwa14/collision/link_0.stl": "006e226f22be3fae4619e440517345d744e2e4398218f37efde4b015dcfd0f67",
+      "lbr_description/meshes/iiwa14/collision/link_5.stl": "d86c5d0380c8aa2ca43102caeb812dfdf8b36f93b4a293ccd9b036f33f1dd925",
+      "lbr_description/meshes/iiwa14/collision/link_1.stl": "3224292b5939e6abb91bf53fdab16f80f8e46c4881ae8cd86593fa008e4feb7e",
+      "lbr_description/meshes/iiwa14/collision/link_3.stl": "6d3500c02266961d8e742dae34e8730bc3ea4160f79ed643f8b782a03d7b4e3c",
+      "lbr_description/meshes/iiwa14/collision/link_4.stl": "1d0e7485b2b21a2c41845d7dce5fe8bfd1c05c15bb57ccee63fdbf26d337da11",
+      "lbr_description/meshes/iiwa14/collision/link_7.stl": "60185730c6b94e7b6a64cfbca1d2900db74a43e9dffd0b2908b397589bfca762",
+      "lbr_description/meshes/iiwa14/collision/link_2.stl": "28ac47806ecf751a130e37fcc7d3b9a5404c62df184a270d0ca0fc426e29f4eb"
+    }
+  },
+  "used_TDS": {
+    "title": "Formlabs Grey Resin V5, Rev 01, 20 March 2024",
+    "sha256": "e2c44a4a28cd728166172c6229392fbf06ec562a6c500a5ff57e2ce4c8676d42"
+  },
+  "TacSL_interface": {
+    "source": "source/isaaclab_contrib/isaaclab_contrib/sensors/tacsl_sensor/visuotactile_sensor_data.py",
+    "sha256": "73605718b4fb11f23857e086dabdf3e121a7805f8ae9cf342c558667e833b684"
+  }
+}

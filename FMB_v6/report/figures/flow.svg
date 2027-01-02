@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="515" viewBox="0 0 1000 515" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<rect x="0" y="0" width="1000" height="515" fill="#f1f5f7" stroke="none" stroke-width="1"/>
+<text x="29" y="40" text-anchor="start" font-weight="700" font-size="22" fill="#122f40">一件在手，全局探索、局部探索与试装在每轮竞争</text>
+<rect x="30" y="82" width="253" height="82" fill="#ffffff" stroke="#b8cbd3" stroke-width="1.4"/>
+<text x="156.5" y="116" text-anchor="middle" font-weight="700" font-size="20" fill="#122f40">按库存取件</text>
+<text x="156.5" y="145" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">去皮、重力基准、触高</text>
+<rect x="374" y="82" width="252" height="82" fill="#d7efea" stroke="#006c68" stroke-width="1.4"/>
+<text x="500.0" y="116" text-anchor="middle" font-weight="700" font-size="20" fill="#006c68">三项效用仲裁</text>
+<text x="500.0" y="145" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">先筛选可执行动作</text>
+<rect x="717" y="82" width="253" height="82" fill="#ffffff" stroke="#b8cbd3" stroke-width="1.4"/>
+<text x="843.5" y="116" text-anchor="middle" font-weight="700" font-size="20" fill="#122f40">试装当前件</text>
+<text x="843.5" y="145" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">入孔、落座、复座</text>
+<rect x="374" y="237" width="252" height="82" fill="#ffffff" stroke="#b8cbd3" stroke-width="1.4"/>
+<text x="500.0" y="271" text-anchor="middle" font-weight="700" font-size="20" fill="#122f40">全局或局部探索</text>
+<text x="500.0" y="300" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">当前插销作探头</text>
+<rect x="30" y="237" width="253" height="82" fill="#ffffff" stroke="#b8cbd3" stroke-width="1.4"/>
+<text x="156.5" y="271" text-anchor="middle" font-weight="700" font-size="20" fill="#122f40">更新触觉地图</text>
+<text x="156.5" y="300" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">卸载后解算，拒绝歧义</text>
+<rect x="717" y="237" width="253" height="82" fill="#d7efea" stroke="#006c68" stroke-width="1.4"/>
+<text x="843.5" y="271" text-anchor="middle" font-weight="700" font-size="20" fill="#006c68">松爪后撤回</text>
+<text x="843.5" y="300" text-anchor="middle" font-weight="400" font-size="17" fill="#496677">锁定工位，加入占用</text>
+<path d="M 283.00,123.00 374.00,123.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 374.00,123.00 364.00,118.00 364.00,128.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 626.00,123.00 717.00,123.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 717.00,123.00 707.00,118.00 707.00,128.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 500.00,164.00 500.00,237.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 500.00,237.00 505.00,227.00 495.00,227.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="515" y="204" text-anchor="start" font-weight="400" font-size="17" fill="#122f40">探索胜出</text>
+<text x="671" y="108" text-anchor="middle" font-weight="500" font-size="16" fill="#122f40">试装胜出</text>
+<path d="M 374.00,278.00 283.00,278.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 283.00,278.00 293.00,283.00 293.00,273.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 844.00,164.00 844.00,237.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 844.00,237.00 849.00,227.00 839.00,227.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 156.00,237.00 156.00,199.00 413.00,199.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 413.00,199.00 413.00,164.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 413.00,164.00 408.00,174.00 418.00,174.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="251" y="187" text-anchor="start" font-weight="500" font-size="16" fill="#496677">重算后验</text>
+<path d="M 755.00,164.00 755.00,200.00 601.00,200.00 " fill="none" stroke="#b45727" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 601.00,200.00 601.00,164.00 " fill="none" stroke="#b45727" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 601.00,164.00 596.00,174.00 606.00,174.00 Z" fill="#b45727" stroke="#b45727" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="679" y="188" text-anchor="middle" font-weight="600" font-size="16" fill="#b45727">浅堵后撤回</text>
+<path d="M 844.00,319.00 844.00,362.00 14.00,362.00 14.00,123.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 14.00,123.00 30.00,123.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 30.00,123.00 20.00,118.00 20.00,128.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="500" y="349" text-anchor="middle" font-weight="600" font-size="18" fill="#006c68">仍有待装件，继承地图并换件</text>
+<rect x="31" y="395" width="939" height="89" fill="#e1e9ee" stroke="none" stroke-width="1"/>
+<text x="54" y="429" text-anchor="start" font-weight="700" font-size="19" fill="#122f40">结束条件</text>
+<text x="178" y="429" text-anchor="start" font-weight="400" font-size="18" fill="#122f40">九件均完成，末次撤回后静置，再由独立记录核查十二根轴。</text>
+<text x="54" y="464" text-anchor="start" font-weight="700" font-size="19" fill="#b45727">保护条件</text>
+<text x="178" y="464" text-anchor="start" font-weight="400" font-size="18" fill="#122f40">失去夹持、深部卡滞、无法确认卸载或找不到安全动作，停止发新目标。</text>
+</svg>

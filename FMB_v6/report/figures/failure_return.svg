@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="507" viewBox="0 0 970 507" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<path d="M 10.00,20.00 50.00,20.00 " fill="none" stroke="#006c68" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="60" y="26" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">夹爪实退</text>
+<path d="M 225.00,20.00 265.00,20.00 " fill="none" stroke="#3c6998" stroke-width="3.8" stroke-dasharray="8 4" stroke-linejoin="round"/>
+<text x="275" y="26" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">材料点沿退路位移</text>
+<path d="M 535.00,20.00 575.00,20.00 " fill="none" stroke="#b45727" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="585" y="26" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">反力投影</text>
+<path d="M 753.00,20.00 793.00,20.00 " fill="none" stroke="#993d32" stroke-width="3.8" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<text x="803" y="26" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">0.145 N 保护线</text>
+<text x="257" y="77" text-anchor="middle" font-weight="700" font-size="23" fill="#122f40">种子 14</text>
+<text x="78" y="111" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">沿退路位移（mm）</text>
+<path d="M 78.00,231.91 443.00,231.91 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="61" y="237.9090909090909" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 78.00,181.45 443.00,181.45 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="61" y="187.45454545454547" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0.5</text>
+<path d="M 78.00,131.00 443.00,131.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="61" y="137.0" text-anchor="end" font-weight="400" font-size="18" fill="#496677">1</text>
+<path d="M 351.75,130.00 351.75,242.00 " fill="none" stroke="#8398a4" stroke-width="1.8" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<path d="M 78.00,227.62 100.81,225.87 123.62,223.45 146.44,220.45 169.25,216.86 192.06,212.59 214.88,208.12 237.69,202.87 260.50,197.26 283.31,191.28 306.12,184.66 328.94,177.82 351.75,170.74 374.56,163.10 397.38,155.35 420.19,147.22 443.00,138.75 " fill="none" stroke="#006c68" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="443.0" cy="138.752238035425" r="4.9" fill="#006c68"/>
+<path d="M 78.00,231.98 100.81,232.22 123.62,232.55 146.44,232.57 169.25,233.56 192.06,233.94 214.88,234.40 237.69,234.43 260.50,234.87 283.31,235.03 306.12,235.46 328.94,234.65 351.75,234.70 374.56,235.70 397.38,233.11 420.19,233.60 443.00,232.60 " fill="none" stroke="#3c6998" stroke-width="3.8" stroke-dasharray="8 4" stroke-linejoin="round"/>
+<circle cx="443.0" cy="232.60445687373036" r="4.9" fill="#3c6998"/>
+<text x="78" y="298" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">扫掠方向反力投影（N）</text>
+<path d="M 78.00,426.92 443.00,426.92 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="61" y="432.91525423728814" text-anchor="end" font-weight="400" font-size="18" fill="#496677">-0.3</text>
+<path d="M 78.00,366.41 443.00,366.41 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="61" y="372.4067796610169" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 78.00,326.07 443.00,326.07 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="61" y="332.06779661016947" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0.2</text>
+<text x="78.0" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-320</text>
+<path d="M 78.00,437.00 78.00,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="169.25" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-240</text>
+<path d="M 169.25,437.00 169.25,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="260.5" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-160</text>
+<path d="M 260.50,437.00 260.50,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="351.75" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-80</text>
+<path d="M 351.75,437.00 351.75,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="443.0" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 443.00,437.00 443.00,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 351.75,317.00 351.75,437.00 " fill="none" stroke="#8398a4" stroke-width="1.8" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<path d="M 78.00,337.16 443.00,337.16 " fill="none" stroke="#993d32" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 78.00,421.13 100.81,417.17 123.62,421.31 146.44,414.20 169.25,410.23 192.06,406.47 214.88,400.41 237.69,395.53 260.50,392.46 283.31,385.06 306.12,376.60 328.94,370.97 351.75,363.26 374.56,357.08 397.38,351.90 420.19,343.28 443.00,337.00 " fill="none" stroke="#b45727" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="351.75" cy="363.2604624423967" r="4.3" fill="#b45727"/>
+<circle cx="374.5625" cy="357.0828129494404" r="4.3" fill="#b45727"/>
+<circle cx="397.375" cy="351.89973810542295" r="4.3" fill="#b45727"/>
+<circle cx="420.1875" cy="343.2829271961939" r="4.3" fill="#b45727"/>
+<circle cx="443.0" cy="336.997428186342" r="4.3" fill="#b45727"/>
+<text x="735" y="77" text-anchor="middle" font-weight="700" font-size="23" fill="#122f40">种子 19</text>
+<text x="556" y="111" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">沿退路位移（mm）</text>
+<path d="M 556.00,231.91 921.00,231.91 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="539" y="237.9090909090909" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 556.00,181.45 921.00,181.45 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="539" y="187.45454545454547" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0.5</text>
+<path d="M 556.00,131.00 921.00,131.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="539" y="137.0" text-anchor="end" font-weight="400" font-size="18" fill="#496677">1</text>
+<path d="M 829.75,130.00 829.75,242.00 " fill="none" stroke="#8398a4" stroke-width="1.8" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<path d="M 556.00,231.91 578.81,231.80 601.62,231.84 624.44,231.67 647.25,231.53 670.06,230.60 692.88,229.77 715.69,227.50 738.50,224.43 761.31,220.30 784.12,215.32 806.94,209.40 829.75,202.90 852.56,195.40 875.38,187.81 898.19,179.26 921.00,170.63 " fill="none" stroke="#006c68" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="921.0" cy="170.62879085105774" r="4.9" fill="#006c68"/>
+<path d="M 556.00,231.91 578.81,231.34 601.62,231.82 624.44,231.25 647.25,232.26 670.06,231.35 692.88,232.37 715.69,231.77 738.50,231.36 761.31,231.12 784.12,231.85 806.94,231.39 829.75,231.06 852.56,231.21 875.38,232.01 898.19,231.71 921.00,231.52 " fill="none" stroke="#3c6998" stroke-width="3.8" stroke-dasharray="8 4" stroke-linejoin="round"/>
+<circle cx="921.0" cy="231.5170249169663" r="4.9" fill="#3c6998"/>
+<text x="556" y="298" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">扫掠方向反力投影（N）</text>
+<path d="M 556.00,426.92 921.00,426.92 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="539" y="432.91525423728814" text-anchor="end" font-weight="400" font-size="18" fill="#496677">-0.3</text>
+<path d="M 556.00,366.41 921.00,366.41 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="539" y="372.4067796610169" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 556.00,326.07 921.00,326.07 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="539" y="332.06779661016947" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0.2</text>
+<text x="556.0" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-320</text>
+<path d="M 556.00,437.00 556.00,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="647.25" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-240</text>
+<path d="M 647.25,437.00 647.25,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="738.5" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-160</text>
+<path d="M 738.50,437.00 738.50,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="829.75" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-80</text>
+<path d="M 829.75,437.00 829.75,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="921.0" y="464" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 921.00,437.00 921.00,442.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 829.75,317.00 829.75,437.00 " fill="none" stroke="#8398a4" stroke-width="1.8" stroke-dasharray="6 5" stroke-linejoin="round"/>
+<path d="M 556.00,337.16 921.00,337.16 " fill="none" stroke="#993d32" stroke-width="2" stroke-dasharray="7 5" stroke-linejoin="round"/>
+<path d="M 556.00,398.99 578.81,398.76 601.62,398.27 624.44,401.70 647.25,400.89 670.06,398.29 692.88,393.84 715.69,390.83 738.50,389.78 761.31,389.80 784.12,383.04 806.94,375.06 829.75,365.61 852.56,363.20 875.38,349.07 898.19,342.52 921.00,330.30 " fill="none" stroke="#b45727" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="829.75" cy="365.60591721166634" r="4.3" fill="#b45727"/>
+<circle cx="852.5625" cy="363.19513358744683" r="4.3" fill="#b45727"/>
+<circle cx="875.375" cy="349.0732777020419" r="4.3" fill="#b45727"/>
+<circle cx="898.1875" cy="342.51635018009426" r="4.3" fill="#b45727"/>
+<circle cx="921.0" cy="330.2991060328807" r="4.3" fill="#b45727"/>
+<text x="485" y="501" text-anchor="middle" font-weight="500" font-size="19" fill="#496677">距停机的时间（ms）</text>
+</svg>

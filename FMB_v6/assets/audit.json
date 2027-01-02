@@ -1,0 +1,95 @@
+{
+  "sha256": {
+    "peg_double-pin.stl": "470c47fe77394fe4c4073c4925d8781d1bcfaa4eb8548483d39d5f577a99728c",
+    "peg_oval-pin.stl": "b4ed1720b61a5d76ee428c9ecc4b63a70d95c651644f7983d09de6d894737758",
+    "peg_rectangular-pin.stl": "6d69f384946989328594429ad451f334a95c64766586f7e5f22aace30f52ba64",
+    "peg_star-pin.stl": "1a4ba40b95ed3ea2f1bf010ff1bd22cdb1c474584a3a4d425ea551a17338a083",
+    "peg_pentagon-pin.stl": "a8eac74952a0cca0d742386aee6449c4006d3ecfc523c477d683a159fdf5c549",
+    "peg_L_shaped-pin.stl": "0339b21af0057cfa25c025c89da6f90bffa7ddde6c57b0d376d61bdb43d5af80",
+    "peg_hexagonal-pin.stl": "6ad99d5ed55e6e2af0a6a0289eab0ed582efd2716ace0a3660b26f6178d538d2",
+    "peg_trible-pin.stl": "80d3e007ceda992179f5f0f9748a6a7033102c3ba1cc1d6eb87648eb706aafac",
+    "peg_ao-pin.stl": "7fe5bba71153770e596d6f6e60c115f215d699edaf4a4e607d77a12eb51738d7",
+    "peg_board_small": "46e3ac5b7488d10856da7c31b1c3d6da88e0557171037dbb7bd43df49b07a7dd"
+  },
+  "size_mm": [
+    164.50001,
+    164.50000999999997,
+    20.0
+  ],
+  "static_triangles": 4240,
+  "sealed_auxiliary_count": 4,
+  "parts": [
+    {
+      "slot": 0,
+      "filename": "peg_ao-pin.stl",
+      "mass_g": 39.91757347358091,
+      "convex_count": 41,
+      "relative_volume_error": 2.220446049250313e-16,
+      "gap_mm": 0.49089687033432655
+    },
+    {
+      "slot": 1,
+      "filename": "peg_double-pin.stl",
+      "mass_g": 30.028545350420174,
+      "convex_count": 13,
+      "relative_volume_error": -3.2871430498904175e-05,
+      "gap_mm": 0.49052340013247037
+    },
+    {
+      "slot": 2,
+      "filename": "peg_hexagonal-pin.stl",
+      "mass_g": 41.27059805680733,
+      "convex_count": 13,
+      "relative_volume_error": -3.3306690738754696e-16,
+      "gap_mm": 0.498571602253083
+    },
+    {
+      "slot": 3,
+      "filename": "peg_L_shaped-pin.stl",
+      "mass_g": 42.526982262943484,
+      "convex_count": 18,
+      "relative_volume_error": 2.220446049250313e-16,
+      "gap_mm": 0.49097706129959184
+    },
+    {
+      "slot": 4,
+      "filename": "peg_oval-pin.stl",
+      "mass_g": 39.217997821722975,
+      "convex_count": 17,
+      "relative_volume_error": 2.220446049250313e-16,
+      "gap_mm": 0.49069365982719965
+    },
+    {
+      "slot": 5,
+      "filename": "peg_pentagon-pin.stl",
+      "mass_g": 42.04941342475058,
+      "convex_count": 13,
+      "relative_volume_error": 2.220446049250313e-16,
+      "gap_mm": 0.49138316013393335
+    },
+    {
+      "slot": 6,
+      "filename": "peg_rectangular-pin.stl",
+      "mass_g": 38.8595566633735,
+      "convex_count": 9,
+      "relative_volume_error": -3.3306690738754696e-16,
+      "gap_mm": 0.49089327400639204
+    },
+    {
+      "slot": 7,
+      "filename": "peg_star-pin.stl",
+      "mass_g": 39.389876854345225,
+      "convex_count": 23,
+      "relative_volume_error": -2.220446049250313e-16,
+      "gap_mm": 0.49025432870691626
+    },
+    {
+      "slot": 8,
+      "filename": "peg_trible-pin.stl",
+      "mass_g": 33.201144054629395,
+      "convex_count": 65,
+      "relative_volume_error": 0.0,
+      "gap_mm": 0.490029920547838
+    }
+  ]
+}

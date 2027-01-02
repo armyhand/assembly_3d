@@ -1,0 +1,47 @@
+{
+  "os": "Ubuntu 22.04.5 LTS",
+  "kernel": "6.8.0-110-generic",
+  "cpu": "Intel(R) Xeon(R) Gold 6246R CPU @ 3.40GHz",
+  "logical_cpus": 64,
+  "ram_kib": 65506976,
+  "python": "3.11.15 (main, Mar 11 2026, 17:20:07) [GCC 14.3.0]",
+  "versions": {
+    "numpy": "1.26.0",
+    "scipy": "1.15.3",
+    "numba": "0.59.1",
+    "llvmlite": "0.42.0",
+    "isaacsim": "5.1.0.0",
+    "isaacsim-core": "5.1.0.0",
+    "isaaclab": "0.54.3",
+    "markdown-it-py": "4.0.0"
+  },
+  "isaaclab_version": "2.3.2",
+  "headless_experience": "apps/isaaclab.python.headless.kit",
+  "experience_sha256": "d3c8dffa428fffb9511da127d20008451169933201279c0882d6a225643b9bed",
+  "environment": {
+    "OMP_NUM_THREADS": "1",
+    "MKL_NUM_THREADS": "1",
+    "NUMEXPR_NUM_THREADS": "1",
+    "OPENBLAS_NUM_THREADS": "1",
+    "PYTHONDONTWRITEBYTECODE": "1",
+    "CUDA_VISIBLE_DEVICES": "",
+    "PYTHONPATH": null
+  },
+  "protocol_sha256": "b9b89330dda433125fe18a339ca5a88168a976775af638348b30267fd75dbeb2",
+  "locked_file_count": 106,
+  "batch_start_commands": [
+    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 11 24 18 22",
+    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 13 14 21 27",
+    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 10 12 15 16",
+    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 17 19 20 23",
+    "python -u -m tools.v6_batch --root ../FMB_v6_记录 --workers 4 --select 25 26 28 29"
+  ],
+  "frozen_utc": "2027-01-01T20:04:51+00:00",
+  "batch_start_utc": [
+    "2027-01-01T20:04:51+00:00",
+    "2027-01-01T20:15:29+00:00",
+    "2027-01-01T20:22:36+00:00",
+    "2027-01-01T20:45:42+00:00",
+    "2027-01-01T21:47:10+00:00"
+  ]
+}

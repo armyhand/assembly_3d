@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="387" viewBox="0 0 970 387" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<rect x="0" y="0" width="970" height="387" fill="#f1f5f7" stroke="none" stroke-width="1"/>
+<rect x="23" y="24" width="305" height="151" fill="#ffffff" stroke="#b8cbd3" stroke-width="1"/>
+<text x="43" y="61" text-anchor="start" font-weight="700" font-size="24" fill="#122f40">策略进程</text>
+<text x="43" y="104" text-anchor="start" font-weight="400" font-size="20" fill="#496677">公开模板、运动学、标记</text>
+<text x="43" y="136" text-anchor="start" font-weight="400" font-size="20" fill="#496677">计算下一条关节目标</text>
+<rect x="642" y="24" width="305" height="151" fill="#ffffff" stroke="#b8cbd3" stroke-width="1"/>
+<text x="662" y="61" text-anchor="start" font-weight="700" font-size="24" fill="#122f40">Isaac Sim 物理进程</text>
+<text x="662" y="104" text-anchor="start" font-weight="400" font-size="20" fill="#496677">1 kHz 刚体与指垫耦合</text>
+<text x="662" y="136" text-anchor="start" font-weight="400" font-size="20" fill="#496677">50 Hz 封闭光路读出</text>
+<path d="M 337.00,74.00 631.00,74.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 631.00,74.00 621.00,69.00 621.00,79.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="484" y="56" text-anchor="middle" font-weight="600" font-size="20" fill="#006c68">指令　64 字节</text>
+<path d="M 631.00,122.00 337.00,122.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 337.00,122.00 347.00,127.00 347.00,117.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="484" y="154" text-anchor="middle" font-weight="600" font-size="20" fill="#006c68">测量　19,280 字节</text>
+<path d="M 177.00,178.00 177.00,258.00 " fill="none" stroke="#496677" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 177.00,258.00 182.00,248.00 172.00,248.00 Z" fill="#496677" stroke="#496677" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 795.00,178.00 795.00,258.00 " fill="none" stroke="#496677" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 795.00,258.00 800.00,248.00 790.00,248.00 Z" fill="#496677" stroke="#496677" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="485" y="225" text-anchor="middle" font-weight="600" font-size="21" fill="#b45727">闭环退出，封存原指令和测量摘要</text>
+<rect x="23" y="264" width="284" height="97" fill="#d7efea" stroke="none" stroke-width="1"/>
+<text x="165.0" y="302" text-anchor="middle" font-weight="700" font-size="21" fill="#006c68">独立物理重放</text>
+<text x="165.0" y="336" text-anchor="middle" font-weight="400" font-size="19" fill="#122f40">原目标逐拍执行</text>
+<rect x="343" y="264" width="282" height="97" fill="#d7efea" stroke="none" stroke-width="1"/>
+<text x="484.0" y="302" text-anchor="middle" font-weight="700" font-size="21" fill="#006c68">一致性与评分</text>
+<text x="484.0" y="336" text-anchor="middle" font-weight="400" font-size="19" fill="#122f40">记录真实位姿和干涉</text>
+<rect x="663" y="264" width="284" height="97" fill="#d7efea" stroke="none" stroke-width="1"/>
+<text x="805.0" y="302" text-anchor="middle" font-weight="700" font-size="21" fill="#006c68">归档</text>
+<text x="805.0" y="336" text-anchor="middle" font-weight="400" font-size="19" fill="#122f40">数字档反解与复核</text>
+<path d="M 310.00,312.00 339.00,312.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 339.00,312.00 329.00,307.00 329.00,317.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 629.00,312.00 659.00,312.00 " fill="none" stroke="#006c68" stroke-width="2" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 659.00,312.00 649.00,307.00 649.00,317.00 Z" fill="#006c68" stroke="#006c68" stroke-width="0" stroke-dasharray="none" stroke-linejoin="round"/>
+</svg>

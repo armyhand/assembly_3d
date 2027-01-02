@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="433" viewBox="0 0 970 433" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<path d="M 14.00,20.00 54.00,20.00 " fill="none" stroke="#006c68" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="64" y="26" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">夹爪上升量</text>
+<path d="M 299.00,20.00 339.00,20.00 " fill="none" stroke="#3c6998" stroke-width="3.8" stroke-dasharray="10 5" stroke-linejoin="round"/>
+<text x="349" y="26" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">触觉估计的尖端上升量</text>
+<path d="M 676.00,20.00 716.00,20.00 " fill="none" stroke="#b45727" stroke-width="3.8" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<text x="726" y="26" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">离线尖端上升量</text>
+<text x="99" y="73" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">相对上升量（mm）</text>
+<path d="M 99.00,202.23 919.00,202.23 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="82" y="208.23333333333332" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 99.00,153.90 919.00,153.90 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="82" y="159.89999999999998" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0.25</text>
+<path d="M 99.00,105.57 919.00,105.57 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="82" y="111.56666666666666" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0.5</text>
+<path d="M 99.00,202.23 126.33,203.30 153.67,203.25 181.00,203.12 208.33,203.05 235.67,204.21 263.00,204.11 290.33,202.34 317.67,203.02 345.00,201.48 372.33,200.17 399.67,199.29 427.00,197.40 454.33,195.93 481.67,194.11 509.00,190.58 536.33,188.20 563.67,183.47 591.00,180.18 618.33,175.90 645.67,170.85 673.00,166.43 700.33,161.00 727.67,154.71 755.00,147.85 782.33,140.70 809.67,133.54 837.00,125.78 864.33,117.37 891.67,110.16 919.00,102.46 " fill="none" stroke="#006c68" stroke-width="3.4" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 99.00,202.23 126.33,201.72 153.67,201.61 181.00,197.38 208.33,196.34 235.67,199.44 263.00,202.27 290.33,201.67 317.67,203.19 345.00,202.31 372.33,201.49 399.67,199.17 427.00,196.54 454.33,195.67 481.67,193.51 509.00,190.26 536.33,188.05 563.67,183.47 591.00,179.84 618.33,175.21 645.67,169.83 673.00,164.73 700.33,159.25 727.67,152.84 755.00,145.58 782.33,138.24 809.67,130.82 837.00,122.32 864.33,118.21 891.67,118.19 919.00,118.11 " fill="none" stroke="#3c6998" stroke-width="3.1" stroke-dasharray="10 5" stroke-linejoin="round"/>
+<path d="M 99.00,202.23 126.33,202.00 153.67,201.44 181.00,197.40 208.33,196.52 235.67,198.75 263.00,201.53 290.33,202.16 317.67,202.30 345.00,202.27 372.33,201.65 399.67,198.97 427.00,196.84 454.33,195.22 481.67,192.93 509.00,190.12 536.33,187.13 563.67,183.60 591.00,179.28 618.33,174.59 645.67,169.53 673.00,164.37 700.33,159.37 727.67,152.81 755.00,145.74 782.33,138.52 809.67,130.45 837.00,121.84 864.33,118.39 891.67,118.30 919.00,118.15 " fill="none" stroke="#b45727" stroke-width="3.1" stroke-dasharray="3 4" stroke-linejoin="round"/>
+<text x="99" y="255" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">估计轴向反力（N）</text>
+<path d="M 99.00,375.00 919.00,375.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="82" y="381.0" text-anchor="end" font-weight="400" font-size="18" fill="#496677">-1</text>
+<path d="M 99.00,336.54 919.00,336.54 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="82" y="342.53846153846155" text-anchor="end" font-weight="400" font-size="18" fill="#496677">-0.5</text>
+<path d="M 99.00,298.08 919.00,298.08 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="82" y="304.0769230769231" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<text x="99.0" y="402" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-600</text>
+<path d="M 99.00,375.00 99.00,380.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="235.66666666666666" y="402" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-500</text>
+<path d="M 235.67,375.00 235.67,380.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="372.3333333333333" y="402" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-400</text>
+<path d="M 372.33,375.00 372.33,380.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="509.0" y="402" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-300</text>
+<path d="M 509.00,375.00 509.00,380.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="645.6666666666666" y="402" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-200</text>
+<path d="M 645.67,375.00 645.67,380.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="782.3333333333334" y="402" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-100</text>
+<path d="M 782.33,375.00 782.33,380.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="919.0" y="402" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 919.00,375.00 919.00,380.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 99.00,355.77 919.00,355.77 " fill="none" stroke="#993d32" stroke-width="1.9" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<text x="105.83333333333333" y="347.7692307692308" text-anchor="start" font-weight="500" font-size="18" fill="#993d32">−0.75 N</text>
+<path d="M 99.00,286.96 126.33,280.70 153.67,293.08 181.00,288.05 208.33,286.50 235.67,289.38 263.00,292.35 290.33,289.66 317.67,289.79 345.00,292.20 372.33,297.15 399.67,296.37 427.00,297.70 454.33,301.10 481.67,300.14 509.00,299.62 536.33,298.47 563.67,298.10 591.00,297.12 618.33,298.34 645.67,298.55 673.00,297.87 700.33,298.38 727.67,299.14 755.00,296.96 782.33,297.23 809.67,297.46 837.00,297.22 864.33,314.47 891.67,341.02 919.00,369.32 " fill="none" stroke="#006c68" stroke-width="3.6" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="864.3333333333334" cy="314.46610442951675" r="4.2" fill="#993d32"/>
+<circle cx="891.6666666666666" cy="341.0174886716396" r="4.2" fill="#993d32"/>
+<circle cx="919.0" cy="369.32037644192224" r="4.2" fill="#993d32"/>
+<path d="M 864.33,93.00 864.33,209.00 " fill="none" stroke="#496677" stroke-width="1.6" stroke-dasharray="4 4" stroke-linejoin="round"/>
+<path d="M 864.33,275.00 864.33,375.00 " fill="none" stroke="#496677" stroke-width="1.6" stroke-dasharray="4 4" stroke-linejoin="round"/>
+<text x="960" y="429" text-anchor="end" font-weight="500" font-size="18" fill="#496677">距停机的时间（ms）</text>
+</svg>

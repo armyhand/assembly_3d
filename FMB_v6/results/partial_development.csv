@@ -1,0 +1,17 @@
+﻿seed,counted,complete,assembly,phase,motion,step,error,releases,measurements,flank_checks,flank_vetoes,flank_added,last_phase,last_kind,last_norm_N,last_fz_N,last_s,last_audit_angle_deg,unload_ticks,prior_phase,max_unload_target_step_mm,local_reserve_mm,n4_ticks
+10,False,True,9,done,SETTLE,136,,9,145996,4,2,2,,,,,,,,,,,
+11,False,False,3,explore,UNLOAD,144,blind.motion.GuardStop: probe binding on vertical withdrawal,3,135643,23,14,8,N4,8,3.504837640089339,3.369931549040739,2712.842,2.4754208889253984,0,N4,0.0,0.5134128164775333,7
+12,False,True,9,done,SETTLE,188,,9,177294,6,2,3,,,,,,,,,,,
+13,False,True,9,done,SETTLE,216,,9,203987,8,1,7,,,,,,,,,,,
+14,False,False,3,explore,N3,209,blind.motion.GuardStop: protect N3 at 3396.702: estimated F=[-0.026  1.031  4.58 ] M=[ 7.83 27.9  -6.74] indent=[0.748 0.759] rms=0.020 slip=0.460,3,169836,11,4,7,N3,8,4.694293188353409,4.57963627457517,3396.702,1.8205498099597182,,,,,
+15,False,True,9,done,SETTLE,191,,9,187616,32,7,23,,,,,,,,,,,
+16,False,True,9,done,SETTLE,233,,9,210866,34,14,19,,,,,,,,,,,
+17,False,False,3,design,DESIGN_WAIT,169,blind.motion.GuardStop: no safe informative probe or trial remains,3,148210,12,3,8,DESIGN_WAIT,8,0.005143434743822778,0.004091414917224867,2964.1820000000002,0.0007202949690060857,,,,,
+18,False,False,3,explore,UNLOAD,136,blind.motion.GuardStop: probe binding on vertical withdrawal,3,126073,8,1,5,UNLOAD,8,3.284151013562759,3.1856581597266684,2521.442,1.6680747796769286,2,N3,0.0,,
+19,False,True,9,done,SETTLE,165,,9,159614,3,1,2,,,,,,,,,,,
+20,False,True,9,done,SETTLE,134,,9,141293,3,0,3,,,,,,,,,,,
+21,False,True,9,done,SETTLE,184,,9,177076,10,0,9,,,,,,,,,,,
+22,False,True,9,done,SETTLE,279,,9,242603,48,23,24,,,,,,,,,,,
+23,False,True,9,done,SETTLE,184,,9,175436,3,0,3,,,,,,,,,,,
+24,False,True,9,done,SETTLE,257,,9,232341,39,19,18,,,,,,,,,,,
+27,False,True,9,done,SETTLE,174,,9,171622,15,1,13,,,,,,,,,,,

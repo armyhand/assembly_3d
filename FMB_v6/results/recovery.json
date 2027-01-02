@@ -1,0 +1,130 @@
+{
+  "previous_frozen_utc": "2026-12-31T10:29:05+00:00",
+  "previous_package_sha256": "2606845c38dbcf03920fd095012a1d773b14b99d43c759e5981f6f48bf9e315b",
+  "development_frozen_utc": "2027-01-01T15:24:29+00:00",
+  "pre_flank_frozen_utc": "2027-01-01T15:30:13+00:00",
+  "pre_flank_protocol_sha256": "174d9ff1ab0227fb90b2f3abbc43998af5ed2c0d88215c7bcf237efbc48f05e7",
+  "pre_flank_completed": 18,
+  "pre_flank_n": 20,
+  "pre_flank_withdrawal_stops": [
+    11,
+    24
+  ],
+  "partial_frozen_utc": "2027-01-01T17:12:07+00:00",
+  "partial_protocol_sha256": "5acf4a2015503bd319d59c28523dd0d8c92ea1819741085361817c2481ca4b21",
+  "partial_started": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    27
+  ],
+  "partial_not_started": [
+    25,
+    26,
+    28,
+    29
+  ],
+  "partial_stops": [
+    11,
+    14,
+    17,
+    18
+  ],
+  "coverage_frozen_utc": "2027-01-01T18:39:30+00:00",
+  "coverage_protocol_sha256": "934a30fb0eba2ffdbb7bba53194ef0e9603785c06d2f7f00ad34f662f8ff1765",
+  "coverage_started": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24,
+    27
+  ],
+  "coverage_not_started": [
+    25,
+    26,
+    28,
+    29
+  ],
+  "coverage_stops": [
+    11,
+    14,
+    16,
+    17,
+    18,
+    22
+  ],
+  "official_frozen_utc": "2027-01-01T20:04:51+00:00",
+  "history_zip_sha256": "884fbff16c6b772f4060a9dfa766cac622880c6112ed451f9a69aaecdafb6b64",
+  "official_protocol_sha256": "b9b89330dda433125fe18a339ca5a88168a976775af638348b30267fd75dbeb2",
+  "archived_stops": [
+    11,
+    13,
+    14,
+    18,
+    19,
+    21,
+    24,
+    28,
+    29
+  ],
+  "included_development_runs": 0,
+  "development_stops": 9,
+  "prior_changes": [
+    "blind/contact.py",
+    "blind/corridor.py",
+    "blind/frontend.py",
+    "blind/probe.py",
+    "blind/tactile.py",
+    "blind/unload.py",
+    "profiles/compliant.py",
+    "profiles/gravity_controller.py",
+    "profiles/guarded.py",
+    "profiles/integrated.py",
+    "profiles/interleaved.py",
+    "profiles/paced.py",
+    "tools/journal.py"
+  ],
+  "renewal_changes": [
+    "profiles/gravity_controller.py",
+    "profiles/integrated.py"
+  ],
+  "flank_changes": [
+    "blind/frontend.py",
+    "profiles/integrated.py"
+  ],
+  "round_probe_changes": [
+    "blind/corridor.py",
+    "blind/frontend.py",
+    "blind/probe.py",
+    "profiles/integrated.py"
+  ],
+  "subdivision_changes": [
+    "profiles/interleaved.py"
+  ],
+  "high_level_sha256": "3e69178b57d7bfaa1d2b01e7af981a4a41cf649f75bb1b4d82d16c711029de37",
+  "scoring_sha256": "176da2b2a2cc82539c113ac7c57ccc72db97df90521df4dcb49c2c2e6b6dc351",
+  "replay_sha256": "22766ca8d65109c7c54fadf249a06f1140d0dde4395616342f1adeb13a34605d"
+}

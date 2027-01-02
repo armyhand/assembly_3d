@@ -1,0 +1,23 @@
+{
+  "valid": true,
+  "frames": 207990,
+  "command_frames": 207990,
+  "compared_marker_frames": 207990,
+  "mismatched_marker_frames": 0,
+  "max_errors": {
+    "stamp_s": 0.0,
+    "q_rad": 0.0,
+    "jaw_mm": 0.0
+  },
+  "pairs": [],
+  "held_part_points": 145983,
+  "wall_seconds": 3087.3249589639963,
+  "wire": {
+    "ticks": 207990,
+    "command_bytes": 64,
+    "frame_bytes": 19280,
+    "commands_sha256": "601942ea8af522479a591ef8cd58a4996f26bd414dff8245f343a644fcc865fc",
+    "observations_sha256": "80510a1e74d4fd18b7c97f42b80211141c06ef61bef0ccf6959737036742c54e"
+  },
+  "markers_f64_sha256": "aa4e195f5ba8500afcb5e94d429d98d01be6167f2257f386cbde6f4249371be7"
+}

@@ -1,0 +1,22 @@
+{
+  "confirmed_by_experimenter": false,
+  "notes": "Upstream example only. Replace both extrinsic calibrations, sensor/force directions, units, nominal grasp, quality bounds, instrument rate and synchronization tolerances after bench calibration. Never use on a moving arm until verified.",
+  "tool_R_gripper": [[-1,0,0],[0,1,0],[0,0,-1]],
+  "tool_p_gripper_mm": [0,0,300],
+  "gripper_R_sensor": [[[0,1,0],[0,0,-1],[-1,0,0]],[[0,-1,0],[0,0,1],[-1,0,0]]],
+  "gripper_p_sensor_mm": [[0,4,0],[0,-4,0]],
+  "gripper_R_handle_free": [[1,0,0],[0,1,0],[0,0,1]],
+  "gripper_p_handle_free_mm": [0,0,-0.04],
+  "mm_per_position_unit": 1,
+  "mm_per_displacement_unit": 1,
+  "newtons_per_taxel_unit": 1,
+  "taxel_load_sign": 1,
+  "marker_count": 400,
+  "selected_per_side": 80,
+  "tare_frames": 20,
+  "max_skew_ms": 12,
+  "max_age_ms": 45,
+  "stale_s": 0.055,
+  "mass_kg_override": null,
+  "com_in_handle_mm_override": null
+}

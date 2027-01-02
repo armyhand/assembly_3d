@@ -1,0 +1,22 @@
+#!/usr/bin/env python3
+"""Usage: ros2 run fmb_blind_contact contact {stream,listen,replay} ..."""
+
+import sys
+from pathlib import Path
+
+from ament_index_python.packages import get_package_share_directory
+
+
+def launch():
+    runtime = Path(get_package_share_directory("fmb_blind_contact")) / "runtime"
+    sys.path.insert(0, str(runtime))
+    if len(sys.argv) > 1 and sys.argv[1] == "stream":
+        sys.argv.pop(1)
+        from ros2.stream import main
+    else:
+        from ros2.pose_planning_node_realtime_contact_line_v2 import main
+    main()
+
+
+if __name__ == "__main__":
+    launch()

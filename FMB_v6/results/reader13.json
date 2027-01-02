@@ -1,0 +1,222 @@
+{
+  "record": "seed13",
+  "method": "gravity",
+  "precision": "float64",
+  "frames": 221396,
+  "n2": 3,
+  "n4": 90,
+  "measured_height_mm": 287.7670005861663,
+  "tool_changes": 8,
+  "from_controller": 72,
+  "from_reader": 72,
+  "common": 72,
+  "maximum_difference_mm": 0.0,
+  "by_grasp": [
+    {
+      "kind": 7,
+      "tool": "star",
+      "qualified": true,
+      "n4": 25,
+      "from_controller": 20,
+      "from_reader": 20,
+      "common": 20,
+      "added": 20,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": 0.0,
+      "height_check": []
+    },
+    {
+      "kind": 0,
+      "tool": "ao",
+      "qualified": true,
+      "n4": 24,
+      "from_controller": 20,
+      "from_reader": 20,
+      "common": 20,
+      "added": 20,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": 0.0,
+      "height_check": [
+        {
+          "session": "42",
+          "valid": true,
+          "datum_mm": 287.7461864570009,
+          "error_mm": -0.02081412916544423,
+          "span_mm": 0.001803925876458834,
+          "load_N": 0.5099369669322147,
+          "clear": true
+        }
+      ]
+    },
+    {
+      "kind": 5,
+      "tool": "pentagon",
+      "qualified": true,
+      "n4": 32,
+      "from_controller": 25,
+      "from_reader": 25,
+      "common": 25,
+      "added": 25,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": 0.0,
+      "height_check": [
+        {
+          "session": "101",
+          "valid": true,
+          "datum_mm": 287.7510028260742,
+          "error_mm": -0.015997760092091085,
+          "span_mm": 0.0020698127364653374,
+          "load_N": 0.5684939030660994,
+          "clear": true
+        }
+      ]
+    },
+    {
+      "kind": 8,
+      "tool": "trible",
+      "qualified": true,
+      "n4": 7,
+      "from_controller": 5,
+      "from_reader": 5,
+      "common": 5,
+      "added": 5,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": 0.0,
+      "height_check": [
+        {
+          "session": "205",
+          "valid": true,
+          "datum_mm": 287.7533113417495,
+          "error_mm": -0.013689244416809743,
+          "span_mm": 0.0020653109264685554,
+          "load_N": 0.4246096710187479,
+          "clear": true
+        }
+      ]
+    },
+    {
+      "kind": 1,
+      "tool": "double",
+      "qualified": true,
+      "n4": 2,
+      "from_controller": 2,
+      "from_reader": 2,
+      "common": 2,
+      "added": 2,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": 0.0,
+      "height_check": [
+        {
+          "session": "264",
+          "valid": true,
+          "datum_mm": 287.70201644495955,
+          "error_mm": -0.06498414120676443,
+          "span_mm": 0.006146528236740778,
+          "load_N": 0.4025311595187409,
+          "clear": true
+        }
+      ]
+    },
+    {
+      "kind": 3,
+      "tool": "L_shaped",
+      "qualified": true,
+      "n4": 0,
+      "from_controller": 0,
+      "from_reader": 0,
+      "common": 0,
+      "added": 0,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": null,
+      "height_check": [
+        {
+          "session": "273",
+          "valid": true,
+          "datum_mm": 287.71270994172414,
+          "error_mm": -0.05429064444217602,
+          "span_mm": 0.002918577676723544,
+          "load_N": 0.4091104126407421,
+          "clear": true
+        }
+      ]
+    },
+    {
+      "kind": 2,
+      "tool": "hexagonal",
+      "qualified": true,
+      "n4": 0,
+      "from_controller": 0,
+      "from_reader": 0,
+      "common": 0,
+      "added": 0,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": null,
+      "height_check": [
+        {
+          "session": "280",
+          "valid": true,
+          "datum_mm": 287.77243496370414,
+          "error_mm": 0.005434377537824275,
+          "span_mm": 0.0034039885464949293,
+          "load_N": 0.5643628321831649,
+          "clear": true
+        }
+      ]
+    },
+    {
+      "kind": 6,
+      "tool": "rectangular",
+      "qualified": true,
+      "n4": 0,
+      "from_controller": 0,
+      "from_reader": 0,
+      "common": 0,
+      "added": 0,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": null,
+      "height_check": [
+        {
+          "session": "287",
+          "valid": true,
+          "datum_mm": 287.73941150280336,
+          "error_mm": -0.027589083362954625,
+          "span_mm": 0.002021146294623577,
+          "load_N": 0.49298667066975743,
+          "clear": true
+        }
+      ]
+    },
+    {
+      "kind": 4,
+      "tool": "oval",
+      "qualified": true,
+      "n4": 0,
+      "from_controller": 0,
+      "from_reader": 0,
+      "common": 0,
+      "added": 0,
+      "controller_only": [],
+      "reader_only": [],
+      "maximum_difference_mm": null,
+      "height_check": [
+        {
+          "session": "294",
+          "valid": true,
+          "datum_mm": 287.75293099353684,
+          "error_mm": -0.014069592629482486,
+          "span_mm": 0.006402798089595763,
+          "load_N": 0.4897738106883215,
+          "clear": true
+        }
+      ]
+    }
+  ]
+}

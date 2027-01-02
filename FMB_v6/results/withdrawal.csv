@@ -1,0 +1,1 @@
+﻿seed,step,station,tool,preceding,unload_ticks,checked_before_first_target,last_feedback_phase,source_phase,stamp_s,last_source_goal_index,sweep_xy,sweep_mm,previous_norm_N,penultimate_norm_N,norm_N,fz_N,prev_projection_N,projection_N,last_goal_xy_mm,last_goal_z_mm,prior_goal_xy_mm,prior_goal_z_mm

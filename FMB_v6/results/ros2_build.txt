@@ -1,0 +1,35 @@
+Starting >>> fmb_blind_contact
+Finished <<< fmb_blind_contact [1.67s]
+
+Summary: 1 package finished [1.98s]
+usage: contact replay [-h] [--method {whitened,original,gravity}]
+                      [--defer-fit] [--raw64] [--verify-unload] --out OUT
+                      run
+
+positional arguments:
+  run
+
+options:
+  -h, --help            show this help message and exit
+  --method {whitened,original,gravity}
+  --defer-fit           Re-estimate N2 height and N4 edges only after
+                        clearance using full raw packets
+  --raw64               Use full-precision marker archive (default)
+  --verify-unload
+  --out OUT
+usage: contact listen [-h] [--stamped] --calibration CALIBRATION
+                      [--require-level] [--defer-fit] [--verify-unload]
+                      [--method {whitened,original,gravity}]
+
+options:
+  -h, --help            show this help message and exit
+  --stamped             time-aligned pose and dual tactile PointCloud2,
+                        requires level survey
+  --calibration CALIBRATION
+  --require-level       Require three confirmed N2 supports before N4. Implies
+                        --defer-fit.
+  --defer-fit           N2 and N4: no graph solve under load, require clear
+                        and commit
+  --verify-unload       N4 requires measured withdrawal and commit after
+                        finish
+  --method {whitened,original,gravity}

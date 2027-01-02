@@ -1,0 +1,17 @@
+﻿seed,counted,complete,assembly,phase,motion,step,error,releases,measurements,flank_checks,flank_vetoes,flank_added,last_phase,last_kind,last_norm_N,last_fz_N,last_s,last_audit_angle_deg,unload_ticks,empty_cells,held,site_probes,global_count,held_probes,solids,blocked,site_alerts,site_starts,site_points,old_closed_events,unchanged_prefix,next_fine_step,first_fine_start,fine_steps,fine_admissions
+10,False,True,9,done,SETTLE,219,,9,200161,20,6,9,,,,,,,,,,,,,,,,,,,,,,,
+11,False,False,3,design,DESIGN_WAIT,259,blind.motion.GuardStop: no safe informative probe or trial remains,3,218851,47,17,23,DESIGN_WAIT,8,0.0061412955478734954,0.0010328055643424872,4377.002,0.003876784983571805,,[8],8,21,21,16,18,3,0,0,0,282,282,260,287,89,3
+12,False,True,9,done,SETTLE,203,,9,188055,17,3,10,,,,,,,,,,,,,,,,,,,,,,,
+13,False,True,9,done,SETTLE,242,,9,221396,13,4,7,,,,,,,,,,,,,,,,,,,,,,,
+14,False,False,3,design,DESIGN_WAIT,233,blind.motion.GuardStop: no safe informative probe or trial remains,3,185432,20,5,9,DESIGN_WAIT,8,0.005049986740704211,0.004600584418239739,3708.6220000000003,0.003469545992860095,,[8],8,22,22,17,19,2,1,0,0,256,256,234,241,8,1
+15,False,True,9,done,SETTLE,303,,9,260757,56,20,26,,,,,,,,,,,,,,,,,,,,,,,
+16,False,False,3,design,DESIGN_WAIT,210,blind.motion.GuardStop: no safe informative probe or trial remains,3,173050,14,3,11,DESIGN_WAIT,8,0.006377567020637686,0.0022468279955702997,3460.982,0.001902525477930908,,[8],8,24,24,19,20,1,3,0,0,233,233,211,211,93,2
+17,False,False,3,design,DESIGN_WAIT,180,blind.motion.GuardStop: no safe informative probe or trial remains,3,153362,11,3,7,DESIGN_WAIT,8,0.0021300022535632322,-0.0005504406352761504,3067.222,0.00020624396789325987,,[8],8,22,22,17,19,3,0,0,0,203,203,181,272,92,1
+18,False,False,3,design,DESIGN_WAIT,219,blind.motion.GuardStop: no safe informative probe or trial remains,3,179042,26,6,14,DESIGN_WAIT,8,0.02959206698743103,-0.001106010386277112,3580.822,7.763394678799002e-05,,[8],8,21,21,16,17,4,0,0,0,242,242,220,231,12,1
+19,False,True,9,done,SETTLE,181,,9,168370,4,0,3,,,,,,,,,,,,,,,,,,,,,,,
+20,False,True,9,done,SETTLE,137,,9,143593,4,0,3,,,,,,,,,,,,,,,,,,,,,,,
+21,False,True,9,done,SETTLE,184,,9,177076,10,0,9,,,,,,,,,,,,,,,,,,,,,,,
+22,False,False,3,design,DESIGN_WAIT,239,blind.motion.GuardStop: no safe informative probe or trial remains,3,189397,22,3,16,DESIGN_WAIT,8,0.02018975759895018,-0.002044550676813306,3787.922,0.0023136629968613888,,[8],8,21,21,16,17,3,1,0,0,262,262,240,260,25,2
+23,False,True,9,done,SETTLE,189,,9,179445,5,1,3,,,,,,,,,,,,,,,,,,,,,,,
+24,False,True,9,done,SETTLE,326,,9,273481,50,17,22,,,,,,,,,,,,,,,,,,,,,,,
+27,False,True,9,done,SETTLE,234,,9,207990,27,3,21,,,,,,,,,,,,,,,,,,,,,,,

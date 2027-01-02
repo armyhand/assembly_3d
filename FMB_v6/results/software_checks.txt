@@ -1,0 +1,24 @@
+All checks passed!
+test_material_point_uses_measured_grip (tests.test_touch.TouchInvariants.test_material_point_uses_measured_grip) ... ok
+test_multiple_round_tips_use_early_stop (tests.test_touch.TouchInvariants.test_multiple_round_tips_use_early_stop) ... ok
+test_new_grasp_cannot_inherit_without_check (tests.test_touch.TouchInvariants.test_new_grasp_cannot_inherit_without_check) ... ok
+test_no_pull_after_reversal (tests.test_touch.TouchInvariants.test_no_pull_after_reversal) ... ok
+test_point_jump_vetoes_window (tests.test_touch.TouchInvariants.test_point_jump_vetoes_window) ... ok
+test_same_grasp_height_requires_unloaded_return (tests.test_touch.TouchInvariants.test_same_grasp_height_requires_unloaded_return) ... ok
+test_signed_difference_excludes_missing (tests.test_touch.TouchInvariants.test_signed_difference_excludes_missing) ... ok
+test_signed_flank_reserve_in_tool_frame (tests.test_touch.TouchInvariants.test_signed_flank_reserve_in_tool_frame) ... ok
+test_spatial_loss_despite_aggregate_count (tests.test_touch.TouchInvariants.test_spatial_loss_despite_aggregate_count) ... ok
+test_stalled_material_is_not_progress (tests.test_touch.TouchInvariants.test_stalled_material_is_not_progress) ... ok
+test_withdrawal_needs_both_following_and_height (tests.test_touch.TouchInvariants.test_withdrawal_needs_both_following_and_height) ... ok
+test_full_path (tests.test_v6.ControlInvariants.test_full_path) ... ok
+test_hand_geometry (tests.test_v6.ControlInvariants.test_hand_geometry) ... ok
+test_isolation (tests.test_v6.ControlInvariants.test_isolation) ... ok
+test_local_reconstruction (tests.test_v6.ControlInvariants.test_local_reconstruction) ... ok
+test_release_before_whole_map (tests.test_v6.ControlInvariants.test_release_before_whole_map) ... ok
+test_subdivision_after_exhaustion_only (tests.test_v6.ControlInvariants.test_subdivision_after_exhaustion_only) ... ok
+test_v6_arbitration (tests.test_v6.ControlInvariants.test_v6_arbitration) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 3.269s
+
+OK

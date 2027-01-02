@@ -1,0 +1,106 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="970" height="364" viewBox="0 0 970 364" font-family="Noto Sans CJK SC, sans-serif" fill="#122f40">
+<text x="7" y="28" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">指垫估计合力（N）</text>
+<path d="M 290.00,21.00 330.00,21.00 " fill="none" stroke="#006c68" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="340" y="27" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">横扫或保持</text>
+<path d="M 529.00,21.00 569.00,21.00 " fill="none" stroke="#b45727" stroke-width="3.8" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="579" y="27" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">进入卸载</text>
+<path d="M 752.00,21.00 792.00,21.00 " fill="none" stroke="#993d32" stroke-width="3.8" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<text x="802" y="27" text-anchor="start" font-weight="500" font-size="19" fill="#122f40">2.6 N 保护线</text>
+<text x="59" y="80" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">种子 18</text>
+<path d="M 59.00,283.00 312.00,283.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="42" y="289.0" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 59.00,209.80 312.00,209.80 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="42" y="215.8" text-anchor="end" font-weight="400" font-size="18" fill="#496677">2</text>
+<path d="M 59.00,136.60 312.00,136.60 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="42" y="142.6" text-anchor="end" font-weight="400" font-size="18" fill="#496677">4</text>
+<text x="59.0" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-160</text>
+<path d="M 59.00,283.00 59.00,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="185.5" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-80</text>
+<path d="M 185.50,283.00 185.50,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="312.0" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 312.00,283.00 312.00,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 59.00,187.84 312.00,187.84 " fill="none" stroke="#993d32" stroke-width="2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<circle cx="59.0" cy="282.6326019141249" r="4.1" fill="#006c68"/>
+<path d="M 59.00,282.63 90.62,282.74 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="90.625" cy="282.7364171194134" r="4.1" fill="#006c68"/>
+<path d="M 90.62,282.74 122.25,280.28 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="122.25" cy="280.27614909249934" r="4.1" fill="#006c68"/>
+<path d="M 122.25,280.28 153.88,261.66 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="153.875" cy="261.65643587306937" r="4.1" fill="#006c68"/>
+<path d="M 153.88,261.66 185.50,235.01 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="185.5" cy="235.01186469916018" r="4.1" fill="#006c68"/>
+<path d="M 185.50,235.01 217.12,195.44 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="217.125" cy="195.43635535265895" r="4.1" fill="#006c68"/>
+<path d="M 217.12,195.44 248.75,189.99 " fill="none" stroke="#b45727" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<rect x="244.25" y="185.49167050803229" width="9" height="9" fill="#b45727" stroke="none" stroke-width="1"/>
+<path d="M 248.75,189.99 280.38,190.36 " fill="none" stroke="#b45727" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<rect x="275.875" y="185.85913709402675" width="9" height="9" fill="#b45727" stroke="none" stroke-width="1"/>
+<path d="M 280.38,190.36 312.00,183.21 " fill="none" stroke="#b45727" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<rect x="307.5" y="178.71102096863123" width="9" height="9" fill="#b45727" stroke="none" stroke-width="1"/>
+<text x="297.0" y="173.21102096863123" text-anchor="end" font-weight="700" font-size="20" fill="#b45727">2.726</text>
+<text x="374" y="80" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">种子 21</text>
+<path d="M 374.00,283.00 627.00,283.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="357" y="289.0" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 374.00,209.80 627.00,209.80 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="357" y="215.8" text-anchor="end" font-weight="400" font-size="18" fill="#496677">2</text>
+<path d="M 374.00,136.60 627.00,136.60 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="357" y="142.6" text-anchor="end" font-weight="400" font-size="18" fill="#496677">4</text>
+<text x="374.0" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-160</text>
+<path d="M 374.00,283.00 374.00,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="500.5" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-80</text>
+<path d="M 500.50,283.00 500.50,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="627.0" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 627.00,283.00 627.00,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 374.00,187.84 627.00,187.84 " fill="none" stroke="#993d32" stroke-width="2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<circle cx="374.0" cy="282.46638206434693" r="4.1" fill="#006c68"/>
+<path d="M 374.00,282.47 405.62,282.78 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="405.625" cy="282.784579457005" r="4.1" fill="#006c68"/>
+<path d="M 405.62,282.78 437.25,282.05 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="437.25" cy="282.05491134945504" r="4.1" fill="#006c68"/>
+<path d="M 437.25,282.05 468.88,281.85 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="468.875" cy="281.84887863090796" r="4.1" fill="#006c68"/>
+<path d="M 468.88,281.85 500.50,281.29 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="500.5" cy="281.28786843733246" r="4.1" fill="#006c68"/>
+<path d="M 500.50,281.29 532.12,279.43 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="532.125" cy="279.43274095628334" r="4.1" fill="#006c68"/>
+<path d="M 532.12,279.43 563.75,277.75 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="563.75" cy="277.7489870343025" r="4.1" fill="#006c68"/>
+<path d="M 563.75,277.75 595.38,208.69 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="595.375" cy="208.69078256331528" r="4.1" fill="#006c68"/>
+<path d="M 595.38,208.69 627.00,118.75 " fill="none" stroke="#b45727" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<rect x="622.5" y="114.25317879655876" width="9" height="9" fill="#b45727" stroke="none" stroke-width="1"/>
+<text x="612.0" y="108.75317879655876" text-anchor="end" font-weight="700" font-size="20" fill="#b45727">4.488</text>
+<text x="689" y="80" text-anchor="start" font-weight="600" font-size="20" fill="#122f40">种子 28</text>
+<path d="M 689.00,283.00 942.00,283.00 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="672" y="289.0" text-anchor="end" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 689.00,209.80 942.00,209.80 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="672" y="215.8" text-anchor="end" font-weight="400" font-size="18" fill="#496677">2</text>
+<path d="M 689.00,136.60 942.00,136.60 " fill="none" stroke="#b8cbd3" stroke-width="1.2" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="672" y="142.6" text-anchor="end" font-weight="400" font-size="18" fill="#496677">4</text>
+<text x="689.0" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-160</text>
+<path d="M 689.00,283.00 689.00,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="815.5" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">-80</text>
+<path d="M 815.50,283.00 815.50,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<text x="942.0" y="310" text-anchor="middle" font-weight="400" font-size="18" fill="#496677">0</text>
+<path d="M 942.00,283.00 942.00,288.00 " fill="none" stroke="#496677" stroke-width="1" stroke-dasharray="none" stroke-linejoin="round"/>
+<path d="M 689.00,187.84 942.00,187.84 " fill="none" stroke="#993d32" stroke-width="2" stroke-dasharray="8 5" stroke-linejoin="round"/>
+<circle cx="689.0" cy="282.3728910653019" r="4.1" fill="#006c68"/>
+<path d="M 689.00,282.37 720.62,282.16 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="720.625" cy="282.1583953889632" r="4.1" fill="#006c68"/>
+<path d="M 720.62,282.16 752.25,282.47 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="752.25" cy="282.4709079113622" r="4.1" fill="#006c68"/>
+<path d="M 752.25,282.47 783.88,282.36 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="783.875" cy="282.359556157105" r="4.1" fill="#006c68"/>
+<path d="M 783.88,282.36 815.50,282.78 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="815.5" cy="282.7750312873123" r="4.1" fill="#006c68"/>
+<path d="M 815.50,282.78 847.12,282.55 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="847.125" cy="282.5547150949452" r="4.1" fill="#006c68"/>
+<path d="M 847.12,282.55 878.75,278.78 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="878.75" cy="278.7754413011633" r="4.1" fill="#006c68"/>
+<path d="M 878.75,278.78 910.38,222.75 " fill="none" stroke="#006c68" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<circle cx="910.375" cy="222.74830252900315" r="4.1" fill="#006c68"/>
+<path d="M 910.38,222.75 942.00,146.98 " fill="none" stroke="#b45727" stroke-width="3.5" stroke-dasharray="none" stroke-linejoin="round"/>
+<rect x="937.5" y="142.47650949703214" width="9" height="9" fill="#b45727" stroke="none" stroke-width="1"/>
+<text x="927.0" y="136.97650949703214" text-anchor="end" font-weight="700" font-size="20" fill="#b45727">3.716</text>
+<text x="485" y="352" text-anchor="middle" font-weight="500" font-size="19" fill="#496677">距停机的时间（ms）</text>
+</svg>

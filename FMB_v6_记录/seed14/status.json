@@ -1,0 +1,276 @@
+{
+  "phase": "done",
+  "motion": "SETTLE",
+  "complete": true,
+  "seconds": 5362.4220000000005,
+  "peak_est_N": 0.8041734201586999,
+  "operations": 333,
+  "plane": 288.3492098376062,
+  "collected": [
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    8,
+    9,
+    8
+  ],
+  "probes": 324,
+  "released": [
+    7,
+    0,
+    5,
+    8,
+    1,
+    3,
+    2,
+    6,
+    4
+  ],
+  "trials": 9,
+  "survey": {
+    "valid": true,
+    "reason": "qualified",
+    "min_baseline_mm": 147.48365820856415,
+    "heights_mm": [
+      288.3492098376062,
+      288.3674064232727,
+      288.3489894476743
+    ],
+    "points_mm": [
+      [
+        430.3767720521516,
+        -74.80185983428123,
+        288.351050515843
+      ],
+      [
+        577.8965768973221,
+        -74.69262172622989,
+        288.3686880755667
+      ],
+      [
+        430.3770046303076,
+        72.76464867670765,
+        288.34988449528225
+      ]
+    ],
+    "slope_xy": [
+      0.00012335122632149212,
+      -1.4936900179086693e-06
+    ],
+    "slope_deg": 0.0070680227785809265,
+    "worst_span_mm": 0.028698302588119732,
+    "span_limit_mm": 0.18,
+    "datum_mm": 288.3492098376062
+  },
+  "free_checks": [
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.34070567542807,
+      "global_mm": 288.3492098376062,
+      "error_mm": -0.008504162178155639,
+      "site": [
+        7.5,
+        7.5
+      ],
+      "load_N": 0.4517063650089784
+    },
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.33220349384396,
+      "global_mm": 288.3492098376062,
+      "error_mm": -0.017006343762261622,
+      "site": [
+        7.5,
+        7.5
+      ],
+      "load_N": 0.553811556251976
+    },
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.34424230645493,
+      "global_mm": 288.3492098376062,
+      "error_mm": -0.004967531151294224,
+      "site": [
+        7.5,
+        7.5
+      ],
+      "load_N": 0.5157539960309854
+    },
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.4257591889862,
+      "global_mm": 288.3492098376062,
+      "error_mm": 0.07654935137998109,
+      "site": [
+        7.5,
+        7.5
+      ],
+      "load_N": 0.5003583059247418
+    },
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.38901750908633,
+      "global_mm": 288.3492098376062,
+      "error_mm": 0.039807671480105,
+      "site": [
+        7.5,
+        7.5
+      ],
+      "load_N": 0.5579810564652328
+    },
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.369711561303,
+      "global_mm": 288.3492098376062,
+      "error_mm": 0.020501723696781937,
+      "site": [
+        7.5,
+        7.5
+      ],
+      "load_N": 0.5540849677872535
+    },
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.36733046765653,
+      "global_mm": 288.3492098376062,
+      "error_mm": 0.018120630050304953,
+      "site": [
+        7.5,
+        7.5
+      ],
+      "load_N": 0.43916174605779607
+    },
+    {
+      "valid": true,
+      "reason": "same_grasp_height",
+      "datum_mm": 288.3647181756261,
+      "global_mm": 288.3492098376062,
+      "error_mm": 0.015508338019856183,
+      "site": [
+        155.0,
+        7.5
+      ],
+      "load_N": 0.5270552528781542
+    }
+  ],
+  "probes_by_kind": {
+    "7": 31,
+    "0": 66,
+    "5": 2,
+    "8": 225,
+    "1": 0,
+    "3": 0,
+    "2": 0,
+    "6": 0,
+    "4": 0
+  },
+  "trial_counts": {
+    "7": 1,
+    "0": 1,
+    "5": 1,
+    "8": 1,
+    "1": 1,
+    "3": 1,
+    "2": 1,
+    "6": 1,
+    "4": 1
+  },
+  "first_release": {
+    "step": 32,
+    "points": [
+      0,
+      6,
+      0,
+      8,
+      6,
+      0,
+      6,
+      0,
+      0
+    ],
+    "identified": 1,
+    "stamp": 705.962
+  },
+  "arm_box_margin_mm": 20.707624442297316,
+  "attempts_issued": 9,
+  "explorations_issued": 324,
+  "inventory": [
+    7,
+    0,
+    5,
+    8,
+    1,
+    3,
+    2,
+    6,
+    4
+  ],
+  "locks": {
+    "3": 7,
+    "8": 0,
+    "4": 5,
+    "7": 8,
+    "0": 1,
+    "5": 3,
+    "6": 2,
+    "2": 6,
+    "1": 4
+  },
+  "last_decision": {
+    "step": 333,
+    "held": 4,
+    "cell": 1,
+    "scope": "assembly",
+    "global_u": 0.5487378387707534,
+    "local_u": 0.516726320296161,
+    "trial_u": 6.67427942412695,
+    "unmasked_trial_u": 6.67427942412695,
+    "global_score": 0.7957068196056807,
+    "local_score": 0.7287671542459575,
+    "priority": 0.18782971010998234,
+    "probability": 0.8065247302009386,
+    "binary_mi": 0.22208158251944127,
+    "section_confirmed": true,
+    "retries": 0,
+    "ready": 1,
+    "locked": 8,
+    "source": "assembly",
+    "global_design": {
+      "grid_count": 42,
+      "global_poses": 18,
+      "position_novelty": 0.6666666666666666,
+      "sweep_novelty": 0.6164979816964632
+    },
+    "local_design": {
+      "mi": 0.0004359110598360916,
+      "proposal_gain": 0.7119629991113144,
+      "sweep_novelty": 0.8099468809977716,
+      "pose_gain": 0.474735041010623,
+      "sweep_ig": 0.0036951414277579513,
+      "feasibility": 0.9999980341381333,
+      "novelty": 0.8469620783713441,
+      "unvisited": 0.0,
+      "predicted": [
+        85.37595829546315,
+        119.40189239294297
+      ],
+      "count": 24,
+      "pose_tests": 26,
+      "physical_rank": 1
+    },
+    "global_cell": 1,
+    "local_cell": 1,
+    "preprobe": null
+  },
+  "wall_seconds": 8022.346067095998
+}

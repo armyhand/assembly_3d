@@ -1,0 +1,10 @@
+{
+  "reference": "Formlabs Grey Resin V5, post-cured 15 min at 60 C, rigid SLA proxy",
+  "reference_url": "https://formlabs.com/store/materials/grey-resin/",
+  "tensile_modulus_Pa_reference_only": 2675000000,
+  "density_kg_m3": 1180.0,
+  "static_friction": 0.30,
+  "dynamic_friction": 0.24,
+  "restitution": 0.02,
+  "note": "Density, both friction values and restitution are initial engineering assumptions. Weigh the cured parts and measure these before deployment. Isotropic rigid collision, no FEM."
+}

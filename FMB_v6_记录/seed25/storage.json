@@ -1,0 +1,19 @@
+{
+  "checked_utc": "2027-01-01T23:43:16+00:00",
+  "digest": "c61b18940e8eb873b6bef6a12872484c14ada9f6801943aa80424033156d0c31",
+  "frames": 155008,
+  "tapes": {
+    "markers.npz": {
+      "bytes": 767801902,
+      "sha256": "1f232665f784479b58bec461d8dcdf216c5a0d9a309e24cc819f03fcb75e4eea"
+    },
+    "markers_f64.npz": {
+      "bytes": 1274516334,
+      "sha256": "94896de073528eaf1106a585990da855693525ed2193755b237308417be65602"
+    },
+    "markers_digital.npz": {
+      "bytes": 462417508,
+      "sha256": "4d5efd5fafa5a4d552a3abaa4045679aa62f0bf50521e3cce1d2cd611e56629c"
+    }
+  }
+}
